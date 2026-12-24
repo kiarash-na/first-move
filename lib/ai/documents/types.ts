@@ -45,3 +45,8 @@ export interface DocumentText {
   truncated: boolean
   warnings: DocumentWarning[]
 }
+
+/** What one parser found in a file, before the text is cleaned and cut. */
+export type Extracted =
+  | { ok: true; text: string; warnings: DocumentWarning[]; pages?: number; sheets?: string[] }
+  | { ok: false; error: DocumentError }

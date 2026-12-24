@@ -1,5 +1,10 @@
 import type { DocumentLimits } from "./limits"
 
+export type ZipLimits = Pick<DocumentLimits, "zipEntries" | "zipUncompressedBytes" | "zipXmlBytes">
+
+/** The parts a parser reads into memory as a whole: text and its formatting, never pictures or fonts. */
+export const isXmlPart = (name: string) => /\.(?:xml|rels)$/i.test(name)
+
 /** One entry of a ZIP central directory. */
 export interface ZipEntry {
   name: string
@@ -69,10 +74,10 @@ function readZip64Extra(view: DataView, start: number, length: number, entry: Zi
 
 /**
  * Reads a ZIP central directory without a dependency (PLAN-AGENT-03 step 2), so the entry count
- * and the declared uncompressed size are checked before any parser sees the file. Rejects
+ * and the declared uncompressed sizes are checked before any parser sees the file. Rejects
  * encrypted entries and compression other than stored or deflate (all Office files use these).
  */
-export function readZipDirectory(bytes: Uint8Array, limits: Pick<DocumentLimits, "zipEntries" | "zipUncompressedBytes">): ZipDirectory {
+export function readZipDirectory(bytes: Uint8Array, limits: ZipLimits): ZipDirectory {
   const view = viewOf(bytes)
   const end = findEnd(view)
   if (end < 0) return fail("corrupt")
@@ -91,6 +96,7 @@ export function readZipDirectory(bytes: Uint8Array, limits: Pick<DocumentLimits,
 
   const entries: ZipEntry[] = []
   let total = 0
+  let xml = 0
   let at = offset
   for (let index = 0; index < count; index++) {
     if (at + 46 > limit || view.getUint32(at, true) !== CENTRAL) return fail("corrupt")
@@ -113,74 +119,69 @@ export function readZipDirectory(bytes: Uint8Array, limits: Pick<DocumentLimits,
     if (entry.method === 0 && entry.compressedSize !== entry.uncompressedSize) return fail("corrupt")
     if (entry.localHeaderOffset + 30 > offset) return fail("corrupt")
     total += entry.uncompressedSize
-    if (total > limits.zipUncompressedBytes) return fail("too-large")
+    if (isXmlPart(entry.name)) xml += entry.uncompressedSize
+    if (total > limits.zipUncompressedBytes || xml > limits.zipXmlBytes) return fail("too-large")
     entries.push(entry)
     at = next
   }
   return { ok: true, entries }
 }
 
-export type Inflated = { ok: true; data: Uint8Array } | { ok: false; problem: "too-large" | "corrupt" }
+/** What is wrong with an entry's data, or null when it is as its header says. */
+export type EntryProblem = "too-large" | "corrupt" | null
 
-async function inflateRaw(data: Uint8Array, maxBytes: number): Promise<Inflated> {
+/**
+ * Inflates one entry with the platform's `DecompressionStream`, straight `into` a buffer of the
+ * size it states, or only counts it. Stops as soon as it grows beyond that size (a lying header
+ * is how a zip bomb passes a directory check).
+ */
+export async function inflateEntry(bytes: Uint8Array, entry: ZipEntry, into: Uint8Array | null): Promise<EntryProblem> {
+  const size = entry.uncompressedSize
+  if (size === 0 && entry.compressedSize === 0) return null
+  const view = viewOf(bytes)
+  const at = entry.localHeaderOffset
+  if (at + 30 > bytes.byteLength || view.getUint32(at, true) !== LOCAL) return "corrupt"
+  const start = at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true)
+  const end = start + entry.compressedSize
+  if (end > bytes.byteLength) return "corrupt"
+  const data = bytes.subarray(start, end)
+  if (entry.method === 0) {
+    into?.set(data)
+    return null
+  }
+
   const stream = new DecompressionStream("deflate-raw")
   const writer = stream.writable.getWriter()
   writer.write(data as Uint8Array<ArrayBuffer>).catch(() => {})
   writer.close().catch(() => {})
   const reader = stream.readable.getReader()
-  const chunks: Uint8Array[] = []
   let total = 0
   try {
     for (;;) {
       const { done, value } = await reader.read()
       if (done) break
-      total += value.byteLength
-      if (total > maxBytes) {
+      if (total + value.byteLength > size) {
         await reader.cancel().catch(() => {})
-        return { ok: false, problem: "too-large" }
+        return "too-large"
       }
-      chunks.push(value)
+      into?.set(value, total)
+      total += value.byteLength
     }
   } catch {
-    return { ok: false, problem: "corrupt" }
+    return "corrupt"
   }
-  const out = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    out.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return { ok: true, data: out }
+  return total === size ? null : "corrupt"
 }
-
-/** The data of one entry, inflated with the platform's `DecompressionStream`, stopped above `maxBytes`. */
-export async function inflateEntry(bytes: Uint8Array, entry: ZipEntry, maxBytes: number): Promise<Inflated> {
-  const view = viewOf(bytes)
-  const at = entry.localHeaderOffset
-  if (at + 30 > bytes.byteLength || view.getUint32(at, true) !== LOCAL) return { ok: false, problem: "corrupt" }
-  const start = at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true)
-  const end = start + entry.compressedSize
-  if (end > bytes.byteLength) return { ok: false, problem: "corrupt" }
-  const data = bytes.subarray(start, end)
-  if (entry.method === 0) return data.byteLength <= maxBytes ? { ok: true, data } : { ok: false, problem: "too-large" }
-  return inflateRaw(data, maxBytes)
-}
-
-export type ZipCheck = { ok: true; kept: Map<string, Uint8Array> } | { ok: false; problem: "too-large" | "corrupt" }
 
 /**
- * Inflates every entry once and checks that none grows beyond the size it states (a lying header
- * is how a zip bomb passes a directory check); the declared total is already capped. Entries that
- * `keep` selects are returned, so a later check can read them without inflating them again.
+ * Inflates every entry once and checks it against its header; the declared total is already
+ * capped. `slots` holds the entries whose data is kept; the others, such as pictures, never fill
+ * the memory.
  */
-export async function verifyZip(bytes: Uint8Array, entries: readonly ZipEntry[], keep: (name: string) => boolean = () => false): Promise<ZipCheck> {
-  const kept = new Map<string, Uint8Array>()
+export async function verifyZip(bytes: Uint8Array, entries: readonly ZipEntry[], slots: ReadonlyMap<ZipEntry, Uint8Array> = new Map()): Promise<EntryProblem> {
   for (const entry of entries) {
-    if (entry.uncompressedSize === 0 && entry.compressedSize === 0) continue
-    const result = await inflateEntry(bytes, entry, entry.uncompressedSize)
-    if (!result.ok) return result
-    if (result.data.byteLength !== entry.uncompressedSize) return { ok: false, problem: "corrupt" }
-    if (keep(entry.name)) kept.set(entry.name, result.data)
+    const problem = await inflateEntry(bytes, entry, slots.get(entry) ?? null)
+    if (problem) return problem
   }
-  return { ok: true, kept }
+  return null
 }

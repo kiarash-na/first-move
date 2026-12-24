@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest"
 import { TransportError } from "@/lib/mail-agent/inbound/transport"
 import { SenderBusyError } from "@/lib/mail-agent/pipeline/types"
+import { TTL } from "@/lib/mail-agent/store/keys"
 import { durableStep } from "./durable-step"
 import { fakeStep } from "./test-utils/fake-step"
 
@@ -15,11 +16,17 @@ function failing(...errors: Error[]) {
 }
 
 describe("durableStep", () => {
-  it("tries a busy sender again in 15 seconds, and other errors later and later", async () => {
+  it("tries a busy sender again soon, and other errors later and later", async () => {
     const run = fakeStep()
     const temporary = () => new TransportError("rate_limit_exceeded")
     expect(await durableStep(run.step, "act", 6, failing(new SenderBusyError(), temporary(), temporary(), new SenderBusyError()))).toBe("done")
-    expect(run.delays).toEqual([15_000, 10_000, 20_000, 15_000])
+    expect(run.delays).toEqual([15_000, 10_000, 20_000, 30_000])
+  })
+
+  it("waits longer than the lock of a run that died", async () => {
+    const run = fakeStep()
+    await expect(durableStep(run.step, "act", 6, failing(...Array.from({ length: 9 }, () => new SenderBusyError())))).rejects.toBeInstanceOf(SenderBusyError)
+    expect(run.delays.reduce((sum, delay) => sum + Number(delay), 0)).toBeGreaterThan(TTL.lock)
   })
 
   it("stops after its retries", async () => {

@@ -45,8 +45,11 @@ New on the beta only: `/outbox` shows every mail the agent would have sent and l
 
 ## Known limits
 
-- A Worker has 128 MB of memory. Measured in Node, not on Cloudflare: a table that unpacks to 10 MB peaked at 154 MB including about 50 MB for Node itself, one of 49 MB at 314 MB; Word files over 10 MB failed with a 96 MB heap. `scripts/gen-limit-files.mjs` writes invented files of these sizes for a test on the beta. A lower cap for mail attachments is the owner's decision.
-- A step that crashes keeps the sender's lock for 120 s, but the retries cover only about 90 s; that mail then gets no answer. It was so before the move; a retry delay of 25 s would close the gap.
+- A Worker has 128 MB of memory, so mail attachments have caps of their own (`EMAIL_LIMITS`): 10 MB of unpacked XML per Word or Excel file (pictures don't count), 100,000 tags left in a Word file once its formatting is cut (some 16,000 paragraphs), and 500,000 cells per workbook, where every row counts as at least two. What is above gets the sentence "the file is too large when unpacked". Measured in Node with a heap of 96 MB, which gave the same results for Word as the beta; `scripts/gen-limit-files.mjs` writes files for a test there.
+- Before the parser sees a Word file, `slim-docx.ts` takes the formatting out of its XML. Word writes a formatted run for every few words, and mammoth ran out of memory at 3 MB of that; now 9.5 MB fit. The text is the same, compared case by case.
+- An Excel file with a part above 512 KB was reported as damaged: the library unpacks those in a `Worker`, which a Worker of Cloudflare cannot start. We unpack the parts ourselves and hand them over uncompressed (`stored-zip.ts`). `runtime.test.ts` reads such files inside Cloudflare's runtime.
+- A file that ends the run all the same is noted (`attachments/crash.ts`). After the second time the answer goes out without it, about 15 seconds later, and names the file.
+- The lock of a run that died lasts two minutes; the retries of a waiting mail now last longer than that (15, 15, then 30 seconds each).
 - The real models have not been asked through Cloudflare yet: no session here has an account key.
 
 ## Tests

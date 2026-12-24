@@ -35,13 +35,14 @@ export function sheetExtent(xml: string): { rows: number; columns: number } {
 /**
  * The values of every sheet as text, with read-excel-file, loaded only when a workbook is read
  * (PLAN-AGENT-03 step 2). Values only: cached results of formulas, no formula is evaluated and no
- * macro runs. Chosen over SheetJS: MIT, on npm (SheetJS ships fixed versions only from its own
- * CDN), and it reads `.xlsx` only, so less parser surface.
+ * macro runs. `bytes` must be a whole buffer, and its parts uncompressed (`storedZip`). Chosen over
+ * SheetJS: MIT, on npm (SheetJS ships fixed versions only from its own CDN), and it reads `.xlsx`
+ * only, so less parser surface.
  */
-export async function readXlsx(bytes: Uint8Array): Promise<XlsxText> {
+export async function readXlsx(bytes: Uint8Array<ArrayBuffer>): Promise<XlsxText> {
   const { default: readExcelFile } = await import("read-excel-file/universal")
   try {
-    const sheets = await readExcelFile(bytes.slice().buffer)
+    const sheets = await readExcelFile(bytes.buffer)
     return {
       ok: true,
       text: sheets.map(({ sheet, data }) => `[sheet ${JSON.stringify(sheet)}]\n${tableText(data)}`).join("\n\n"),

@@ -4,15 +4,14 @@ import { redactSecrets } from "../text/redact"
 import { sanitizeText } from "../text/sanitize"
 import { truncateText } from "../text/truncate"
 import { detectDelimiter, parseCsv } from "./csv"
-import { readDocx } from "./docx"
 import { cleanFileName } from "./file-name"
 import { DOCUMENT_LIMITS, type DocumentLimits } from "./limits"
 import { readPdf } from "./pdf"
+import { readWordFile, readWorkbook } from "./read-office"
 import { sniffDocument } from "./sniff"
 import { tableText } from "./table-text"
-import type { DocumentError, DocumentKind, DocumentText, DocumentWarning } from "./types"
-import { isWorksheet, readXlsx, sheetExtent } from "./xlsx"
-import { verifyZip, type ZipEntry } from "./zip-guard"
+import type { DocumentError, DocumentKind, DocumentText, DocumentWarning, Extracted } from "./types"
+import type { ZipEntry } from "./zip-guard"
 
 export interface DocumentInput {
   name: string
@@ -25,10 +24,6 @@ export type ReadDocumentResult =
   | { ok: true; type: "project"; name: string; result: ImportResult }
   | { ok: false; name: string; error: DocumentError }
 
-type Extracted =
-  | { ok: true; text: string; warnings: DocumentWarning[]; pages?: number; sheets?: string[] }
-  | { ok: false; error: DocumentError }
-
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /** The shapes `parseImportText` takes: an export envelope, or a bare project with a schema version. */
@@ -39,16 +34,6 @@ function isProjectFile(text: string): boolean {
   } catch {
     return false
   }
-}
-
-async function zipChecked(bytes: Uint8Array, entries: readonly ZipEntry[], limits: DocumentLimits): Promise<DocumentError | null> {
-  const check = await verifyZip(bytes, entries, isWorksheet)
-  if (!check.ok) return check.problem === "too-large" ? "zip-bomb" : "corrupt"
-  for (const xml of check.kept.values()) {
-    const { rows, columns } = sheetExtent(new TextDecoder().decode(xml))
-    if (rows * Math.max(columns, 1) > limits.sheetCells) return "sheet-too-large"
-  }
-  return null
 }
 
 async function readPdfText(bytes: Uint8Array, limits: DocumentLimits): Promise<Extracted> {
@@ -67,18 +52,10 @@ async function extract(kind: DocumentKind, bytes: Uint8Array, entries: readonly 
   switch (kind) {
     case "pdf":
       return readPdfText(bytes, limits)
-    case "docx": {
-      const problem = await zipChecked(bytes, entries, limits)
-      if (problem) return { ok: false, error: problem }
-      const docx = await readDocx(bytes)
-      return docx.ok ? { ok: true, text: docx.text, warnings: [] } : docx
-    }
-    case "xlsx": {
-      const problem = await zipChecked(bytes, entries, limits)
-      if (problem) return { ok: false, error: problem }
-      const xlsx = await readXlsx(bytes)
-      return xlsx.ok ? { ok: true, text: xlsx.text, sheets: xlsx.sheets, warnings: [] } : xlsx
-    }
+    case "docx":
+      return readWordFile(bytes, entries, limits)
+    case "xlsx":
+      return readWorkbook(bytes, entries, limits)
     case "csv":
       return { ok: true, text: tableText(parseCsv(text, detectDelimiter(text) ?? ",")), warnings: [] }
     default:

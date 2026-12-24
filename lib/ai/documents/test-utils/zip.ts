@@ -31,7 +31,7 @@ export async function deflateRaw(data: Uint8Array): Promise<Uint8Array> {
 
 const bytesOf = (data: Uint8Array | string) => (typeof data === "string" ? new TextEncoder().encode(data) : data)
 
-function concat(parts: readonly Uint8Array[]): Uint8Array {
+function concat(parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(parts.reduce((sum, part) => sum + part.byteLength, 0))
   let offset = 0
   for (const part of parts) {
@@ -48,7 +48,7 @@ function header(size: number, write: (view: DataView) => void): Uint8Array {
 }
 
 /** Builds a ZIP archive (local headers, central directory, end record) for tests. */
-export async function makeZip(entries: readonly FixtureEntry[]): Promise<Uint8Array> {
+export async function makeZip(entries: readonly FixtureEntry[]): Promise<Uint8Array<ArrayBuffer>> {
   const locals: Uint8Array[] = []
   const centrals: Uint8Array[] = []
   let offset = 0

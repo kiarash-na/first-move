@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * `node scripts/gen-limit-files.mjs <folder>` writes invented attachments of several sizes up to
- * the caps of `lib/ai/documents/limits.ts`: the largest ones unpack to just under 50 MB. Send them
- * to the closed beta's `/outbox` to see what a Worker's 128 MB of memory can take.
+ * `node scripts/gen-limit-files.mjs <folder>` writes invented attachments of several sizes around
+ * the email agent's caps in `lib/ai/documents/limits.ts`. Send them to the closed beta's `/outbox`
+ * to see what a Worker's 128 MB of memory can take.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -14,8 +14,8 @@ const load = async (file) => (await runnerImport(file, { resolve: { tsconfigPath
 const { makeDocx, makeXlsx } = await load("./lib/ai/documents/test-utils/office.ts")
 const { makePdf } = await load("./lib/ai/documents/test-utils/pdf.ts")
 
-/** Unpacked megabytes of the office files; the last one is just under the cap. */
-const SIZES = [1, 5, 10, 20, 49]
+/** Unpacked megabytes of the office files. */
+const SIZES = [1, 5, 9.5, 15, 20]
 const SENTENCE = "Our invented village has 42 buildings on 3.5 hectares and a cool river nearby. "
 
 mkdirSync(folder, { recursive: true })

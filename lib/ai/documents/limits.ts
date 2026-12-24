@@ -12,7 +12,11 @@ export interface DocumentLimits {
   zipEntries: number
   /** Uncompressed size of all entries together, declared and actual (zip-bomb guard). */
   zipUncompressedBytes: number
-  /** Last row × last column with a value, per sheet: what the spreadsheet parser allocates. */
+  /** The same for the XML parts alone, which a parser holds in memory several times over; pictures don't count. */
+  zipXmlBytes: number
+  /** Tags of a Word file once its formatting is cut: the parser makes an object of every one. */
+  wordTags: number
+  /** Last row × last column with a value, all sheets together: what the spreadsheet parser allocates. */
   sheetCells: number
   /** Characters of text kept per document after extraction. */
   textChars: number
@@ -25,13 +29,20 @@ export const DOCUMENT_LIMITS: DocumentLimits = {
   pdfPages: 60,
   zipEntries: 2_000,
   zipUncompressedBytes: 50 * MB,
+  zipXmlBytes: 50 * MB,
+  wordTags: 1_000_000,
   sheetCells: 2_000_000,
   textChars: 200_000,
 }
 
-/** The in-app assistant and the email agent share the caps for now; either may tighten its own. */
+/** The in-app assistant and the email agent share the caps; either may tighten its own. */
 export const IN_APP_LIMITS: DocumentLimits = DOCUMENT_LIMITS
-export const EMAIL_LIMITS: DocumentLimits = DOCUMENT_LIMITS
+/**
+ * The email agent has the 128 MB of a Cloudflare Worker. Measured with a heap of 96 MB: Word files
+ * of 100,000 tags fit in every shape, 200,000 in none; that is some 16,000 paragraphs or 12,000
+ * table cells. Excel files fit with 250,000 rows, and not with 500,000.
+ */
+export const EMAIL_LIMITS: DocumentLimits = { ...DOCUMENT_LIMITS, zipXmlBytes: 10 * MB, wordTags: 100_000, sheetCells: 500_000 }
 
 export type BatchProblem =
   | { code: "too-many-files"; max: number }
