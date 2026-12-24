@@ -23,20 +23,20 @@ One sub-agent per phase. A phase may start when everything in its `Blocked by` c
 
 ## Move to Cloudflare (2026-12-24)
 
-Branch `claude/cloudflare-beta`: the site runs on Cloudflare, on a closed beta that is built like the public site. That one is still on Vercel. The owner decided that both mailboxes go live **inactive**, with email@kiara.sh as the contact. What was built and decided: [NOTE-2026-12-24-cloudflare](../notes/2026-12-24_cloudflare.md). The day of the switch, the way back and switching the mailbox on later: [go-live.md](../../go-live.md).
+`www.firstmove.energy` runs on Cloudflare since 2026-12-24, 21:21 UTC (pull request 12). `main` is the public site, `claude/cloudflare-beta` a closed beta built the same way. Both mailboxes are **on hold**: inactive, with email@kiara.sh as the contact, and nothing of the mail part is to be deleted (owner). What was built and decided: [NOTE-2026-12-24-cloudflare](../notes/2026-12-24_cloudflare.md). How it runs, the way back and switching the mailbox on: [go-live.md](../../go-live.md).
 
 | Step | Status |
 |---|---|
 | Pages, both languages, built in advance | done |
-| Mail records in D1, runs in Workflows, closed `/outbox` | done, switched off (`MAILBOX_ON` in `config/target.ts`) |
+| Mail records in D1, runs in Workflows, closed `/outbox` | done, on hold (`MAILBOX_ON` in `config/target.ts`) |
 | Tag "Currently inactive" at every address of the two mailboxes | done |
 | Legal and docs texts, both languages, contact email@kiara.sh | done; the German review (D-44) stays with the owner |
-| Animations compared on the deployed beta | done, repeated on the last build before the switch |
-| Real models asked once through Cloudflare | with the mailbox, later |
-| Attachments at the size limit | done, own caps for mail; measured again on the beta after each change |
+| Animations compared with the old site | done, on the last build before the switch |
+| Real models asked once through Cloudflare | belongs to switching the mailbox on |
+| Attachments at the size limit | done, own caps for mail |
 | Pages reload once when a file is gone after an update | done |
-| Switch of `www.firstmove.energy` | open |
-| Vercel project deleted, `vercel.json` removed | after the switch |
+| Switch of `www.firstmove.energy` | done |
+| Vercel project and `vercel.json` | both stay until the owner decides on the project ([what comes first](../../go-live.md#before-the-vercel-project-is-deleted)) |
 
 The older handoffs below describe Next.js, Vercel and Upstash as they were then.
 

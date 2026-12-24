@@ -13,7 +13,7 @@ describe("siteUrl", () => {
   })
 
   it("honours SITE_URL and strips trailing slashes", () => {
-    vi.stubEnv("SITE_URL", "https://preview-123.vercel.app/")
-    expect(siteUrl()).toBe("https://preview-123.vercel.app")
+    vi.stubEnv("SITE_URL", "https://preview.example.com/")
+    expect(siteUrl()).toBe("https://preview.example.com")
   })
 })

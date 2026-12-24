@@ -7,7 +7,7 @@ relates_to: [PLAN-DASH-00, PLAN-AGENT-00, D-48, D-57, D-67, D-72]
 
 # From Next.js on Vercel to TanStack Start on Cloudflare
 
-The owner, 2026-12-24: move First Move fully; the animations of the home page stay. Same pages and design, as few parts as possible. Later that day they decided that both mailboxes go live inactive (below). The branch is `claude/cloudflare-beta`; every push is published on the closed beta. The public site stays on Vercel until the switch: [go-live.md](../../go-live.md).
+The owner, 2026-12-24: move First Move fully; the animations of the home page stay. Same pages and design, as few parts as possible. Later that day they decided that both mailboxes go live inactive (below). The branch was `claude/cloudflare-beta`, published on a closed beta with every push. The public site moved the same day, at 21:21 UTC: [go-live.md](../../go-live.md).
 
 ## What was built
 
@@ -31,14 +31,14 @@ With the mailbox on, the beta has `/outbox`: it shows every mail the agent would
 - The site's own logs stay on, Cloudflare's line per request is off: it would keep visitors' IP addresses. Our lines hold codes and shortened ids.
 - Workflow records are forgotten after 1 day, after an error 3 days.
 - `scripts/email-agent-on.mjs` is gone: the switches are two lines in `config/target.ts`.
-- The Privacy Policy used the host's name for the AI Plan Score's gateway too. It has its own placeholder now (`gateway.name`), so that text stays with Vercel when the host changes. Today's pages read the same.
+- The Privacy Policy used the host's name for the AI Plan Score's gateway too. It has its own placeholder now (`gateway.name`), so that text stays with Vercel when the host changes. The old pages read the same.
 - `ai` and `@ai-sdk/openai-compatible` stay. They are open-source packages written by Vercel, run in the visitor's browser for the assistant and the AI Plan Score, and contact Vercel only with the visitor's own key. The mail agent's guard uses `ai` as well.
 
 - After an update, a page can name files that are gone: in tabs opened before it, and for some seconds everywhere ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)). A small script in every page's head reloads it once when a script or style does not load, and not again for five minutes. It asks first whether the site answers, so a dropped connection closes nobody's page. An open page that only loads another one ahead stays as it is; a click on that link opens the new version.
 
 ## Both mailboxes are inactive (owner, the same evening)
 
-The owner: mark the mailboxes as currently inactive, name kiara.sh as who gets them up and running, give email@kiara.sh as the contact, then go live and leave Vercel.
+The owner: mark the mailboxes as currently inactive, name kiara.sh as who gets them up and running, give email@kiara.sh as the contact, then go live and leave Vercel. After the switch: delete nothing of the mail part, only put it on hold. That includes the old database at Upstash ([the list](../../go-live.md#on-hold-the-mailboxes)).
 
 - **One switch,** `MAILBOX_ON` in `config/target.ts`. Off, the build takes `server/index.ts` instead of `server/with-mailbox.ts`: no database, model, workflow, schedule or secret, and `/api/mail/*` is a plain 404. The beta is the same; it differs in name, address, `noindex` and the login. `MAILBOX=on` builds the site with the mailboxes, for their browser tests. App code reads the switch from `lib/mailbox/mailbox-on.ts`, because Vite's dev server serves no file its own settings import.
 - **The tag** (`components/mailbox/`) stands wherever one of the two addresses does: imprint, Privacy Policy, page on AI, two docs pages, slide 6 and the page behind old confirm links. Its frame is a pipe with a closed valve: the water stands on one side. Under the mouse, on keyboard focus and on a tap the lever turns a little, a trickle passes, and a bubble says that the mailbox is not set up and who helps. The words carry the meaning; with reduced motion the drawing stands still. The bubble uses the browser's top layer, so no box cuts it off. `e2e/mailbox-off.spec.ts` opens every page of the sitemap and fails on an address without its tag.
@@ -46,10 +46,10 @@ The owner: mark the mailboxes as currently inactive, name kiara.sh as who gets t
 - **Texts,** both languages, dated 2026-12-24: Privacy Policy 1.5, Cookie Policy 1.5, page on AI 1.4, Terms 1.3, Imprint 1.1, Licence 1.1. Cloudflare is the host. Gone: Upstash, TypeSafe AI and Anthropic as processors of the mailbox, the section on e-mail tracking (we send no e-mail from the mailboxes) and the rules of the AI mailbox. Resend stays with what is true: it accepts mail sent there anyway and keeps it for up to 30 days. New: technical logs of up to 7 days and the storage entry of the reload guard.
 - **The docs page** describes what the agent does once it is switched on. In the assistant's knowledge every section of that page carries "(currently inactive)" in its title, so an answer cannot promise it.
 
-## What differs from today's site
+## What differs from the old site
 
 - `/en/` (with a slash) redirects with 307 instead of 308. `/en/docs/index` redirects to `/en/docs`.
-- `/en/opengraph-image` is an error 500 on the live site today; the picture works here.
+- `/en/opengraph-image` was an error 500 on the old site; the picture works here.
 
 ## Known limits
 
@@ -72,14 +72,14 @@ Four reviewers read the move against `main` and tried to break it, and a second 
 - The waiting time for a busy sender never applied, because Cloudflare hands only the text of an error to the delay.
 - An address with `^` was redirected to itself without end; it is a missing page now.
 
-Not a defect, but not proven either: passing on a mail of 15 MB needs up to about 100 MB of memory in Cloudflare's local runtime. `docs/go-live.md` has a check for the day.
+Not a defect, but not proven either: passing on a mail of 15 MB needs up to about 100 MB of memory in Cloudflare's local runtime. `docs/go-live.md` has a check for the day the mailbox is switched on.
 
 ## Tests
 
 Lint, types and the builds with the mailboxes off and on are clean. Unit tests: 4328 passed, 10 skipped (live tests that need keys). Browser tests against the built Worker: 202 passed, 3 skipped, 5 failed; with `MAILBOX=on`, the 12 tests of the mail agent pass as well.
 
-- The five are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. Today's site gets the same warning. Without that word all five pass (run again through a proxy that takes it out). The header stays as it is until the owner decides.
-- The two contrast tests of the phone landing (`landing-mobile.spec.ts`) passed this time, but they come and go: they read the menu's text while it fades in. Earlier 8 of 12 runs failed here and 4 of 12 on today's site, and with a pause until the menu is open all 12 pass. The tests stay as they are; that pause would mend them.
+- The five are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. The old site got the same warning. Without that word all five pass (run again through a proxy that takes it out). The header stays as it is until the owner decides.
+- The two contrast tests of the phone landing (`landing-mobile.spec.ts`) passed this time, but they come and go: they read the menu's text while it fades in. Earlier 8 of 12 runs failed here and 4 of 12 on the old site, and with a pause until the menu is open all 12 pass. The tests stay as they are; that pause would mend them.
 
 New tests cover a second mail while the first runs, a repeated webhook, a confirm link used twice, expired records and a retry after the reply was sent. `scripts/gen-limit-files.mjs` has no test of its own: it only calls the tested file makers of `lib/ai/documents/test-utils/`.
 
