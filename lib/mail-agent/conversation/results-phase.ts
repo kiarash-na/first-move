@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Section } from "@/emails/model"
 import { run } from "@/lib/quick-check"
 import { isQuickCheckKey, missingQuestions, stepOf, withAsked, type PhaseInput, type PhaseOutput } from "./phase"

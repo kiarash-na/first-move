@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react"
 
 /**

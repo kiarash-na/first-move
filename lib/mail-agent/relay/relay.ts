@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { sanitizeText } from "@/lib/ai/text/sanitize"
 import { formatDateTime } from "@/lib/i18n/format/date"
 import { formatNumber } from "@/lib/i18n/format/number"

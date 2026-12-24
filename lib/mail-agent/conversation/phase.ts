@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Section } from "@/emails/model"
 import { BUSINESS_PLAN_STEPS, type BusinessPlanStep } from "@/lib/project"
 import type { QuickCheckIncomplete } from "@/lib/quick-check"

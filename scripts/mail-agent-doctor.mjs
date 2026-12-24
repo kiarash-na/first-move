@@ -7,12 +7,12 @@
  *
  * - every variable of `.env.example` is set, and the secrets are 32 bytes of base64;
  * - whether the agent and the human@ relay are switched on (each warns while off);
- * - Upstash answers;
+ * - whether real models answer;
  * - the agent@ and human@ inboxes exist, and Resend's Inbox agent has no actions on either (D-53);
  * - one enabled webhook for `inbox.email.received` points at `SITE_URL/api/mail/inbound`;
  * - that endpoint answers without a redirect: webhook senders do not follow redirects (a 308
  *   silently kills every delivery), 400 is the healthy answer, 404 means the route is not
- *   deployed or the deployed env is incomplete;
+ *   deployed or the Worker's settings are incomplete;
  * - the mail domain has open and click tracking on, as the Privacy Policy discloses (D-63).
  *
  * Exits with 1 when a check fails. `scripts/mail-agent-doctor.test.ts` runs it against fakes.
@@ -34,18 +34,18 @@ export const OPTIONAL = new Set([
   "EMAIL_AGENT_SENDER_PER_HOUR",
   "EMAIL_AGENT_SENDER_PER_DAY",
   "EMAIL_AGENT_GLOBAL_PER_DAY",
+  "EMAIL_AGENT_MODELS",
   "EMAIL_AGENT_DECISION_MODEL",
   "EMAIL_AGENT_TEXT_MODEL",
 ])
 const SECRETS = new Set(["EMAIL_AGENT_HASH_SECRET", "EMAIL_AGENT_STATE_KEY", "EMAIL_CONFIRM_SECRET"])
-const ALIASES = { KV_REST_API_URL: "UPSTASH_REDIS_REST_URL", KV_REST_API_TOKEN: "UPSTASH_REDIS_REST_TOKEN" }
 
 /** The variable names `.env.example` lists, in order. */
 export function envNames(example) {
   return [...example.matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map(([, name]) => name)
 }
 
-const read = (env, name) => (env[name] ?? env[ALIASES[name]] ?? "").trim()
+const read = (env, name) => (env[name] ?? "").trim()
 
 /** One line of the report: `ok`, `warn` (works, but not as planned) or `fail`. */
 const result = (status, check, detail) => ({ status, check, detail })
@@ -66,18 +66,6 @@ const enabled = (env) => switchedOn(env, "EMAIL_AGENT_ENABLED")
 const relayOn = (env) => switchedOn(env, "EMAIL_HUMAN_RELAY_ENABLED")
 const domainOf = (address) => address.slice(address.lastIndexOf("@") + 1).toLowerCase()
 const code = (error) => String(error?.name ?? "unknown_error").replace(/[^a-z_]/gi, "")
-
-async function checkStore(env, fetchImpl) {
-  try {
-    const response = await fetchImpl(`${read(env, "KV_REST_API_URL").replace(/\/+$/, "")}/ping`, {
-      headers: { authorization: `Bearer ${read(env, "KV_REST_API_TOKEN")}` },
-    })
-    const body = response.ok ? await response.json() : null
-    return body?.result === "PONG" ? result("ok", "upstash", "reachable") : result("fail", "upstash", `HTTP ${response.status}`)
-  } catch (error) {
-    return result("fail", "upstash", `unreachable (${code(error)})`)
-  }
-}
 
 async function checkInboxes(env, resend) {
   const agentAddress = read(env, "EMAIL_AGENT_ADDRESS").toLowerCase()
@@ -159,10 +147,10 @@ export async function runDoctor({ env, example, resend, fetchImpl }) {
     checkEnv(env, names),
     result(enabled(env) ? "ok" : "warn", "switch", enabled(env) ? "EMAIL_AGENT_ENABLED is on" : "EMAIL_AGENT_ENABLED is off"),
     result(relayOn(env) ? "ok" : "warn", "relay", relayOn(env) ? "EMAIL_HUMAN_RELAY_ENABLED is on" : "EMAIL_HUMAN_RELAY_ENABLED is off: human@ mail stays in its inbox"),
+    read(env, "EMAIL_AGENT_MODELS") === "real" ? result("ok", "models", "real") : result("warn", "models", "EMAIL_AGENT_MODELS is not real: test answers only"),
   ]
   const has = (...wanted) => wanted.every((name) => read(env, name))
 
-  if (has("KV_REST_API_URL", "KV_REST_API_TOKEN")) lines.push(await checkStore(env, fetchImpl))
   if (has("RESEND_API_KEY", "EMAIL_AGENT_ADDRESS")) {
     const client = resend(read(env, "RESEND_API_KEY"))
     try {

@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { EMAIL_LIMITS, checkBatch } from "@/lib/ai/documents/limits"
 import { newEmailText } from "@/lib/ai/text/email-body"
 import { drop, pass, type Gate } from "./types"

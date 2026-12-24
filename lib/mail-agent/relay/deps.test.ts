@@ -1,23 +1,18 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest"
-import type { MailAgentEnv } from "../env"
-import { testConfig } from "../gates/test-utils/context"
+import type { D1Database } from "@cloudflare/workers-types"
+import { describe, expect, it } from "vitest"
+import { testBindings } from "../test-utils/bindings"
+import { relayDeps } from "./deps"
 
-const live = vi.hoisted(() => ({ env: null as MailAgentEnv | null }))
-vi.mock(import("../env"), async (importOriginal) => ({ ...(await importOriginal()), mailAgentEnv: () => live.env! }))
+const DB = {} as D1Database
 
 describe("relayDeps", () => {
-  it("gives no clients while the configuration is incomplete or the relay is switched off", async () => {
-    const { relayDeps } = await import("./deps")
-    live.env = { status: "incomplete", enabled: false, missing: ["RESEND_API_KEY"], invalid: [] }
-    expect(relayDeps()).toBeNull()
-    live.env = { status: "ready", config: testConfig({ EMAIL_HUMAN_RELAY_ENABLED: "false" }) }
-    expect(relayDeps()).toBeNull()
+  it("gives no clients while the configuration is incomplete or the relay is switched off", () => {
+    expect(relayDeps(testBindings(DB, { RESEND_API_KEY: undefined }))).toBeNull()
+    expect(relayDeps(testBindings(DB, { EMAIL_HUMAN_RELAY_ENABLED: "false" }))).toBeNull()
   })
 
-  it("gives the clients when the relay is on, also while the agent is off", async () => {
-    const { relayDeps } = await import("./deps")
-    live.env = { status: "disabled", config: testConfig() }
-    expect(relayDeps()).toMatchObject({ config: { humanRelay: true } })
+  it("gives the clients when the relay is on, also while the agent is off", () => {
+    expect(relayDeps(testBindings(DB, { EMAIL_AGENT_ENABLED: "false" }))).toMatchObject({ config: { humanRelay: true } })
   })
 })

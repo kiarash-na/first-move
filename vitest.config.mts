@@ -9,8 +9,9 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
     alias: {
-      // `server-only` throws in a browser build; tests import server modules directly.
-      "server-only": fileURLToPath(new URL("./node_modules/server-only/empty.js", import.meta.url)),
+      // Both modules exist only inside a Worker.
+      "cloudflare:workers": fileURLToPath(new URL("./workflows/test-utils/cloudflare-workers.ts", import.meta.url)),
+      "cloudflare:workflows": fileURLToPath(new URL("./workflows/test-utils/cloudflare-workflows.ts", import.meta.url)),
     },
   },
   test: {

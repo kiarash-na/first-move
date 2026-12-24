@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Proposal } from "@/lib/ai/extract/propose"
 import { patchesBySource } from "@/lib/ai/provenance/mark"
 import { applyPatch, BUILDING_TYPES, CONSTRUCTION_PERIODS, type Project, type ProjectPatch } from "@/lib/project"

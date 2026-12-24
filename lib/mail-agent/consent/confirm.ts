@@ -1,12 +1,11 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { z } from "zod"
-import type { MailAgentConfig, MailAgentEnv } from "../env"
+import type { MailAgentEnv } from "../env"
 import { readBody } from "../inbound/read-body"
 import { logEvent, sidPrefix } from "../log"
 import type { InboundInput } from "../pipeline/types"
 import { keys, TTL } from "../store/keys"
 import { withSenderLock } from "../store/lock"
-import { createRedisStore } from "../store/redis"
 import type { MailStore } from "../store/store"
 import { recordConsent } from "./consent"
 import { pendingOf, removePending } from "./pending"
@@ -25,8 +24,8 @@ export const CONFIRM_STATUS = { confirmed: 200, invalid: 400, forbidden: 403, us
 
 export interface ConfirmDeps {
   env: MailAgentEnv
-  store(config: MailAgentConfig): MailStore
-  /** Starts the workflow for one waiting email; the route passes `start(inboundEmail, [input])`. */
+  store(): MailStore
+  /** Starts the `InboundEmail` workflow for one waiting email. */
   start(input: InboundInput): Promise<unknown>
   /** The versions of the Terms and the Privacy Policy the sender accepts (D-54). */
   versions: { terms: string; privacy: string }
@@ -75,7 +74,7 @@ export async function handleConfirm(request: Request, deps: ConfirmDeps): Promis
   const check = await readConfirmToken(config.secrets.confirm, token, now)
   if (!check.ok) return reply(check.reason)
 
-  const store = deps.store(config)
+  const store = deps.store()
   const recordKey = keys.confirm(check.tokenId)
   const raw = await store.getdel(recordKey)
   if (raw === null) return reply("used")
@@ -114,12 +113,4 @@ export async function handleConfirm(request: Request, deps: ConfirmDeps): Promis
     await restore()
     return reply("error", { sid: sidPrefix(sid) })
   }
-}
-
-let cached: MailStore | undefined
-
-/** The live store; the Upstash client connects per request. */
-export function confirmStore(config: MailAgentConfig): MailStore {
-  cached ??= createRedisStore(config.store)
-  return cached
 }

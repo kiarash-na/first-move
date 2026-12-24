@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { MailAgentConfig } from "../env"
 import type { InboundEmail } from "../inbound/transport"
 import type { MailStore } from "../store/store"

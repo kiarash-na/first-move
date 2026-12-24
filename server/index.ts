@@ -1,11 +1,19 @@
+import type { ExecutionContext, ScheduledController } from "@cloudflare/workers-types"
 import handler from "@tanstack/react-start/server-entry"
 
-import type { Env } from "./env"
+import type { Env, Runs } from "./env"
+import { dailyCleanup } from "./mail"
 import { respond } from "./respond"
+
+export { HumanRelay } from "@/workflows/human-relay"
+export { InboundEmail } from "@/workflows/inbound-email"
 
 /** The Worker behind the finished files: it only gets what is none of them. */
 export default {
-  fetch(request: Request, env: Env): Promise<Response> {
-    return respond(request, (page) => handler.fetch(page), env.NOINDEX === "true")
+  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    return respond(request, (page) => handler.fetch(page), { env, runs: ctx.exports as unknown as Runs })
+  },
+  scheduled(_: ScheduledController, env: Env): Promise<void> {
+    return dailyCleanup(env)
   },
 }

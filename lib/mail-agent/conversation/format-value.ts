@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { fieldLabel, optionLabel } from "@/lib/ai/extract/field-label"
 import { formatNumber, formatPercent, formatQuantity, formatSquareMeters, formatHectares } from "@/lib/i18n/format"
 import { getField, type FieldDef } from "@/lib/project"

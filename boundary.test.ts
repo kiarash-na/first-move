@@ -65,13 +65,13 @@ describe("AI layer boundary (PLAN-AGENT-00)", () => {
   })
 
   it("the assistant and the email agent never import each other", () => {
-    expect(violations((file) => file.startsWith("lib/assistant/"), (target) => /^(lib\/mail-agent|workflows|emails)(\/|$)/.test(target) || isPackage(target, ["server-only"]))).toEqual([])
+    expect(violations((file) => file.startsWith("lib/assistant/"), (target) => /^(lib\/mail-agent|workflows|emails)(\/|$)/.test(target) || isPackage(target, ["@tanstack/react-start/server-only"]))).toEqual([])
     expect(violations((file) => /^(lib\/mail-agent|workflows|emails)\//.test(file), (target) => /^lib\/assistant(\/|$)/.test(target) || isAgentUi(target))).toEqual([])
   })
 
   it("lib/ai stays isomorphic: no React, router, server-only or agent code", () => {
     const forbidden = (target: string) =>
-      isPackage(target, ["react", "react-dom", "@tanstack", "server-only"]) || /^(lib\/(assistant|mail-agent)|workflows|emails|app)(\/|$)/.test(target)
+      isPackage(target, ["react", "react-dom", "@tanstack"]) || /^(lib\/(assistant|mail-agent)|workflows|emails|app)(\/|$)/.test(target)
     expect(violations((file) => file.startsWith("lib/ai/"), forbidden)).toEqual([])
   })
 })

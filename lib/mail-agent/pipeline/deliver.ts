@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Locale } from "@/lib/i18n/locales"
 import { saveOutbox } from "../conversation/outbox"
 import type { StoredReply } from "../conversation/state"

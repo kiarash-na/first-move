@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { newEmailText } from "@/lib/ai/text/email-body"
 import { sanitizeText } from "@/lib/ai/text/sanitize"
 import { truncateText } from "@/lib/ai/text/truncate"

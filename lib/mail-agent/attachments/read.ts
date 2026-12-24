@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Experimental_DecisionModel } from "ai"
 import { EMAIL_LIMITS } from "@/lib/ai/documents/limits"
 import { readDocument } from "@/lib/ai/documents/read-document"

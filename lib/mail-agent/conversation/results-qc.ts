@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Block, IndicatorItem, Section, ValueRow } from "@/emails/model"
 import { indicatorEffect } from "@/lib/dashboard/indicator-effect"
 import { formatIndicator } from "@/lib/dashboard/indicator-format"

@@ -1,10 +1,11 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { Resend } from "resend"
-import type { MailAgentConfig, MailAgentEnv } from "../env"
+import type { MailBindings } from "../bindings"
+import type { MailAgentEnv } from "../env"
 import { logEvent } from "../log"
 import type { InboundInput } from "../pipeline/types"
+import { createD1Store } from "../store/d1"
 import { keys, TTL } from "../store/keys"
-import { createRedisStore } from "../store/redis"
 import type { MailStore } from "../store/store"
 import { parseEvent, type InboundRef } from "./event"
 import { readBody } from "./read-body"
@@ -20,10 +21,10 @@ export interface WebhookClients {
 
 export interface WebhookDeps {
   env: MailAgentEnv
-  clients(config: MailAgentConfig): WebhookClients
-  /** Starts the workflow for one email; the route passes `start(inboundEmail, [input])`. */
+  clients(): WebhookClients
+  /** Starts the `InboundEmail` workflow for one email. */
   start(input: InboundInput): Promise<unknown>
-  /** Starts the human@ relay for an email to another inbox; the route passes `start(humanRelay, [ref])`. */
+  /** Starts the human@ relay for an email to another inbox; the `HumanRelay` workflow. */
   startRelay(ref: InboundRef): Promise<unknown>
   now: number
 }
@@ -51,7 +52,7 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
   if (raw === null) return reply(413, "too-large")
 
   const { config } = env
-  const { resend, store } = deps.clients(config)
+  const { resend, store } = deps.clients()
   const verified = verifyWebhook(resend, raw, request.headers, config.resend.webhookSecret, deps.now)
   if (!verified.ok) return reply(400, "unverified")
 
@@ -74,10 +75,7 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
   return reply(200, agent ? "started" : "relay-started")
 }
 
-let cached: WebhookClients | undefined
-
-/** The live clients: `verify` needs no API call, and the Upstash client connects per request. */
-export function webhookClients(config: MailAgentConfig): WebhookClients {
-  cached ??= { resend: new Resend(config.resend.apiKey), store: createRedisStore(config.store) }
-  return cached
+/** The live clients: `verify` makes no API call, so Resend needs no key here. */
+export function webhookClients({ DB }: MailBindings): WebhookClients {
+  return { resend: new Resend("re_none"), store: createD1Store(DB) }
 }

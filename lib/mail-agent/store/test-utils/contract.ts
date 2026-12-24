@@ -2,8 +2,8 @@ import { expect, it } from "vitest"
 import type { MailStore } from "../store"
 
 /**
- * The behaviour every store must show, run against the memory store always and against Upstash
- * when a live run is switched on. `advance` moves time forward (real waiting for Upstash).
+ * The behaviour every store must show, run against the memory store and a real D1
+ * database on this machine. `advance` moves time forward.
  */
 export function storeContract(make: () => { store: MailStore; advance: (ms: number) => Promise<void> }, prefix: string) {
   const key = (name: string) => `${prefix}${name}`

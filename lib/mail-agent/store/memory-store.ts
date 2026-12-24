@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { MailStore } from "./store"
 
 interface Entry {
@@ -8,7 +8,7 @@ interface Entry {
 
 /**
  * The store contract in memory (PLAN-AGENT-06 step 4): for tests and for local work without
- * Upstash. Expiry follows the injected clock, so tests can move time forward.
+ * D1. Expiry follows the injected clock, so tests can move time forward.
  */
 export function createMemoryStore({ now = () => Date.now() }: { now?: () => number } = {}): MailStore & { size(): number } {
   const entries = new Map<string, Entry>()

@@ -60,7 +60,7 @@ for (const lang of LANGS) {
 
     test("the Licence page lists the packages, and the Cookie Policy lists every storage name", async ({ page }) => {
       await page.goto(`/${lang}/license`)
-      await expect(page.getByRole("link", { name: "next", exact: true })).toBeVisible()
+      await expect(page.getByRole("link", { name: "@tanstack/react-start", exact: true })).toBeVisible()
       await expect(page.getByRole("cell", { name: "OFL-1.1" }).first()).toBeVisible()
       await page.goto(`/${lang}/cookies`)
       const main = page.locator("main")

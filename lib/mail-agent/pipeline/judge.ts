@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { guardPhase, loadConversation } from "../conversation/state"
 import { decideGuard, decisionCost, type GuardResult } from "../guard/decide"
 import { guardState } from "../guard/state"

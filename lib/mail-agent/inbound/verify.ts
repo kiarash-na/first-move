@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Resend } from "resend"
 
 /** Older or newer signatures than this are refused (on top of the library's own check). */

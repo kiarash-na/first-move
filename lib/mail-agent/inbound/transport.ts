@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { Resend } from "resend"
 import { z } from "zod"
 import { emailAddress } from "../store/sender-id"

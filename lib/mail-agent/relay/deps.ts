@@ -1,19 +1,17 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { AlertDeps } from "../admin/alert"
-import { mailAgentEnv } from "../env"
-import { resendTransport } from "../inbound/transport"
-import { createRedisStore } from "../store/redis"
-
-let cached: AlertDeps | undefined
+import type { MailBindings } from "../bindings"
+import { readMailAgentEnv } from "../env"
+import { liveTransport } from "../inbound/live-transport"
+import { createD1Store } from "../store/d1"
 
 /**
- * The clients the human@ relay needs: Upstash and Resend, no model. It runs only when its own
- * switch `EMAIL_HUMAN_RELAY_ENABLED` is on, independent of the AI agent's: human@ is a person's
+ * What the human@ relay needs: store and mail, no model. It runs only when its own switch
+ * `EMAIL_HUMAN_RELAY_ENABLED` is on, independent of the AI agent's: human@ is a person's
  * address, not the agent's. Null when the configuration is incomplete or the relay is off.
  */
-export function relayDeps(): AlertDeps | null {
-  const env = mailAgentEnv()
+export function relayDeps(bindings: MailBindings): AlertDeps | null {
+  const env = readMailAgentEnv(bindings)
   if (env.status === "incomplete" || !env.config.humanRelay) return null
-  cached ??= { config: env.config, store: createRedisStore(env.config.store), transport: resendTransport(env.config.resend.apiKey) }
-  return cached
+  return { config: env.config, store: createD1Store(bindings.DB), transport: liveTransport(bindings, env.config) }
 }

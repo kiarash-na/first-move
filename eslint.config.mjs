@@ -55,7 +55,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["lib/assistant/**"],
-    rules: restrict(["@/lib/mail-agent", "@/lib/mail-agent/*", "@/workflows", "@/workflows/*", "@/emails", "@/emails/*", "server-only"], "The in-app assistant runs in the browser and never imports the email agent."),
+    rules: restrict(["@/lib/mail-agent", "@/lib/mail-agent/*", "@/workflows", "@/workflows/*", "@/emails", "@/emails/*", "@tanstack/react-start/server-only"], "The in-app assistant runs in the browser and never imports the email agent."),
   },
   {
     files: ["lib/mail-agent/**", "workflows/**", "emails/**"],
@@ -63,7 +63,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["lib/ai/**"],
-    rules: restrict(["react", "react-dom", "react/*", "react-dom/*", "@tanstack/*", "server-only", ...AI_LAYER.filter((spec) => !spec.startsWith("@/lib/ai")), ...AGENT_UI], "lib/ai is the isomorphic core: no React, router, server-only or agent code."),
+    rules: restrict(["react", "react-dom", "react/*", "react-dom/*", "@tanstack/*", ...AI_LAYER.filter((spec) => !spec.startsWith("@/lib/ai")), ...AGENT_UI], "lib/ai is the isomorphic core: no React, router, server-only or agent code."),
   },
   globalIgnores([
     // Build output and the generated route tree:

@@ -1,7 +1,7 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 /**
- * The few key-value operations the email agent needs (PLAN-AGENT-06 step 4), so Upstash Redis
+ * The few key-value operations the email agent needs (PLAN-AGENT-06 step 4), so the D1 database
  * and the in-memory store share one contract. Values are strings; encrypted records are sealed
  * before they get here.
  */

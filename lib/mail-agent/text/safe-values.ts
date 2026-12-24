@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Proposal } from "@/lib/ai/extract/propose"
 import { restrictLinks } from "@/lib/ai/text/links"
 import { forbiddenModelText, type ModelTextPolicy } from "./model-text"

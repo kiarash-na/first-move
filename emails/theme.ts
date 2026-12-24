@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 /**
  * The email palette (PLAN-AGENT-07 step 10, D-15, D-16): the light report tokens of

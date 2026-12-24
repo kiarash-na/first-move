@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 /**
  * The guard's thresholds (PLAN-AGENT-06 step 9). Code constants on purpose: change them only after

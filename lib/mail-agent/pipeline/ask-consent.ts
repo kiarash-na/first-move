@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { addPending } from "../consent/pending"
 import { CONFIRM_DAYS, confirmToken, tokenIdFor } from "../consent/token"
 import { logEvent, sidPrefix } from "../log"

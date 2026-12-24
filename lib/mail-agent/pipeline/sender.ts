@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { InboundEmail } from "../inbound/transport"
 import { keys, TTL } from "../store/keys"
 import { domainId, domainOf, senderId } from "../store/sender-id"

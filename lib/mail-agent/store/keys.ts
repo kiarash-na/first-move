@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 const PREFIX = "fm:mail:"
 const DAY = 86_400_000

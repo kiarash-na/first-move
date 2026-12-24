@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { GuardDecision, GuardResult } from "./decide"
 import { THREATS, type Threat } from "./questions"
 import { THRESHOLDS } from "./thresholds"

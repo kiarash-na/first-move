@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { OPERATOR } from "@/lib/legal/operator"
 import type { InboundEmail } from "../inbound/transport"
 import { normalizeAddress } from "../store/sender-id"

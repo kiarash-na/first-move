@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { hitRate, rateRules } from "../store/ratelimit"
 import { drop, pass, type Gate } from "./types"
 

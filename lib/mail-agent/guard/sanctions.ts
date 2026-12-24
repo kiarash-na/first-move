@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { keys, TTL } from "../store/keys"
 import type { MailStore } from "../store/store"
 import type { Verdict } from "./policy"

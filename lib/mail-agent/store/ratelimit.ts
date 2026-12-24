@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { keys, type RateScope } from "./keys"
 import type { MailStore } from "./store"
 
@@ -23,7 +23,7 @@ export function rateRules(limits: { senderPerHour: number; senderPerDay: number;
 
 /**
  * Counts one hit against a sliding window (the weighted sum of the current and the previous fixed
- * window, as Upstash's own limiter does), with two INCR counters, so the memory store and Upstash
+ * window, as common limiters do), with two counters, so the memory store and D1
  * behave alike. Every hit counts, also one over the limit, so a flood stays limited.
  */
 export async function hitRate(store: MailStore, rule: RateRule, subject: string, now: number): Promise<{ allowed: boolean; estimate: number }> {
