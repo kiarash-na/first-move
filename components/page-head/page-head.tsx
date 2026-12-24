@@ -4,6 +4,7 @@ import { HeadContent } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 
 import { HeadTags } from "./head-tags"
+import { ReloadGuard } from "./reload-guard"
 import { SiteIcons } from "./site-icons"
 import { usePageHead } from "./use-page-head"
 
@@ -21,6 +22,7 @@ export function PageHead({ themeColor, children }: { themeColor?: string; childr
     <head>
       <meta charSet="utf-8" />
       <meta name="viewport" content={VIEWPORT} />
+      <ReloadGuard />
       {themeColor ? <meta name="theme-color" content={themeColor} /> : null}
       <title>{title}</title>
       <HeadTags tags={tags} />

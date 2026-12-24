@@ -54,7 +54,12 @@ export function reviewPage(draft, read) {
   const today = applyDraft(Object.fromEntries(Object.keys(draft).map((file) => [file, []])), "", read)
   const parts = Object.entries(applyDraft(draft, "(day of the switch)", read)).map(([file, content]) => {
     const old = today[file].split("\n")
-    const rows = content.split("\n").flatMap((line, index) => (line === old[index] ? [] : [`| ${index + 1} | ${changed(old[index], line)} |`]))
+    let next = 0
+    const rows = content.split("\n").flatMap((line, index, lines) => {
+      if (line === old[next]) return next++, []
+      const added = old[next] === lines[index + 1]
+      return [`| ${index + 1} | ${changed(added ? "" : old[next++], line)} |`]
+    })
     return `## ${file}\n\n| Line | Today | New |\n|---|---|---|\n${rows.join("\n")}`
   })
   return [

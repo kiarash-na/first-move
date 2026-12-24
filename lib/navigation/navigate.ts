@@ -1,11 +1,8 @@
 import type { AnyRouter } from "@tanstack/react-router"
 
+import { loadAhead } from "./load-ahead"
 import { sameDocument } from "./page-group"
-
-/** The path of an internal address, without its query and hash. */
-export function pathOf(href: string): string {
-  return href.split(/[?#]/, 1)[0]
-}
+import { pathOf } from "./path-of"
 
 /** True when `router` can show `href` without loading a new document. */
 export function staysInDocument(router: AnyRouter, href: string): boolean {
@@ -24,8 +21,8 @@ let latest = 0
 export async function navigate(router: AnyRouter, href: string, { scroll = true }: { scroll?: boolean } = {}): Promise<void> {
   if (!staysInDocument(router, href)) return window.location.assign(href)
   const turn = ++latest
-  const matches: { status: string }[] | undefined = await router.preloadRoute({ to: pathOf(href) })
+  const ready = await loadAhead(router, href)
   if (turn !== latest) return
-  if (!matches || matches.some((match) => match.status === "error")) return window.location.assign(href)
+  if (!ready) return window.location.assign(href)
   await router.navigate({ href, state: scroll ? {} : { keepScroll: true } })
 }

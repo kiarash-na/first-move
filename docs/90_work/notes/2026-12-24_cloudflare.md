@@ -34,9 +34,11 @@ New on the beta only: `/outbox` shows every mail the agent would have sent and l
 - The Privacy Policy used the host's name for the AI Plan Score's gateway too. It has its own placeholder now (`gateway.name`), so that text stays with Vercel when the host changes. Today's pages read the same.
 - `ai` and `@ai-sdk/openai-compatible` stay. They are open-source packages written by Vercel, run in the visitor's browser for the assistant and the AI Plan Score, and contact Vercel only with the visitor's own key. The mail agent's guard uses `ai` as well.
 
+- After an update, a page can name files that are gone: in tabs opened before it, and for some seconds everywhere ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)). A small script in every page's head reloads it once when a script or style does not load, and not again for five minutes. It asks first whether the site answers, so a dropped connection closes nobody's page. An open page that only loads another one ahead stays as it is; a click on that link opens the new version.
+
 ## Texts for the switch
 
-`docs/90_work/drafts/2026-12-24_cloudflare-texts.json` holds the drafted changes to the Privacy Policy (1.5) and the email agent's doc page, both languages. `scripts/apply-text-draft.mjs` puts them live; it refuses while the two gaps for the owner's own mailbox provider are open. A test keeps the draft fitting today's texts. New in the draft: Cloudflare as host and processor, no Upstash, the forwarding of human@, storage in the EU (and only storage), backups up to 30 days, technical logs up to 7 days.
+`docs/90_work/drafts/2026-12-24_cloudflare-texts.json` holds the drafted changes to the Privacy Policy (1.5), the Cookie Policy (1.5: the storage entry of the reload), the page on AI (1.4: the host of the mailbox's gateway), the email agent's doc page and one sentence in its mails, in both languages; the `.md` next to it shows them side by side. `scripts/apply-text-draft.mjs` puts them live; it refuses while the two gaps for the owner's own mailbox provider are open. A test keeps the draft fitting today's texts. New in the draft: Cloudflare as host and processor, no Upstash, the forwarding of human@, storage in the EU (and only storage), backups up to 30 days, technical logs up to 7 days.
 
 ## What differs from today's site
 

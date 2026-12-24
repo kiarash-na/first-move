@@ -7,12 +7,14 @@ import { describe, expect, it } from "vitest"
  * D-14: imported (and all user) text is never rendered as HTML. React escapes text, so the only
  * risk is raw HTML injection. These files inject build-time strings that never contain user data:
  * the theme, sidebar and presentation pre-paint scripts (D-16, D-59, PLAN-PRESENTATION-00), the
- * chart colour CSS, the "How we calculate" MathML (generated from the docs at
- * `pnpm gen:reference` time, D-33) and the landing's JSON-LD (dictionary strings, `<` escaped).
+ * script that reloads a page whose files are gone after an update, the chart colour CSS, the "How
+ * we calculate" MathML (generated from the docs at `pnpm gen:reference` time, D-33) and the
+ * landing's JSON-LD (dictionary strings, `<` escaped).
  * Add a file here only for such strings.
  */
 const ALLOWED = new Set([
   "components/theme/theme-script.tsx",
+  "components/page-head/reload-guard.tsx",
   "app/[lang]/(dashboard)/_components/sidebar-script.tsx",
   "app/[lang]/(presentation)/_components/deck-boot-script.tsx",
   "components/ui/chart.tsx",

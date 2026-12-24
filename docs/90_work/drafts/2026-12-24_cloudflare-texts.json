@@ -43,6 +43,40 @@
       "replace": "your confirmation for 12 months after your last message. Backup copies of the database are kept for up to 30 more days, and technical logs, which hold only codes and shortened ids, for up to 7 days. The e-mails themselves"
     }
   ],
+  "dictionaries/en/ai.json": [
+    {
+      "find": "\"updated\": \"2026-10-25\"",
+      "replace": "\"updated\": \"TODAY\""
+    },
+    {
+      "find": "\"version\": \"1.3\"",
+      "replace": "\"version\": \"1.4\""
+    },
+    {
+      "find": "and Claude Haiku by Anthropic, through Vercel's AI Gateway, writes the answer.",
+      "replace": "and Claude Haiku by Anthropic, through the AI Gateway of {{hosting.name}}, writes the answer."
+    }
+  ],
+  "dictionaries/en/cookies.json": [
+    {
+      "find": "\"updated\": \"2026-10-25\"",
+      "replace": "\"updated\": \"TODAY\""
+    },
+    {
+      "find": "\"version\": \"1.4\"",
+      "replace": "\"version\": \"1.5\""
+    },
+    {
+      "find": "| `first-move:active-project` | sessionStorage | Which project is open in this tab. | Until the tab closes |\",",
+      "replace": "| `first-move:active-project` | sessionStorage | Which project is open in this tab. | Until the tab closes |\",\n        \"| `first-move:reloaded` | sessionStorage | When a page last reloaded itself because one of its files was missing after an update of the site, so that it does so only once. | Until the tab closes |\","
+    }
+  ],
+  "dictionaries/en/mail.json": [
+    {
+      "find": "the file is too large when unpacked",
+      "replace": "the file holds more than the assistant can read; please send a smaller file, or the main points as text"
+    }
+  ],
   "dictionaries/de/privacy.json": [
     {
       "find": "\"updated\": \"2026-10-25\"",
@@ -79,6 +113,40 @@
     {
       "find": "Ihre Bestätigung 12 Monate nach Ihrer letzten Nachricht. Die E-Mails selbst",
       "replace": "Ihre Bestätigung 12 Monate nach Ihrer letzten Nachricht. Sicherungskopien der Datenbank bleiben bis zu 30 weitere Tage erhalten, technische Protokolle, die nur Codes und gekürzte Kennungen enthalten, bis zu 7 Tage. Die E-Mails selbst"
+    }
+  ],
+  "dictionaries/de/ai.json": [
+    {
+      "find": "\"updated\": \"2026-10-25\"",
+      "replace": "\"updated\": \"TODAY\""
+    },
+    {
+      "find": "\"version\": \"1.3\"",
+      "replace": "\"version\": \"1.4\""
+    },
+    {
+      "find": "und Claude Haiku von Anthropic, über das Vercel AI Gateway abgerufen, verfasst die Antwort.",
+      "replace": "und Claude Haiku von Anthropic, über das AI Gateway von {{hosting.name}} abgerufen, verfasst die Antwort."
+    }
+  ],
+  "dictionaries/de/cookies.json": [
+    {
+      "find": "\"updated\": \"2026-10-25\"",
+      "replace": "\"updated\": \"TODAY\""
+    },
+    {
+      "find": "\"version\": \"1.4\"",
+      "replace": "\"version\": \"1.5\""
+    },
+    {
+      "find": "| `first-move:active-project` | sessionStorage | Welches Projekt in diesem Tab geöffnet ist. | Bis der Tab geschlossen wird |\",",
+      "replace": "| `first-move:active-project` | sessionStorage | Welches Projekt in diesem Tab geöffnet ist. | Bis der Tab geschlossen wird |\",\n        \"| `first-move:reloaded` | sessionStorage | Wann sich eine Seite zuletzt selbst neu geladen hat, weil nach einem Update der Website eine ihrer Dateien fehlte, damit das nur einmal geschieht. | Bis der Tab geschlossen wird |\","
+    }
+  ],
+  "dictionaries/de/mail.json": [
+    {
+      "find": "die Datei ist entpackt zu groß",
+      "replace": "die Datei enthält mehr, als der Assistent lesen kann; bitte senden Sie eine kleinere Datei oder das Wichtigste als Text"
     }
   ],
   "content/docs/en/email-agent.mdx": [

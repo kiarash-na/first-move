@@ -9,7 +9,7 @@ flags: []
 
 What happens on the day, step by step, and how to go back. **Account** = done in Cloudflare, Resend or Vercel by whoever holds the keys. **Code** = a commit on `main`. No key belongs in this repo, in a chat or on a command line.
 
-The pages and the mailbox go live together. They are still two separate switches: without its secrets the mail agent answers 404 and changes nothing else, so a problem with the mailbox never holds up the pages.
+The pages and the mailbox go live together, in one switch: Resend writes to `www.firstmove.energy`, so mail follows the address. Without its secrets the mail agent answers 404 and changes nothing else.
 
 ## How it is built
 
@@ -28,46 +28,46 @@ Cloudflare builds `main` for the Worker `first-move` and `claude/cloudflare-beta
 1. **Account:** accept Cloudflare's data processing agreement. Workers Paid plan (the mail agent needs more than the 10 ms of computing time of the free plan).
 2. **Account:** write down the current DNS records of `firstmove.energy` and `www`, with their values. They are the way back.
 3. **Account:** note where Resend's webhook points. It must be `https://www.firstmove.energy/api/mail/inbound`; the address without `www` is a redirect, and webhooks follow none.
-4. **Owner:** read the drafted texts (below) and fill in the two gaps marked `OWNER:`, in both languages.
-5. Every page and every animation is checked on the beta, on a desktop and a phone, in both languages.
+4. **Account:** load a small credit for the AI Gateway (Unified Billing) and set a spending limit there. Zero data retention holds only for traffic billed this way, not with an own key of the model provider. The agent's own limit is 2 USD a day. Both gateways have the setting `zdr` on; the code asks for it with every request as well.
+5. **Account:** ask the real models once, on the beta: `EMAIL_AGENT_MODELS` to `"real"` in the block `BETA`, one invented mail in `/outbox`, then back to `"fake"`.
+6. **Owner:** read the drafted texts, today's next to the new ones: `docs/90_work/drafts/2026-12-24_cloudflare-texts.md`. Fill in the two gaps marked `OWNER:`, in both languages.
+7. **Owner decides** about the old mail records. Without them the new mailbox starts empty: everybody confirms once more, open conversations start again, warnings and blocks are forgotten, and confirm links sent before the switch say "already used". With them, they have to be moved before the switch, and the three keys below must be the old ones.
+8. Every page and every animation is checked on the beta, on a desktop and a phone, in both languages.
 
-## Day 1: the pages
+## The day
 
-1. **Code:** put the new texts live, in one commit on the branch:
+Nothing changes for visitors until step 6.
+
+1. **Code:** on the branch, in one commit:
    ```bash
    node scripts/apply-text-draft.mjs docs/90_work/drafts/2026-12-24_cloudflare-texts.json
    pnpm gen:knowledge
+   ```
+   In `config/target.ts`, block `LIVE`, set `EMAIL_AGENT_ENABLED` and `EMAIL_HUMAN_RELAY_ENABLED` to `"true"`, and the same in `config/target.test.ts`, which expects them off. Remove `scripts/apply-text-draft.test.ts`: it checks a draft that is now live. Then:
+   ```bash
    pnpm lint && pnpm typecheck && pnpm test && pnpm build
    ```
-   They belong to the same step as the pages: from the switch on, Cloudflare is the host.
-2. **Code:** merge the branch into `main`. `vercel.json` keeps Vercel from building it, so the live site stays as it is. Cloudflare builds and publishes the Worker `first-move`, which has no address yet.
-3. **Account:** attach a closed test address to `first-move`, open five pages in both languages, then detach it.
-4. **Account:** in the zone, switch on "Always Use HTTPS" and add one redirect rule: host equals `firstmove.energy` → `https://www.firstmove.energy` plus the path and query, status 308. Vercel does this today.
-5. **Account:** remove the DNS record of `www` and attach `www.firstmove.energy` to `first-move` as a custom domain. Point `firstmove.energy` at the proxy so the rule can answer.
-6. **Check, in a browser that used the site before:**
+   The texts belong to the same step as the address: from the switch on, Cloudflare is the host.
+2. **Code:** merge the branch into `main` as one commit. `vercel.json` keeps Vercel from building it, so the live site stays as it is. Cloudflare builds and publishes the Worker `first-move`, which has no address yet.
+3. **Account:** set these secrets on `first-move`. The three keys at the end are new: 32 random bytes each, in base64.
+   `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `RESEND_AGENT_INBOX_ID`, `EMAIL_AGENT_ADMIN_ADDRESS`, `EMAIL_AGENT_HASH_SECRET`, `EMAIL_AGENT_STATE_KEY`, `EMAIL_CONFIRM_SECRET`
+4. **Account:** attach a closed test address to `first-move`, open five pages in both languages, then detach it.
+5. **Account:** in the zone, switch on "Always Use HTTPS" and add one redirect rule: host equals `firstmove.energy` → `https://www.firstmove.energy` plus the path and query, status 308. Vercel does this today.
+6. **Account, the switch:** remove the DNS record of `www` and attach `www.firstmove.energy` to `first-move` as a custom domain. Point `firstmove.energy` at the proxy so the rule can answer.
+7. **Check the pages, in a browser that used the site before:**
    - an existing project is still there (projects belong to the address `https://www.firstmove.energy`, which does not change);
    - `/`, `/de`, `/en`, a docs page, the dashboard, a missing page (404 in the right language);
    - every animation on the home page, desktop and phone;
    - `https://www.firstmove.energy/robots.txt` allows search engines, and no page sends `X-Robots-Tag`;
    - `https://firstmove.energy/en/docs` answers 308 to `www`.
-
-## Day 2: the mailbox
-
-If the mailbox is switched on at Vercel today, do this right after the pages: from the switch until step 4, mail to agent@ stays in Resend's inbox without an answer. Steps 1 to 3 can be done days before.
-
-The new mailbox starts empty. That means: everybody confirms once more, open conversations start again, warnings and blocks are forgotten, and confirm links sent before the switch say "already used". If that is not wanted, the old records have to be moved first; ask before this step.
-
-1. **Account:** set these secrets on `first-move`. The three keys are new: 32 random bytes each, in base64. (Only with moved records they must be the old ones.)
-   `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `RESEND_AGENT_INBOX_ID`, `EMAIL_AGENT_ADMIN_ADDRESS`, `EMAIL_AGENT_HASH_SECRET`, `EMAIL_AGENT_STATE_KEY`, `EMAIL_CONFIRM_SECRET`
-2. **Account:** load a small credit for the AI Gateway (Unified Billing) and set a spending limit there. Zero data retention holds only for traffic billed this way, not with an own key of the model provider. The agent's own limit is 2 USD a day.
-3. Copy `.env.example` to `.env.local`, fill it in, and run the check; it only reads:
+8. **Check the mailbox.** Copy `.env.example` to `.env.local`, fill it in, and run the check; it only reads:
    ```bash
    node --env-file=.env.local scripts/mail-agent-doctor.mjs
    ```
-   `endpoint` must say "answers; unsigned POST refused".
-4. **Code:** in `config/target.ts`, block `LIVE`, set `EMAIL_AGENT_ENABLED` to `"true"`, and `EMAIL_HUMAN_RELAY_ENABLED` once the texts that name the forwarding are live. Push `main`.
-5. **Check:** write to agent@ from a private address: confirm link, answer, "stop". Then write to human@ and see it arrive.
-6. **Account:** look at the Worker's logs. They hold codes and shortened ids, never an address or a text.
+   `endpoint` must say "answers; unsigned POST refused". Then write to agent@ from a private address: confirm link, answer, "stop". Write to human@ and see it arrive.
+9. **Account:** look at the Worker's logs. They hold codes and shortened ids, never an address or a text.
+
+Mail that arrives in the minutes of the switch is not lost: Resend keeps it and tries its webhook again.
 
 ## Going back
 
@@ -81,6 +81,8 @@ The new mailbox starts empty. That means: everybody confirms once more, open con
 **A bad deploy on Cloudflare only:** in the Worker's deployments, roll back to the version before.
 
 For this to work, leave the Vercel project, its settings and the Upstash database untouched for at least two weeks.
+
+After every deploy and every rollback, pages that are open still name the files of the other version. Such a page reloads itself once (`lib/navigation/reload-guard.ts`); a link in an old tab opens the new version.
 
 ## Two weeks later
 

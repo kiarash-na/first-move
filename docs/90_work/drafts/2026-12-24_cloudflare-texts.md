@@ -22,6 +22,28 @@ Not switched on. `{{hosting.name}}` reads "Vercel Inc." today and "Cloudflare, I
 | 154 | Upstash, Inc., Upstash Redis · Stores the records of the AI mailbox: hashed sender ids, the encrypted conversation, confirmations, warnings and blocks · Database in the EU; US company; a transfer takes place only with a safeguard under Art. 44 to 46 GDPR | OWNER: name of the mailbox provider, e-mail · Receives the messages to {{operator.emailHuman}} that we forward to the operator's own mailbox ([E-mail](#email)) · OWNER: country and safeguard |
 | 170 | (nothing) | Backup copies of the database are kept for up to 30 more days, and technical logs, which hold only codes and shortened ids, for up to 7 days. |
 
+## dictionaries/en/ai.json
+
+| Line | Today | New |
+|---|---|---|
+| 8 | "updated": "2026-10-25" | "updated": "(day of the switch)" |
+| 9 | "version": "1.3" | "version": "1.4" |
+| 177 | - To prepare a reply, the AI service providers named in the [Privacy Policy](/privacy#email) process your message and its attachments, in addition to our e-mail provider {{mail.name}}: a decision model (Jev by TypeSafe AI) checks relevance and misuse, and Claude Haiku by Anthropic, through Vercel's AI Gateway, writes the answer. | - To prepare a reply, the AI service providers named in the [Privacy Policy](/privacy#email) process your message and its attachments, in addition to our e-mail provider {{mail.name}}: a decision model (Jev by TypeSafe AI) checks relevance and misuse, and Claude Haiku by Anthropic, through the AI Gateway of {{hosting.name}}, writes the answer. |
+
+## dictionaries/en/cookies.json
+
+| Line | Today | New |
+|---|---|---|
+| 8 | "updated": "2026-10-25" | "updated": "(day of the switch)" |
+| 9 | "version": "1.4" | "version": "1.5" |
+| 37 | (nothing) | `first-move:reloaded` · sessionStorage · When a page last reloaded itself because one of its files was missing after an update of the site, so that it does so only once. · Until the tab closes |
+
+## dictionaries/en/mail.json
+
+| Line | Today | New |
+|---|---|---|
+| 202 | "zip-bomb": "the file is too large when unpacked" | "zip-bomb": "the file holds more than the assistant can read; please send a smaller file, or the main points as text" |
+
 ## dictionaries/de/privacy.json
 
 | Line | Today | New |
@@ -35,6 +57,28 @@ Not switched on. `{{hosting.name}}` reads "Vercel Inc." today and "Cloudflare, I
 | 153 | Anthropic PBC, Claude Haiku · Liest Nachrichten und angehängte Dateien an {{operator.emailAgent}}, um aus der öffentlichen Dokumentation zu antworten und Projektwerte einzutragen · USA; abgerufen über das Vercel AI Gateway; eine Übermittlung erfolgt nur mit einer Garantie nach Art. 44 bis 46 DSGVO | Anthropic PBC, Claude Haiku · Liest Nachrichten und angehängte Dateien an {{operator.emailAgent}}, um aus der öffentlichen Dokumentation zu antworten und Projektwerte einzutragen · USA; abgerufen über das AI Gateway von {{hosting.name}}; eine Übermittlung erfolgt nur mit einer Garantie nach Art. 44 bis 46 DSGVO |
 | 154 | Upstash, Inc., Upstash Redis · Speichert die Einträge des KI-Postfachs: gehashte Absenderkennungen, die verschlüsselte Unterhaltung, Bestätigungen, Hinweise und Sperren · Datenbank in der EU; Unternehmen in den USA; eine Übermittlung erfolgt nur mit einer Garantie nach Art. 44 bis 46 DSGVO | OWNER: Name des Postfach-Anbieters, E-Mail · Empfängt die Nachrichten an {{operator.emailHuman}}, die wir an das eigene Postfach des Betreibers weiterleiten ([E-Mail](#email)) · OWNER: Land und Garantie |
 | 170 | (nothing) | Sicherungskopien der Datenbank bleiben bis zu 30 weitere Tage erhalten, technische Protokolle, die nur Codes und gekürzte Kennungen enthalten, bis zu 7 Tage. |
+
+## dictionaries/de/ai.json
+
+| Line | Today | New |
+|---|---|---|
+| 8 | "updated": "2026-10-25" | "updated": "(day of the switch)" |
+| 9 | "version": "1.3" | "version": "1.4" |
+| 177 | Ein Entscheidungsmodell (Jev von TypeSafe AI) prüft Themenbezug und Missbrauch, und Claude Haiku von Anthropic, über das Vercel AI Gateway abgerufen, verfasst die Antwort. | Ein Entscheidungsmodell (Jev von TypeSafe AI) prüft Themenbezug und Missbrauch, und Claude Haiku von Anthropic, über das AI Gateway von {{hosting.name}} abgerufen, verfasst die Antwort. |
+
+## dictionaries/de/cookies.json
+
+| Line | Today | New |
+|---|---|---|
+| 8 | "updated": "2026-10-25" | "updated": "(day of the switch)" |
+| 9 | "version": "1.4" | "version": "1.5" |
+| 37 | (nothing) | `first-move:reloaded` · sessionStorage · Wann sich eine Seite zuletzt selbst neu geladen hat, weil nach einem Update der Website eine ihrer Dateien fehlte, damit das nur einmal geschieht. · Bis der Tab geschlossen wird |
+
+## dictionaries/de/mail.json
+
+| Line | Today | New |
+|---|---|---|
+| 202 | "zip-bomb": "die Datei ist entpackt zu groß" | "zip-bomb": "die Datei enthält mehr, als der Assistent lesen kann; bitte senden Sie eine kleinere Datei oder das Wichtigste als Text" |
 
 ## content/docs/en/email-agent.mdx
 

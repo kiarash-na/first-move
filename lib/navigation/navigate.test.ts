@@ -1,6 +1,6 @@
 import type { AnyRouter } from "@tanstack/react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { navigate, pathOf, staysInDocument } from "./navigate"
+import { navigate, staysInDocument } from "./navigate"
 
 const assign = vi.fn()
 const original = window.location
@@ -16,13 +16,6 @@ beforeEach(() => {
 afterEach(() => {
   Object.defineProperty(window, "location", { configurable: true, value: original })
   assign.mockReset()
-})
-
-describe("pathOf", () => {
-  it("drops the query and the hash", () => {
-    expect(pathOf("/en/docs?a=1#b")).toBe("/en/docs")
-    expect(pathOf("/en#b?c")).toBe("/en")
-  })
 })
 
 describe("staysInDocument", () => {

@@ -1,6 +1,7 @@
 import { HeadContent, Scripts } from "@tanstack/react-router"
 
 import { NotFoundView } from "@/components/not-found/not-found-view"
+import { ReloadGuard } from "@/components/page-head/reload-guard"
 import { SiteIcons } from "@/components/page-head/site-icons"
 import { buttonVariants } from "@/components/ui/button"
 import type { Dictionary } from "@/lib/i18n/dictionaries"
@@ -22,6 +23,7 @@ export default function GlobalNotFound({ common }: { common: Dictionary<"common"
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <ReloadGuard />
         <meta name="robots" content="noindex" />
         <title>{`${common.notFound.title} · ${common.app.name}`}</title>
         <SiteIcons />

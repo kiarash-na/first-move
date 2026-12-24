@@ -30,9 +30,10 @@ Branch `claude/cloudflare-beta`: pages and mail agent run on Cloudflare, on a cl
 | Pages, both languages, built in advance | done |
 | Mail records in D1, runs in Workflows, closed `/outbox` | done |
 | Drafted legal and docs texts | done, two gaps for the owner |
-| Animations compared on the deployed beta | open |
+| Animations compared on the deployed beta | done, repeated on the last build before the switch |
 | Real models asked once through Cloudflare | open |
-| Attachments at the size limit, measured on the beta | open |
+| Attachments at the size limit | done, own caps for mail; measured again on the beta after each change |
+| Pages reload once when a file is gone after an update | done |
 | Old mail records moved | only if the owner wants them |
 | Switch of `www.firstmove.energy` | open, the owner decides the day |
 

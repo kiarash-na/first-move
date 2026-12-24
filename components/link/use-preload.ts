@@ -1,7 +1,8 @@
 import type { AnyRouter } from "@tanstack/react-router"
 import { useEffect, useRef, type RefObject } from "react"
 
-import { pathOf, staysInDocument } from "@/lib/navigation/navigate"
+import { loadAhead } from "@/lib/navigation/load-ahead"
+import { staysInDocument } from "@/lib/navigation/navigate"
 
 /** Runs `task` when the browser has nothing better to do. */
 function whenIdle(task: () => void): () => void {
@@ -27,7 +28,7 @@ export function usePreload(router: AnyRouter | undefined, href: string | null): 
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return
       observer.disconnect()
-      cancel = whenIdle(() => void router.preloadRoute({ to: pathOf(href) }))
+      cancel = whenIdle(() => void loadAhead(router, href))
     })
     observer.observe(link)
     return () => {

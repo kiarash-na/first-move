@@ -2,6 +2,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, notFound, RouterProvider } from "@tanstack/react-router"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { RELOAD_KEY } from "@/lib/navigation/reload-guard"
 import type { PageMetadata } from "@/lib/seo/page-metadata"
 import { PageHead } from "./page-head"
 
@@ -41,6 +42,7 @@ describe("PageHead", () => {
     expect(html).toContain('<meta name="description" content="All about it"/>')
     expect(html).toContain('rel="apple-touch-icon"')
     expect(html).toContain("<script>first()</script></head>")
+    expect(html).toContain(RELOAD_KEY)
     expect(html).not.toContain("noindex")
   })
 
