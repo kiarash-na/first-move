@@ -9,6 +9,9 @@ import { defineConfig, runnerImport } from "vite"
 import { siteFiles } from "./config/site-files.ts"
 import { target } from "./config/target.ts"
 
+/** The oldest browsers the site supports: scripts and styles are written so that these understand them. */
+const BROWSERS = ["chrome111", "edge111", "firefox111", "safari16.4"]
+
 export default defineConfig(async () => {
   // `siteUrl()` reads it, here and in every page the build renders.
   process.env.SITE_URL = target.siteUrl
@@ -17,6 +20,7 @@ export default defineConfig(async () => {
 
   return {
     resolve: { tsconfigPaths: true },
+    build: { target: BROWSERS },
     define: { "process.env.SITE_URL": JSON.stringify(target.siteUrl) },
     plugins: [
       tailwindcss(),
