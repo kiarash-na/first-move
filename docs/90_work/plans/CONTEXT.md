@@ -36,7 +36,7 @@ One sub-agent per phase. A phase may start when everything in its `Blocked by` c
 | Attachments at the size limit | done, own caps for mail |
 | Pages reload once when a file is gone after an update | done |
 | Switch of `www.firstmove.energy` | done |
-| Vercel project and `vercel.json` | both stay until the owner decides on the project ([what comes first](../../go-live.md#before-the-vercel-project-is-deleted)) |
+| Vercel project and `vercel.json` | deleted, 2026-12-24 |
 
 The older handoffs below describe Next.js, Vercel and Upstash as they were then.
 
