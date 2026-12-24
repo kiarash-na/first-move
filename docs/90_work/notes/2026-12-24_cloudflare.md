@@ -70,10 +70,11 @@ Not a defect, but not proven either: passing on a mail of 15 MB needs up to abou
 
 ## Tests
 
-Lint, types and both builds (beta and public site) are clean. Unit tests: 4229 passed, 10 skipped (live tests that need keys). Browser tests against the built Worker: 192 passed, 3 skipped, 5 failed.
+Lint, types and both builds (beta and public site) are clean. Unit tests: 4301 passed, 10 skipped (live tests that need keys). Browser tests against the built Worker: 198 passed, 3 skipped, 7 failed.
 
-The five are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. Today's site gets the same warning. In a local copy without that word all five pass. The header stays as it is until the owner decides. Two contrast tests on the phone landing fail now and then, on today's build as well, because they can read text in the middle of a fade.
+- Five of the seven are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. Today's site gets the same warning. Without that word all five pass. The header stays as it is until the owner decides.
+- Two are the contrast tests of the phone landing (`landing-mobile.spec.ts`). They read the menu's text while it fades in: 8 of 12 runs failed here and 4 of 12 on today's site, and with a pause until the menu is open all 12 pass. The tests stay as they are; that pause would mend them.
 
 New tests cover a second mail while the first runs, a repeated webhook, a confirm link used twice, expired records and a retry after the reply was sent. `scripts/gen-limit-files.mjs` has no test of its own: it only calls the tested file makers of `lib/ai/documents/test-utils/`.
 
-The 15 files of the 3D scene, scroll story, score playback and phone reveals are the same, byte for byte, as on `main`.
+The files of the 3D scene, scroll story, score playback, phone reveals and the landing page around them (19) are the same, byte for byte, as on `main`.
