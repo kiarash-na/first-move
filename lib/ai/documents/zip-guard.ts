@@ -2,8 +2,11 @@ import type { DocumentLimits } from "./limits"
 
 export type ZipLimits = Pick<DocumentLimits, "zipEntries" | "zipUncompressedBytes" | "zipXmlBytes">
 
-/** The parts a parser reads into memory as a whole: text and its formatting, never pictures or fonts. */
-export const isXmlPart = (name: string) => /\.(?:xml|rels)$/i.test(name)
+/** XML that no parser here opens: a chart with hourly values holds 100,000 tags and no text of the document. */
+const EXTRA = /^(?:word\/(?:charts|diagrams|glossary|theme)|customXml|docProps)\//
+
+/** The parts a parser reads into memory as a whole: text and its formatting, never pictures, fonts or charts. */
+export const isXmlPart = (name: string) => /\.(?:xml|rels)$/i.test(name) && !EXTRA.test(name)
 
 /** One entry of a ZIP central directory. */
 export interface ZipEntry {

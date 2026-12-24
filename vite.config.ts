@@ -13,15 +13,16 @@ import { target } from "./config/target.ts"
 const BROWSERS = ["chrome111", "edge111", "firefox111", "safari16.4"]
 
 export default defineConfig(async () => {
-  // `siteUrl()` reads it, here and in every page the build renders.
-  process.env.SITE_URL = target.siteUrl
+  // `siteUrl()` and `MAILBOX_ON` read them, here and in every page the build renders.
+  const env = { SITE_URL: target.siteUrl, MAILBOX: target.mailbox ? "on" : "" }
+  Object.assign(process.env, env)
   const { module } = await runnerImport<typeof import("./config/site.ts")>("./config/site.ts", { resolve: { tsconfigPaths: true } })
   const { pages, files } = module.describeSite(target.noindex)
 
   return {
     resolve: { tsconfigPaths: true },
     build: { target: BROWSERS },
-    define: { "process.env.SITE_URL": JSON.stringify(target.siteUrl) },
+    define: Object.fromEntries(Object.entries(env).map(([name, value]) => [`process.env.${name}`, JSON.stringify(value)])),
     plugins: [
       tailwindcss(),
       { enforce: "pre" as const, ...mdx({ remarkPlugins: [remarkGfm] }) },
@@ -35,7 +36,7 @@ export default defineConfig(async () => {
           // A page's code and copy load with the page, not with the first one.
           codeSplittingOptions: { defaultBehavior: [["loader", "component"], ["notFoundComponent"]] },
         },
-        server: { entry: "server/index.ts" },
+        server: { entry: target.mailbox ? "server/with-mailbox.ts" : "server/index.ts" },
         pages: pages.map((path) => ({ path })),
         prerender: { enabled: true, autoSubfolderIndex: false, crawlLinks: false, autoStaticPathsDiscovery: false },
       }),

@@ -1,4 +1,5 @@
 import type { Context } from "./env"
+import type { Endpoints } from "./respond"
 
 type Handler = (request: Request, context: Context) => Promise<Response>
 
@@ -38,7 +39,7 @@ const ENDPOINTS: Readonly<Record<string, Handler>> = { "/api/mail/inbound": inbo
  * The mail agent's endpoints, POST only; its code loads with the first request. Without its
  * settings they answer 404, as if they were not there, and nothing else of the site changes.
  */
-export async function mailEndpoint(request: Request, url: URL, context: Context): Promise<Response | null> {
+async function mailEndpoint(request: Request, url: URL, context: Context): Promise<Response | null> {
   const handler = Object.hasOwn(ENDPOINTS, url.pathname) ? ENDPOINTS[url.pathname] : null
   if (!handler) return null
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } })
@@ -46,12 +47,18 @@ export async function mailEndpoint(request: Request, url: URL, context: Context)
 }
 
 /** The closed beta's outbox; null on the public site, where the address does not exist. */
-export async function outbox(request: Request, url: URL, context: Context): Promise<Response | null> {
+async function outbox(request: Request, url: URL, context: Context): Promise<Response | null> {
   if (url.pathname !== "/outbox" || !context.env.EMAIL_AGENT_SANDBOX) return null
   const { handleOutbox } = await import("@/lib/mail-agent/sandbox/outbox")
   const webhook = (event: Request) => inbound(event, context)
   return handleOutbox(request, { bindings: context.env, webhook, now: Date.now() })
 }
+
+/** Everything the mail agent answers. */
+export const answerMail =
+  (context: Context): Endpoints =>
+  async (request, url) =>
+    (await mailEndpoint(request, url, context)) ?? (await outbox(request, url, context))
 
 /** Deletes what has expired from the mail agent's database, once a day. */
 export async function dailyCleanup({ DB }: Pick<Context["env"], "DB">): Promise<void> {

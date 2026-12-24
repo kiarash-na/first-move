@@ -5,8 +5,8 @@
   },
   "title": "Privacy Policy",
   "intro": "This Privacy Policy explains which personal data is processed when you use First Move at {{site.domain}} or write to us, for what purposes and on which legal basis, and which rights you have. It provides the information required by Art. 13 and 14 of the General Data Protection Regulation (GDPR, Regulation (EU) 2016/679). Personal data means any information relating to an identified or identifiable person (Art. 4(1) GDPR).",
-  "updated": "2026-10-25",
-  "version": "1.4",
+  "updated": "2026-12-24",
+  "version": "1.5",
   "sections": [
     {
       "id": "summary",
@@ -14,12 +14,12 @@
       "body": [
         "First Move is built so that your work does not leave your device. In short:",
         "- **Your projects stay in your browser.** There are no accounts, passwords or project databases on any server. We never receive your projects, so we cannot read, share or recover them.",
-        "- **No tracking on the website.** There is no analytics, no advertising, no social widget and no third-party script, font, map or embed. E-mails we send carry minimal tracking, described separately under [E-mail tracking](#email-tracking).",
+        "- **No tracking on the website.** There is no analytics, no advertising, no social widget and no third-party script, font, map or embed.",
         "- **Our web host** processes the technical data that every website visit involves, such as your IP address, to deliver the site and keep it secure.",
-        "- **If you write to us**, we process your e-mail to answer it. Messages to `{{operator.emailAgent}}` are answered by an AI system, after you confirm once ([E-mail](#email)).",
+        "- **If you write to us**, we process your e-mail to answer it ([E-mail](#email)).",
         "- **The AI Plan Score** is optional and runs only when you start it. Your browser then sends the open project's Business Plan directly to the Vercel AI Gateway, under your own account and with your own key. We receive neither the content nor the key ([AI Plan Score](#ai-plan-score)).",
         "- **The other AI features**, once available, are optional. Your browser then talks directly to the AI provider you chose, with your own key. We receive neither the content nor the key.",
-        "- **Your rights** are set out under [Your rights](#rights). To exercise them, write to [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}).",
+        "- **Your rights** are set out under [Your rights](#rights). To exercise them, write to [{{operator.email}}](mailto:{{operator.email}}).",
         "You are not obliged by law or contract to provide personal data. Without the technical data of a request, however, your browser cannot load the site, and without your e-mail address we cannot reply to you."
       ]
     },
@@ -30,9 +30,9 @@
         "The controller responsible for the processing of personal data in connection with First Move (Art. 4(7) GDPR) is:",
         "- {{operator.name}}, an individual who operates the service under the name {{operator.tradeName}}",
         "- Postal address: {{operator.address}}",
-        "- E-mail: [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}) (read by a person)",
+        "- E-mail: [{{operator.email}}](mailto:{{operator.email}})",
         "We have not appointed a data protection officer, because none is required.",
-        "Please send privacy questions and requests about your rights only to {{operator.emailHuman}}. The address {{operator.emailAgent}} is answered by an AI system and is not the channel for these requests (see [E-mail](#email))."
+        "Please send privacy questions and requests about your rights to this e-mail address."
       ]
     },
     {
@@ -51,7 +51,7 @@
         "**Legal basis**: Art. 6(1)(f) GDPR. Our legitimate interest is to deliver the website reliably and securely.",
         "**Recipient**: {{hosting.name}} processes this data on our behalf as a processor (Art. 28 GDPR).",
         "**Transfer outside the EU**: the provider is based in the {{hosting.country}}. The transfer rests on the provider's certification under the EU-U.S. Data Privacy Framework, for which the European Commission adopted an adequacy decision on 10 July 2023 (Art. 45 GDPR).",
-        "**Retention**: the log data is kept as long as needed for these purposes and is not combined with other data."
+        "**Retention**: the log data is kept as long as needed for these purposes and is not combined with other data. The technical log we can read ourselves records errors and holds each entry for up to 7 days."
       ]
     },
     {
@@ -72,29 +72,13 @@
       "id": "email",
       "heading": "E-mail",
       "body": [
-        "You can write to us at two addresses:",
-        "- [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}) is read by a person. Use it for privacy questions, requests about your rights and legal matters.",
-        "- [{{operator.emailAgent}}](mailto:{{operator.emailAgent}}) is answered by an AI system.",
-        "> Replies from {{operator.emailAgent}} are written by an AI system. They may be wrong and are not legally binding statements. Send privacy and legal-rights requests only to {{operator.emailHuman}}.",
+        "Write to us at [{{operator.email}}](mailto:{{operator.email}}), for example with questions, requests about your rights or legal matters.",
         "**What we process**: your e-mail address, your name if you give it, the content of your message, attached files and anything else you include, and the time it was sent.",
         "**Purpose and legal basis**: to read and answer your message. The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in answering messages sent to us, and Art. 6(1)(b) GDPR where your message concerns your use of First Move under our [Terms of Use](/terms).",
-        "**E-mail provider**: e-mails to and from both addresses are sent and received through {{mail.name}} ([{{mail.url}}]({{mail.url}})), using its {{mail.region}}. The provider processes them on our behalf as a processor (Art. 28 GDPR). Because it is a company based in the {{mail.country}}, access from outside the EU cannot be fully excluded. That transfer relies on the EU standard contractual clauses (Art. 46(2)(c) GDPR).",
-        "**AI-answered mailbox**: the first time you write to {{operator.emailAgent}}, we keep your message, encrypted, and send you a link to confirm once. Nothing is processed by AI before you confirm, and an unconfirmed message is deleted after 7 days. By confirming you accept the [Terms of Use](/terms) and e-mails about your request, with no marketing. After that, a decision model (Jev by TypeSafe AI, through Vercel's AI Gateway, with zero data retention requested) checks each message for relevance and misuse, and Claude Haiku by Anthropic, likewise through the Gateway, reads your message and any attached files to answer from our public docs and to fill in project values. Quick Check results are computed by First Move's own calculation, not by AI. We process mail only if the sender passes e-mail authentication (DMARC); other mail is ignored. Replies are written by an AI system, and you are told so (Art. 50(1) AI Act, Regulation (EU) 2024/1689). The legal basis is Art. 6(1)(b) GDPR for the service you ask for once you have confirmed, and Art. 6(1)(f) GDPR, our legitimate interest in checking messages and preventing misuse. If you do not want your message processed by an AI service, write to {{operator.emailHuman}} instead.",
-        "**Rules of the AI mailbox**: it handles questions about First Move and fifth-generation district heating and cooling. A first off-topic message gets one warning; a second one pauses the mailbox for you for 30 days. Attempts to manipulate the assistant, harassment and other misuse block the sender, and we are told what happened. For these records we keep your address only in hashed form; the conversation itself is stored encrypted ([How long data is kept](#retention)).",
-        "**Retention**: we keep e-mails as long as needed to handle your request and then delete them, unless statutory retention duties apply. The periods for {{operator.emailAgent}} are listed under [How long data is kept](#retention)."
-      ]
-    },
-    {
-      "id": "email-tracking",
-      "heading": "E-mail tracking",
-      "body": [
-        "The website itself has no tracking. E-mails are a separate matter: our e-mail provider {{mail.name}} adds minimal tracking to the e-mails we send from both addresses.",
-        "- **Opens**: a tiny invisible image records whether and when an e-mail was opened.",
-        "- **Clicks**: links in our e-mails pass through the provider's tracking address, which records the click and then takes you to the link.",
-        "**Purpose**: to see whether our replies arrive and are read. We build no profiles, do not combine this with other data and do not use it for advertising.",
-        "**Legal basis**: Art. 6(1)(f) GDPR, our legitimate interest in knowing that our replies reach you.",
-        "**How to avoid it**: if your e-mail program blocks images, no open is recorded. Links still pass through the tracking address.",
-        "**Retention**: the provider keeps these events with the e-mail for 30 days."
+        "**Recipients**: e-mail service providers deliver and store the messages for us. If one of them processes data outside the EU, the transfer takes place only with a safeguard under Art. 44 to 46 GDPR.",
+        "**Retention**: we keep e-mails as long as needed to handle your request and then delete them, unless statutory retention duties apply.",
+        "**Inactive mailboxes**: {{operator.emailAgent}} and {{operator.emailHuman}} are not in use at the moment. No AI system reads or answers messages sent there, nothing is forwarded, and we keep no records of them. Please write to [{{operator.email}}](mailto:{{operator.email}}) instead.",
+        "An e-mail sent to one of these two mailboxes anyway is still accepted by {{mail.name}} ([{{mail.url}}]({{mail.url}})), using its {{mail.region}}, and stays there for up to 30 days. The provider does this on our behalf as a processor (Art. 28 GDPR). The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in keeping these addresses for later use. Because the provider is a company based in the {{mail.country}}, access from outside the EU cannot be fully excluded. That transfer relies on the EU standard contractual clauses (Art. 46(2)(c) GDPR)."
       ]
     },
     {
@@ -147,11 +131,8 @@
         "| Recipient | Purpose | Location and safeguard |",
         "|---|---|---|",
         "| {{hosting.name}}, web hosting | Delivers the website and processes server log data ([Hosting](#hosting)) | {{hosting.country}}; EU-U.S. Data Privacy Framework, adequacy decision of 10 July 2023 (Art. 45 GDPR) |",
-        "| {{mail.name}}, e-mail | Sends and receives e-mail for both addresses ([E-mail](#email)) | {{mail.country}} company, {{mail.region}}; EU standard contractual clauses (Art. 46(2)(c) GDPR) |",
-        "| {{hosting.name}}, functions, workflows and AI Gateway | Runs the AI mailbox: receives the e-mail events, processes them and passes the model requests on ([E-mail](#email)) | {{hosting.country}}; EU-U.S. Data Privacy Framework, adequacy decision of 10 July 2023 (Art. 45 GDPR) |",
-        "| TypeSafe AI, decision model Jev | Checks each message to {{operator.emailAgent}} for relevance and misuse | USA; through Vercel's AI Gateway, with zero data retention requested; a transfer takes place only with a safeguard under Art. 44 to 46 GDPR |",
-        "| Anthropic PBC, Claude Haiku | Reads messages and attached files sent to {{operator.emailAgent}}, to answer from the public docs and fill in project values | USA; requested through Vercel's AI Gateway; a transfer takes place only with a safeguard under Art. 44 to 46 GDPR |",
-        "| Upstash, Inc., Upstash Redis | Stores the records of the AI mailbox: hashed sender ids, the encrypted conversation, confirmations, warnings and blocks | Database in the EU; US company; a transfer takes place only with a safeguard under Art. 44 to 46 GDPR |",
+        "| E-mail service providers | Deliver and store the e-mails you exchange with us ([E-mail](#email)) | Depends on the provider; a transfer outside the EU takes place only with a safeguard under Art. 44 to 46 GDPR |",
+        "| {{mail.name}}, inactive mailboxes | Accepts e-mails sent there anyway and keeps them for up to 30 days ([E-mail](#email)) | {{mail.country}} company, {{mail.region}}; EU standard contractual clauses (Art. 46(2)(c) GDPR) |",
         "| The AI provider you choose | Answers your questions and proposes values, only when you use the AI features ([AI features](#ai-features)) | Chosen by you; your browser contacts it directly under the provider's own terms; we send it nothing |",
         "| {{gateway.name}}, AI Gateway for the AI Plan Score | Receives the requests of your AI Plan Score runs under your Vercel account and passes them on ([AI Plan Score](#ai-plan-score)) | {{gateway.country}}; EU-U.S. Data Privacy Framework, adequacy decision of 10 July 2023 (Art. 45 GDPR); your browser contacts it directly; we send it nothing |",
         "| TypeSafe AI, Inc., decision model Jev for the AI Plan Score | Rates each part of your Business Plan ([AI Plan Score](#ai-plan-score)) | USA; requested through the AI Gateway under your Vercel account; zero data retention is requested, which Vercel offers on its Pro and Enterprise plans; the transfer takes place under the provider's terms |",
@@ -163,11 +144,11 @@
       "heading": "How long data is kept",
       "body": [
         "We keep personal data only as long as we need it:",
-        "- **Server logs**: as long as needed to deliver the site and keep it secure, and not combined with other data.",
+        "- **Server logs**: as long as needed to deliver the site and keep it secure, and not combined with other data. The technical log we can read ourselves: up to 7 days.",
         "- **E-mails**: as long as needed to handle your request, then deleted, unless statutory retention duties apply.",
         "- **Projects and settings in your browser**: they stay until you delete them. We hold no copy.",
         "- **Exported files**: they stay wherever you saved them, under your control.",
-        "- **AI mailbox ({{operator.emailAgent}})**: an unconfirmed first message for 7 days; the conversation for 30 days after your last message; warnings for 90 days; a pause for 30 days; a block until we delete it; your confirmation for 12 months after your last message. The e-mails themselves stay with {{mail.name}} for 30 days, and its account logs are kept in the USA.",
+        "- **Inactive mailboxes**: an e-mail sent there anyway stays with {{mail.name}} for up to 30 days, whose account logs are kept in the USA. We keep no records of our own.",
         "- **AI features**: what you send to an AI provider is kept according to that provider's terms. Your chat history stays in your browser until you clear it.",
         "- **AI Plan Score**: zero data retention is requested for each run; Vercel offers it only on its Pro and Enterprise plans. Without it, a model provider keeps a request according to its terms. The saved score stays in the project in your browser until you delete the project or start a new run."
       ]
@@ -185,7 +166,7 @@
         "- **Objection** (Art. 21): to object to processing based on our legitimate interests, as explained in the note below.",
         "- **Withdrawal of consent** (Art. 7(3)): where processing relies on your consent (Art. 6(1)(a)), to withdraw it at any time with effect for the future. Processing up to the withdrawal remains lawful. None of the processing described on this page currently relies on consent.",
         "> **Right to object**: where we process your data on the basis of our legitimate interests (Art. 6(1)(f) GDPR), you may object at any time on grounds relating to your particular situation (Art. 21 GDPR). We then stop the processing, unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the processing serves to establish, exercise or defend legal claims.",
-        "To exercise a right, write to [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}). Do not use {{operator.emailAgent}} for this. We answer without undue delay and within one month (Art. 12(3) GDPR).",
+        "To exercise a right, write to [{{operator.email}}](mailto:{{operator.email}}). We answer without undue delay and within one month (Art. 12(3) GDPR).",
         "Your projects never reach us, so we cannot access, correct or delete them for you. You control them in your browser: you can change or delete them in the app, export them as a file, or clear the site's data.",
         "**Complaint**: you have the right to lodge a complaint with a supervisory authority (Art. 77 GDPR). The supervisory authority responsible for us is: {{authority.name}}, {{authority.address}}, [{{authority.url}}]({{authority.url}}). You may also complain to the supervisory authority where you habitually live or work, or where the alleged infringement took place."
       ]
@@ -196,10 +177,8 @@
       "body": [
         "We make no decisions based solely on automated processing, including profiling, that have legal effects on you or affect you in a similarly significant way (Art. 22 GDPR).",
         "- Quick Check and Business Plan results are calculations from published equations and default values, shown to you as an initial indication. They are not decisions about you.",
-        "- Replies from {{operator.emailAgent}} are written by an AI system. They answer your message and are not decisions about you.",
         "- When the AI features are available, they only propose values. You decide what to accept.",
-        "- The AI Plan Score is an AI opinion on the text of a Business Plan, shown only to you. It changes nothing in your project and is not a decision about you.",
-        "- The AI mailbox pauses or blocks a sender automatically after off-topic messages or detected misuse. This concerns only that mailbox and has no legal or similarly significant effect: you can always write to {{operator.emailHuman}}, which a person reads."
+        "- The AI Plan Score is an AI opinion on the text of a Business Plan, shown only to you. It changes nothing in your project and is not a decision about you."
       ]
     },
     {
@@ -228,7 +207,7 @@
       "body": [
         "We update this policy when First Move or the law changes, for example when further AI features become available or a service provider changes. The date and version shown at the top of this page tell you which text applies.",
         "If the operator transfers the service to a company or another successor, that successor becomes the controller. We announce such a change on the website at least 30 days before it takes effect, as set out in the [Terms of Use](/terms).",
-        "Questions about this policy: [{{operator.emailHuman}}](mailto:{{operator.emailHuman}})."
+        "Questions about this policy: [{{operator.email}}](mailto:{{operator.email}})."
       ]
     }
   ]

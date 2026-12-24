@@ -24,7 +24,8 @@ const ROUTER_KEY = "tanstack_router_reload:"
  * (`load-ahead.ts`), that holds what a reload would lose (`keep-page.ts`), or that somebody is
  * leaving: Firefox reports the files it drops then as failed, and a reload would take the click
  * back. It reloads only when the site answers, so nobody loses an open page to a dropped
- * connection, and not at all without sessionStorage, where it could not remember it.
+ * connection, and not at all without sessionStorage, where it could not remember it. The browser's
+ * Stop button during the first load looks like a missing file, so that page reloads once.
  *
  * The browser runs it only after the styles above it, so it is too late for their error events: a
  * style that failed by then is one without rules.

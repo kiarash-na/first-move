@@ -14,7 +14,11 @@ const loginPort = port + 1000
 const login = `http://localhost:${loginPort}`
 const invented = (fill: number, length = 32) => Buffer.alloc(length, fill).toString("base64")
 
-/** The settings of the closed beta's mail agent, all invented: no email is sent and no model asked (mailbox.spec.ts). */
+/** `MAILBOX=on pnpm test:e2e` builds the site with its mailboxes and runs their tests alone. */
+const mailbox = process.env.MAILBOX === "on"
+const MAILBOX_SPECS = ["**/mailbox.spec.ts", "**/mail-confirm.spec.ts"]
+
+/** The settings of the beta's mail agent, all invented: no email is sent and no model asked (mailbox.spec.ts). */
 const MAIL_AGENT = {
   ACCESS_ISSUER: login,
   ACCESS_AUDIENCE: "e2e",
@@ -27,6 +31,7 @@ const MAIL_AGENT = {
 
 export default defineConfig({
   testDir: "./e2e",
+  ...(mailbox ? { testMatch: MAILBOX_SPECS } : { testIgnore: MAILBOX_SPECS }),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -42,11 +47,11 @@ export default defineConfig({
     {
       // The site runs with its public address, whatever branch the tests run on.
       command: `pnpm build && pnpm start --port ${port} --strictPort`,
-      env: { SITE_URL: "https://www.firstmove.energy", NOINDEX: "false", ...MAIL_AGENT },
+      env: { SITE_URL: "https://www.firstmove.energy", NOINDEX: "false", MAILBOX: mailbox ? "on" : "", ...(mailbox ? MAIL_AGENT : {}) },
       url: baseURL + "/en",
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
     },
-    { command: `node e2e/support/login-server.mjs ${loginPort} ${MAIL_AGENT.ACCESS_AUDIENCE}`, url: `${login}/token`, reuseExistingServer: !process.env.CI },
+    ...(mailbox ? [{ command: `node e2e/support/login-server.mjs ${loginPort} ${MAIL_AGENT.ACCESS_AUDIENCE}`, url: `${login}/token`, reuseExistingServer: !process.env.CI }] : []),
   ],
 })

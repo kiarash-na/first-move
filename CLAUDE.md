@@ -1,6 +1,6 @@
 # First Move
 
-Bilingual (EN/DE) app for 5GDHC (5th-gen district heating and cooling) screening. A project has two optional modules, **Quick Check** and **Business Plan**. User data lives only in the browser (IndexedDB), and users can export and import it. The pages are finished files on Cloudflare; the only server code is the mail agent and a few redirects (`server/`, `workflows/`).
+Bilingual (EN/DE) app for 5GDHC (5th-gen district heating and cooling) screening. A project has two optional modules, **Quick Check** and **Business Plan**. User data lives only in the browser (IndexedDB), and users can export and import it. The pages are finished files on Cloudflare; the Worker answers a few redirects (`server/`). The two mailboxes (`server/with-mailbox.ts`, `workflows/`) are switched off by `MAILBOX_ON` in `config/target.ts` and are not part of the published Worker.
 
 @AGENTS.md
 
@@ -26,6 +26,6 @@ Bilingual (EN/DE) app for 5GDHC (5th-gen district heating and cooling) screening
 - Inputs are declared once in `lib/project/fields/` and changed only through `applyPatch`, so agents can fill them later.
 - Quick Check math follows the equation files and the resolved OQ answers exactly. Never invent methodology.
 - Style comes from tokens in `app/globals.css` (`docs/02_design/`): 0 radius, cyan = Quick Check, orange = Business Plan or risk, no new hues.
-- Never send project data over the network, with the two exceptions of D-48: the in-app assistant sends what the user asks, from dashboard pages, straight to the provider the user configured; the email agent processes on the server what a person sends to agent@. Never read browser storage during render.
+- Never send project data over the network, with the two exceptions of D-48: the in-app assistant sends what the user asks, from dashboard pages, straight to the provider the user configured; the email agent, once switched on, processes on the server what a person sends to its mailbox. An address of the two mailboxes is always drawn by `components/mailbox/`, which adds the tag "Currently inactive"; the contact is `OPERATOR.email`. Never read browser storage during render.
 - The AI layer (`lib/ai`, `lib/assistant`, `lib/mail-agent`, `workflows`, `emails`, `_agent`) stays apart from core code (PLAN-AGENT-00 § Folders; `boundary.test.ts`).
 - Before you finish, run `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, then update the plan status, write the note, and commit and push.

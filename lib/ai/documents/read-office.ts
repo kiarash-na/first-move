@@ -9,8 +9,6 @@ import { isXmlPart, verifyZip, type ZipEntry } from "./zip-guard"
 const ENTRY_ERRORS = { "too-large": "zip-bomb", corrupt: "corrupt" } as const
 const TAG = "<".charCodeAt(0)
 const WORD_PART = /^word\/[^/]+\.xml$/
-/** Parts of a Word file without its text, which the parser never opens: a chart with hourly values has 100,000 tags. */
-const WORD_EXTRA = /^(?:word\/(?:charts|diagrams|glossary|theme)|customXml|docProps)\//
 
 /** An Excel workbook, unpacked and checked once; the parser gets the unpacked parts. */
 export async function readWorkbook(bytes: Uint8Array, entries: readonly ZipEntry[], limits: DocumentLimits): Promise<Extracted> {
@@ -31,7 +29,7 @@ export async function readWorkbook(bytes: Uint8Array, entries: readonly ZipEntry
 
 /** A Word document: checked, without its charts and other extras, and its text parts freed from formatting and counted before the parser sees them. */
 export async function readWordFile(bytes: Uint8Array, entries: readonly ZipEntry[], limits: DocumentLimits): Promise<Extracted> {
-  const unpacked = new Map(entries.filter(({ name }) => isXmlPart(name) && !WORD_EXTRA.test(name)).map((entry) => [entry, new Uint8Array(entry.uncompressedSize)]))
+  const unpacked = new Map(entries.filter(({ name }) => isXmlPart(name)).map((entry) => [entry, new Uint8Array(entry.uncompressedSize)]))
   const problem = await verifyZip(bytes, entries, unpacked)
   if (problem) return { ok: false, error: ENTRY_ERRORS[problem] }
 

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 import { docHref } from "../lib/docs/pages"
 import { START_MS } from "../lib/navigation/reload-guard"
-import { connectOpenRouter, mockKeyCheck, panel, t } from "./support/assistant"
+import { connect, mockCredits, mockKeyCheck, panel, t } from "./support/assistant"
 import { text } from "./support/dictionary"
 import { openExample, settle } from "./support/session"
 import { expect, test } from "./support/test"
@@ -99,21 +99,42 @@ test.describe("a page whose files are gone after an update", () => {
       await expect.poll(() => seen.documents).toBe(1)
     })
 
-    test("never loses a key and an unsent message: the part that is gone stays empty, all else works", async ({ page }) => {
+    test("reloads for a click while the file is still on its way", async ({ page }) => {
       await openForAWhile(page)
       await work(page)
-      await mockKeyCheck(page)
-      await connectOpenRouter(page)
-      const message = panel(page).getByLabel(t("chat.label"))
-      await message.fill("We now have")
-      const { seen, takeAway } = await watch(page)
-      await takeAway(PART, 1)
+      const { seen } = await watch(page)
+      await page.route(PART, async (route) => {
+        if (seen.documents > 0) return route.continue()
+        seen.missing++
+        await new Promise((resolve) => setTimeout(resolve, 600))
+        await route.fulfill({ status: 404, contentType: "text/plain", body: "Not Found" })
+      })
       await explain(page).click()
-      await expect.poll(() => seen.missing).toBeGreaterThan(0)
-      await page.waitForTimeout(500)
       expect(seen.documents).toBe(0)
-      await expect(message).toHaveValue("We now have")
-      await expect(page.locator("[data-field='buildings.total'] input")).toBeVisible()
+      await expect.poll(() => seen.documents).toBe(1)
+      expect(seen.missing).toBeGreaterThan(0)
     })
+
+    for (const provider of ["openrouter", "gateway"] as const) {
+      test(`never loses a key and an unsent message: the part that is gone stays empty, all else works (${provider})`, async ({ page }) => {
+        await openForAWhile(page)
+        await work(page)
+        await mockKeyCheck(page)
+        await mockCredits(page)
+        await connect(page, provider)
+        const message = panel(page).getByLabel(t("chat.label"))
+        await message.fill("We now have")
+        const { seen, takeAway } = await watch(page)
+        await takeAway(PART, 1)
+        await explain(page).hover()
+        await expect.poll(() => seen.missing).toBeGreaterThan(0)
+        await page.waitForTimeout(500)
+        await explain(page).click()
+        await page.waitForTimeout(1_000)
+        expect(seen.documents).toBe(0)
+        await expect(message).toHaveValue("We now have")
+        await expect(page.locator("[data-field='buildings.total'] input")).toBeVisible()
+      })
+    }
   })
 })

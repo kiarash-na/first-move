@@ -1,13 +1,12 @@
 // @vitest-environment node
-import type { D1Database } from "@cloudflare/workers-types"
 import { describe, expect, it, vi } from "vitest"
 import { securityHeaders } from "@/lib/http/security-headers"
-import type { Env } from "./env"
 import { respond } from "./respond"
+import { testWorker } from "./test-utils/worker"
 
 const page = vi.fn(async () => new Response("<html>", { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } }))
-const context = (noindex: boolean) => ({ env: { DB: {} as D1Database, AI: {}, SITE_URL: "https://site.example", NOINDEX: String(noindex) } as unknown as Env, runs: {} as never })
-const ask = (path: string, noindex = false) => respond(new Request(`https://site.example${path}`), page, context(noindex))
+const env = (noindex: boolean) => ({ SITE_URL: "https://site.example", NOINDEX: String(noindex) })
+const ask = (path: string, noindex = false, init?: RequestInit) => respond(new Request(`https://site.example${path}`, init), page, env(noindex))
 
 describe("the Worker's own answers", () => {
   it("renders the page of an address no file has, with the headers of its path", async () => {
@@ -43,10 +42,20 @@ describe("the Worker's own answers", () => {
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate")
   })
 
-  it("keeps the mail endpoints off without the mail agent's settings: POST only, and no word more", async () => {
+  it("has no mail endpoints while the mailboxes are inactive", async () => {
+    page.mockClear()
+    for (const path of ["/api/mail/inbound", "/api/mail/confirm", "/api/mail/other"]) {
+      expect((await ask(path)).status, path).toBe(404)
+      expect((await ask(path, false, { method: "POST", body: "{}" })).status, path).toBe(404)
+    }
+    expect(page).not.toHaveBeenCalled()
+  })
+
+  it("keeps them off without the mail agent's settings when it is built in: POST only, and no word more", async () => {
+    const worker = testWorker(undefined, { RESEND_API_KEY: undefined, EMAIL_AGENT_HASH_SECRET: undefined })
     for (const path of ["/api/mail/inbound", "/api/mail/confirm"]) {
-      expect((await ask(path)).status, path).toBe(405)
-      const posted = await respond(new Request(`https://site.example${path}`, { method: "POST", body: "{}" }), page, context(false))
+      expect((await worker.fetch(path)).status, path).toBe(405)
+      const posted = await worker.fetch(path, { method: "POST", body: "{}" })
       expect(posted.status, path).toBe(404)
       expect(await posted.text(), path).toBe("")
     }

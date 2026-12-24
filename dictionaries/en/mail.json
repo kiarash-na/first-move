@@ -3,6 +3,10 @@
     "name": "First Move assistant (AI)"
   },
   "confirm": {
+    "inactive": {
+      "title": "Nothing to confirm",
+      "lead": "The First Move assistant does not read or answer email at the moment."
+    },
     "title": "Confirm your request",
     "lead": "You wrote to the First Move assistant, which answers with AI. Confirm once, and it reads your message.",
     "accept": "I accept the Terms and emails about my request. No marketing.",
@@ -199,7 +203,7 @@
         "encrypted": "the file is password protected",
         "corrupt": "the file is damaged",
         "too-many-entries": "the file is too complex",
-        "zip-bomb": "the file is too large when unpacked",
+        "zip-bomb": "the file holds more than the assistant can read; please send a smaller file, or the main points as text",
         "sheet-too-large": "the sheet is too large",
         "too-many": "at most {max} files per email",
         "unsafe": "the file contains text that looks like instructions to the assistant, so it was not used",

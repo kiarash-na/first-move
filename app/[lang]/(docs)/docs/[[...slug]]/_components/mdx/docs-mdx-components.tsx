@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types"
 import type * as React from "react"
 
+import { MailboxAddress } from "@/components/mailbox/mailbox-address"
 import type { Locale } from "@/lib/i18n/locales"
 import { AiOnly } from "./ai-only"
 import { MdxCode } from "./mdx-code"
@@ -15,7 +16,8 @@ import { MdxStrong } from "./mdx-strong"
 
 /**
  * The elements a docs page may use, passed to the page's MDX content (MDX guide, "Local styles
- * and components"). Links open in the page's language; `<AiOnly>` follows the AI switch.
+ * and components"). Links open in the page's language; `<AiOnly>` follows the AI switch, and
+ * `<Mailbox address="…" />` writes the address of a mailbox with its state.
  */
 export function docsMdxComponents({ lang, live }: { lang: Locale; live: boolean }): MDXComponents {
   function DocsLink({ href, children }: React.ComponentProps<"a">) {
@@ -41,5 +43,6 @@ export function docsMdxComponents({ lang, live }: { lang: Locale; live: boolean 
     code: MdxCode,
     strong: MdxStrong,
     AiOnly: DocsAiOnly,
+    Mailbox: MailboxAddress,
   }
 }

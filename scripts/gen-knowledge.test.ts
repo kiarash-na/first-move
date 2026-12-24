@@ -128,6 +128,14 @@ describe("public docs pages (phase A04)", () => {
     expect(slugify("Quick Check: inputs & results")).toBe("quick-check-inputs-results")
   })
 
+  it("says at every mailbox, and in every title of a page about one, that it is inactive", () => {
+    expect(mdxSections('Write to <Mailbox address="a@example.com" />.', "currently inactive")[0].text).toBe("Write to a@example.com (currently inactive).")
+    const agent = chunks.filter((chunk) => chunk.id.startsWith("docs:email-agent"))
+    expect(agent.length).toBeGreaterThan(10)
+    for (const chunk of agent) expect(chunk.title, chunk.id).toContain(chunk.lang === "de" ? "(derzeit inaktiv)" : "(currently inactive)")
+    for (const chunk of chunks) expect(chunk.text, chunk.id).not.toMatch(/@mail\.firstmove\.energy(?! \((currently inactive|derzeit inaktiv)\))/)
+  })
+
   it("turns each section into a chunk linked to its anchor", () => {
     mkdirSync(path.join(temp, "content/docs/en"), { recursive: true })
     writeFileSync(path.join(temp, "content/docs/en/quick-check.mdx"), page)

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-import { AUTHORITY, COPYRIGHT_YEAR, LICENSE, OPERATOR, PROCESSORS, REPOSITORY, SITE } from "./operator"
+import { AUTHORITY, COPYRIGHT_YEAR, LICENSE, MAILBOX_SETUP, MAILBOXES, OPERATOR, PROCESSORS, REPOSITORY, SITE } from "./operator"
 
 const root = process.cwd()
 const read = (file: string) => readFileSync(path.join(root, file), "utf8")
@@ -20,10 +20,11 @@ describe("operator facts", () => {
     expect(OPERATOR.vatId).toMatch(/^DE\d{9}$/)
   })
 
-  it("uses mailboxes on the site's own domain", () => {
-    expect(OPERATOR.emailHuman.endsWith(`@mail.${SITE.domain}`)).toBe(true)
-    expect(OPERATOR.emailAgent.endsWith(`@mail.${SITE.domain}`)).toBe(true)
-    expect(OPERATOR.emailHuman).not.toBe(OPERATOR.emailAgent)
+  it("has one contact, which is none of the two inactive mailboxes on the site's own domain", () => {
+    expect(OPERATOR.email).toBe("email@kiara.sh")
+    expect(MAILBOXES).toEqual([OPERATOR.emailAgent, OPERATOR.emailHuman])
+    for (const address of MAILBOXES) expect(address.endsWith(`@mail.${SITE.domain}`), address).toBe(true)
+    expect(new Set([OPERATOR.email, ...MAILBOXES]).size).toBe(3)
   })
 
   it("names a P.O. box, a five-digit postcode, a city and a country", () => {
@@ -35,7 +36,7 @@ describe("operator facts", () => {
 
   it("links the licence file and the repository over https", () => {
     expect(REPOSITORY.licenseUrl.startsWith(`${REPOSITORY.url}/blob/`)).toBe(true)
-    for (const url of [SITE.url, REPOSITORY.url, LICENSE.url, AUTHORITY.url, PROCESSORS.hosting.url, PROCESSORS.mail.url]) {
+    for (const url of [SITE.url, REPOSITORY.url, LICENSE.url, AUTHORITY.url, PROCESSORS.hosting.url, PROCESSORS.mail.url, MAILBOX_SETUP.url]) {
       expect(url.startsWith("https://"), url).toBe(true)
     }
   })

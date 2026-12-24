@@ -5,8 +5,8 @@
   },
   "title": "Imprint",
   "intro": "This imprint identifies the provider of First Move at {{site.domain}}, as required by § 5 of the German Digital Services Act (Digitale-Dienste-Gesetz, DDG). It covers the website and the web app.",
-  "updated": "2026-10-24",
-  "version": "1.0",
+  "updated": "2026-12-24",
+  "version": "1.1",
   "sections": [
     {
       "id": "provider",
@@ -23,11 +23,10 @@
       "id": "contact",
       "heading": "Contact",
       "body": [
-        "You can reach us by e-mail at two addresses:",
-        "- [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}): read and answered by a person. Use this address for privacy requests, for any legal request or notice, and for anything sensitive.",
-        "- [{{operator.emailAgent}}](mailto:{{operator.emailAgent}}): answered by an AI system. Do not use this address for privacy or legal requests.",
-        "> Messages to {{operator.emailAgent}} are answered by an AI system, not by a person. Its replies may be wrong and are not legally binding statements. Send privacy and legal requests only to {{operator.emailHuman}}.",
-        "We tell you this so that you know when you are communicating with an AI system (Art. 50(1) of the EU AI Act, Regulation (EU) 2024/1689). How we process e-mails, including the processing of messages to {{operator.emailAgent}} by an AI service provider, is explained in the [Privacy Policy](/privacy)."
+        "E-mail: [{{operator.email}}](mailto:{{operator.email}})",
+        "Use this address for questions, for privacy requests and for any legal request or notice.",
+        "The mailboxes {{operator.emailHuman}} and {{operator.emailAgent}} are not in use at the moment. Please do not send requests or notices there.",
+        "How we process e-mails is explained in the [Privacy Policy](/privacy#email)."
       ]
     },
     {

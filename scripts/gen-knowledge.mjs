@@ -218,9 +218,13 @@ export function slugify(heading) {
     .replace(/\s+/g, "-")
 }
 
+/** What a mailbox's tag says on the page: every text about a mailbox carries it too, for the assistants. */
+const inactiveNote = (root, lang) => (text(readJson(root, `dictionaries/${lang}/common.json`), "mailbox.inactive") ?? "").toLowerCase()
+
 /** Markdown and MDX to plain text: no frontmatter, imports, JSX tags, code fences, link targets or emphasis. */
-export function mdxToText(source) {
+export function mdxToText(source, note = "") {
   return source
+    .replace(/<Mailbox address="([^"]+)" \/>/g, note ? `$1 (${note})` : "$1")
     .replace(/^---\n[\s\S]*?\n---\n/, "")
     .replace(/^(?:import|export)\s.*$/gm, "")
     .replace(/```[\s\S]*?```/g, "")
@@ -242,14 +246,14 @@ function pageTitle(source, fallback) {
 }
 
 /** One page's sections, split at `##`: `{ heading, anchor, text }`; text before the first is the intro. */
-export function mdxSections(source) {
+export function mdxSections(source, note = "") {
   const body = source.replace(/^---\n[\s\S]*?\n---\n/, "")
   const parts = body.split(/^##\s+/m)
   return parts
     .map((part, index) => {
-      if (index === 0) return { heading: null, anchor: null, text: mdxToText(part.replace(/^#\s+.+$/m, "")) }
+      if (index === 0) return { heading: null, anchor: null, text: mdxToText(part.replace(/^#\s+.+$/m, ""), note) }
       const [heading, ...rest] = part.split("\n")
-      return { heading: heading.trim(), anchor: slugify(heading), text: mdxToText(rest.join("\n")) }
+      return { heading: heading.trim(), anchor: slugify(heading), text: mdxToText(rest.join("\n"), note) }
     })
     .filter((section) => section.text)
 }
@@ -258,15 +262,17 @@ export function mdxSections(source) {
 export function docsChunks(root, lang) {
   const dir = path.join(root, DOCS_DIR, lang)
   if (!existsSync(dir)) return []
+  const note = inactiveNote(root, lang)
   return readdirSync(dir)
     .filter((file) => file.endsWith(".mdx"))
     .sort()
     .flatMap((file) => {
       const slug = file.replace(/\.mdx$/, "")
       const source = readFileSync(path.join(dir, file), "utf8")
-      const title = pageTitle(source, slug)
+      // A page that opens with a mailbox is about it: each of its texts says that it is inactive.
+      const title = /^# .+\n\n\S+ <Mailbox /.test(source) ? `${pageTitle(source, slug)} (${note})` : pageTitle(source, slug)
       const url = slug === "index" ? `/${lang}/docs` : `/${lang}/docs/${slug}`
-      return mdxSections(source).flatMap(({ heading, anchor, text: body }) =>
+      return mdxSections(source, note).flatMap(({ heading, anchor, text: body }) =>
         chunksOf({
           id: `docs:${slug}${anchor ? `#${anchor}` : ""}`,
           lang,

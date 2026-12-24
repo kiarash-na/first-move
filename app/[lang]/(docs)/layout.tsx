@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import "@fontsource-variable/archivo/wdth-italic.css"
 
 import { CookieNotice } from "@/components/cookie-notice/cookie-notice"
+import { MailboxCopyProvider } from "@/components/mailbox/mailbox-copy"
 import { PageHead } from "@/components/page-head/page-head"
 import { SiteFooter } from "@/components/site-footer/site-footer"
 import { ThemeScript } from "@/components/theme/theme-script"
@@ -39,7 +40,7 @@ export default function DocsRootLayout({ children, lang, common, legal }: Awaite
         <ThemeSync />
         <div className="flex min-h-dvh flex-col">
           <AppHeader lang={lang} common={common} />
-          {children}
+          <MailboxCopyProvider copy={common.mailbox}>{children}</MailboxCopyProvider>
           <SiteFooter lang={lang} copy={legal} />
         </div>
         <CookieNotice lang={lang} copy={legal.cookieNotice} />

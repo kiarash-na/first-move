@@ -44,7 +44,7 @@ for (const lang of LANGS) {
     test("the Imprint names the provider, the P.O. box, the VAT ID and both mailboxes", async ({ page }) => {
       await page.goto(`/${lang}/imprint`)
       const main = page.locator("main")
-      for (const fact of ["Kiarash N.A.", "Postfach 13 02 66", "20102 Hamburg", "DE365576746", "human@mail.firstmove.energy", "agent@mail.firstmove.energy"]) {
+      for (const fact of ["Kiarash N.A.", "Postfach 13 02 66", "20102 Hamburg", "DE365576746", "email@kiara.sh", "human@mail.firstmove.energy", "agent@mail.firstmove.energy"]) {
         await expect(main).toContainText(fact)
       }
       await expect(main).toContainText(lang === "de" ? "Deutschland" : "Germany")
@@ -64,7 +64,7 @@ for (const lang of LANGS) {
       await expect(page.getByRole("cell", { name: "OFL-1.1" }).first()).toBeVisible()
       await page.goto(`/${lang}/cookies`)
       const main = page.locator("main")
-      for (const name of ["NEXT_LOCALE", "first-move:theme", "first-move:sidebar", "first-move:notice-ack", "first-move:active-project", "first-move:storage"]) {
+      for (const name of ["NEXT_LOCALE", "first-move:theme", "first-move:sidebar", "first-move:notice-ack", "first-move:active-project", "first-move:reloaded", "first-move:storage"]) {
         await expect(main).toContainText(name)
       }
     })

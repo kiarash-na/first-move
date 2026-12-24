@@ -4,6 +4,7 @@ import { HumanRelay } from "@/workflows/human-relay"
 import { InboundEmail } from "@/workflows/inbound-email"
 import { fakeStep } from "@/workflows/test-utils/fake-step"
 import type { Context, Env, Runs } from "../env"
+import { answerMail } from "../mail"
 import { respond } from "../respond"
 
 const page = async () => new Response("<html>", { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } })
@@ -28,7 +29,7 @@ export function testWorker(DB: D1Database = {} as D1Database, overrides: Record<
     context,
     codes,
     waiting,
-    fetch: (path: string, init?: RequestInit) => respond(new Request(`https://beta.example${path}`, init), page, context),
+    fetch: (path: string, init?: RequestInit) => respond(new Request(`https://beta.example${path}`, init), page, env, answerMail(context)),
     async settle() {
       while (waiting.length > 0) codes.push(await waiting.shift()!())
     },

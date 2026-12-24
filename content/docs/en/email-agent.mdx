@@ -1,8 +1,10 @@
 # Email agent
 
-You can also use First Move by email: write to agent@mail.firstmove.energy. This mailbox is answered by an AI system. It answers short questions about First Move and fifth-generation district heating and cooling from these public docs, and it can run a Quick Check, a Business Plan or both with you by email. For now, the email agent writes in English.
+Mailbox: <Mailbox address="agent@mail.firstmove.energy" />
 
-For privacy questions, legal matters and requests about your data protection rights, write to human@mail.firstmove.energy instead. That mailbox is read by a person.
+The email agent is a mailbox that an AI system answers. It is not in use at the moment: nothing sent there is read or answered. This page describes what it does once it is switched on. For questions and requests of any kind, write to email@kiara.sh.
+
+Once it is switched on, the agent answers short questions about First Move and fifth-generation district heating and cooling from these public docs, and it can run a Quick Check, a Business Plan or both with you by email. It writes in English.
 
 ## What it can do
 
@@ -74,8 +76,8 @@ When the agent is not sure whether an email is misuse, it counts the email as a 
 - A warning: 90 days. A pause: 30 days. A block: until we delete it.
 - Your confirmation: 12 months after your last message.
 
-For these records your address is stored only in hashed form, and the conversation and the list of waiting messages are stored encrypted. The emails themselves stay with our email provider for 30 days. Our emails carry minimal open and click tracking ([E-mail tracking](/privacy#email-tracking)). The [Privacy Policy](/privacy#retention) has the details.
+For these records your address is stored only in hashed form, and the conversation and the list of waiting messages are stored encrypted. The emails themselves stay with the email provider for 30 days. The agent's emails carry minimal open and click tracking.
 
 ## Who processes your email
 
-To answer, your email and its attachments are processed by these service providers: Resend for email, Vercel for the functions, the workflows and the AI Gateway, TypeSafe AI for Jev, a decision model that checks each email for relevance and misuse, Anthropic for Claude Haiku, which reads the email and writes the answer, and Upstash for the encrypted records. The [Privacy Policy](/privacy#recipients) names them with their locations and safeguards.
+Once the agent is switched on, these service providers process your email and its attachments so that it can answer: Resend for email, Cloudflare for the functions, the workflows, the encrypted records and the AI Gateway, TypeSafe AI for Jev, a decision model that checks each email for relevance and misuse, and Anthropic for Claude Haiku, which reads the email and writes the answer. Before that, the [Privacy Policy](/privacy#recipients) will name them with their locations and safeguards.

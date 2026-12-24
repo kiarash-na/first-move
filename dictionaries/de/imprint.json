@@ -5,8 +5,8 @@
   },
   "title": "Impressum",
   "intro": "Dieses Impressum nennt den Anbieter von First Move unter {{site.domain}}, wie es § 5 Digitale-Dienste-Gesetz (DDG) verlangt. Es gilt für die Website und die Web-App.",
-  "updated": "2026-10-24",
-  "version": "1.0",
+  "updated": "2026-12-24",
+  "version": "1.1",
   "sections": [
     {
       "id": "provider",
@@ -23,11 +23,10 @@
       "id": "contact",
       "heading": "Kontakt",
       "body": [
-        "Sie erreichen uns per E-Mail unter zwei Adressen:",
-        "- [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}): wird von einem Menschen gelesen und beantwortet. Nutzen Sie diese Adresse für Datenschutzanfragen, für alle rechtlichen Anliegen und Mitteilungen sowie für vertrauliche Themen.",
-        "- [{{operator.emailAgent}}](mailto:{{operator.emailAgent}}): wird von einem KI-System beantwortet. Nutzen Sie diese Adresse nicht für Datenschutzanfragen oder rechtliche Anliegen.",
-        "> Nachrichten an {{operator.emailAgent}} beantwortet ein KI-System, kein Mensch. Die Antworten können fehlerhaft sein und sind keine rechtsverbindlichen Erklärungen. Senden Sie Datenschutzanfragen und rechtliche Anliegen ausschließlich an {{operator.emailHuman}}.",
-        "Diesen Hinweis geben wir, damit Sie wissen, wann Sie mit einem KI-System kommunizieren (Art. 50 Abs. 1 KI-Verordnung, Verordnung (EU) 2024/1689). Wie wir E-Mails verarbeiten, einschließlich der Verarbeitung von Nachrichten an {{operator.emailAgent}} durch einen KI-Dienstleister, erklärt die [Datenschutzerklärung](/privacy)."
+        "E-Mail: [{{operator.email}}](mailto:{{operator.email}})",
+        "Nutzen Sie diese Adresse für Fragen, für Datenschutzanfragen und für alle rechtlichen Anliegen und Mitteilungen.",
+        "Die Postfächer {{operator.emailHuman}} und {{operator.emailAgent}} sind derzeit nicht in Betrieb. Bitte senden Sie keine Anfragen oder Mitteilungen dorthin.",
+        "Wie wir E-Mails verarbeiten, erklärt die [Datenschutzerklärung](/privacy#email)."
       ]
     },
     {

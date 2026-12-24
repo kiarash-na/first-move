@@ -60,7 +60,7 @@
   transition: color 180ms ease;
 }
 
-.mail-card__address:hover {
+a.mail-card__address:hover {
   color: var(--accent-cool);
 }
 
@@ -71,7 +71,7 @@
   transition: transform 240ms var(--deck-ease);
 }
 
-.mail-card__address:hover .mail-card__envelope {
+a.mail-card__address:hover .mail-card__envelope {
   transform: translate(3px, -3px);
 }
 
@@ -87,10 +87,30 @@
   line-height: 1.5;
 }
 
-.mail-card__note {
+.mail-card__mailbox {
+  display: grid;
+  justify-items: start;
+  gap: clamp(10px, 1.6vh, 16px);
+}
+
+.mail-contact {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
+}
+
+.mail-contact a {
+  display: inline-block;
+  min-height: 24px;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.mail-contact a:hover {
+  color: var(--accent-cool);
 }
 
 /* A message travels each card's route while the slide is shown. */

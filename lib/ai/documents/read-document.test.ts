@@ -118,6 +118,14 @@ describe("readDocument", () => {
     expect(documentOf(await read("report.docx", report, EMAIL_LIMITS)).text.trim()).toBe("Our village has 42 buildings.")
   })
 
+  it("does not count parts that no parser opens as text to read", async () => {
+    const extra = (name: string) => [{ name, data: new Uint8Array(11 * 1024 * 1024) }]
+    const report = await makeDocx(["Our village has 42 buildings."], extra("word/charts/chart1.xml"))
+    expect(documentOf(await read("report.docx", report, EMAIL_LIMITS)).text.trim()).toBe("Our village has 42 buildings.")
+    const table = await makeXlsx([{ name: "S", rows: [["buildings", 42]] }], extra("customXml/item1.xml"))
+    expect(documentOf(await read("table.xlsx", table, EMAIL_LIMITS)).text).toContain("42")
+  })
+
   it("lets no file hide its text where the tags are not counted", async () => {
     const hidden = await makeZip([
       { name: "[Content_Types].xml", data: "<Types/>" },

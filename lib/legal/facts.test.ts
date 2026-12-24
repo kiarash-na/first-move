@@ -9,8 +9,9 @@ import { LOCALE_COOKIE } from "@/lib/i18n/locales"
 import { LEGAL_DOCS, type LegalSlug } from "./docs"
 import { interpolate } from "./interpolate"
 import type { AiStatus } from "./ai"
+import { RELOAD_KEY } from "@/lib/navigation/reload-guard"
 import { NOTICE_ACK_KEY } from "./notice"
-import { AUTHORITY, LICENSE, OPERATOR, PROCESSORS } from "./operator"
+import { AUTHORITY, LICENSE, MAILBOXES, OPERATOR, PROCESSORS } from "./operator"
 import type { LegalDocCopy } from "./types"
 
 /** The whole document as one searchable string, tokens resolved. */
@@ -20,18 +21,39 @@ async function fullText(lang: Locale, slug: LegalSlug): Promise<string> {
 }
 
 describe.each(LOCALES)("legal facts (%s)", (lang) => {
-  it("Imprint names the operator, address, VAT ID and both mailboxes (§ 5 DDG)", async () => {
+  it("Imprint names the operator, address, VAT ID, the contact and both mailboxes (§ 5 DDG)", async () => {
     const text = await fullText(lang, "imprint")
-    for (const fact of [OPERATOR.name, OPERATOR.tradeName, OPERATOR.postBox, OPERATOR.postcode, OPERATOR.city, OPERATOR.vatId, OPERATOR.emailHuman, OPERATOR.emailAgent]) {
+    for (const fact of [OPERATOR.name, OPERATOR.tradeName, OPERATOR.postBox, OPERATOR.postcode, OPERATOR.city, OPERATOR.vatId, OPERATOR.email, ...MAILBOXES]) {
       expect(text, fact).toContain(fact)
     }
   })
 
   it("Privacy names the controller, the processors and the supervisory authority (GDPR Art. 13)", async () => {
     const text = await fullText(lang, "privacy")
-    for (const fact of [OPERATOR.name, OPERATOR.postBox, OPERATOR.emailHuman, OPERATOR.emailAgent, PROCESSORS.hosting.name, PROCESSORS.mail.name, AUTHORITY.name]) {
+    for (const fact of [OPERATOR.name, OPERATOR.postBox, OPERATOR.email, ...MAILBOXES, PROCESSORS.hosting.name, PROCESSORS.mail.name, AUTHORITY.name]) {
       expect(text, fact).toContain(fact)
     }
+  })
+
+  it("every page gives the one contact as a mail link, and no page a mail link to an inactive mailbox", async () => {
+    for (const slug of LEGAL_DOCS) {
+      const text = await fullText(lang, slug)
+      if (["imprint", "privacy", "terms", "cookies", "ai", "license"].includes(slug)) expect(text, slug).toContain(`[${OPERATOR.email}](mailto:${OPERATOR.email})`)
+      for (const address of MAILBOXES) {
+        expect(text, slug).not.toContain(`mailto:${address}`)
+        // Inside a link, bold text or code the address would be drawn without its tag.
+        expect(text, slug).not.toMatch(new RegExp(`\\[[^\\]]*${address}|\\*\\*[^*\\n]*${address}[^*\\n]*\\*\\*|\`[^\`\\n]*${address}`))
+      }
+    }
+  })
+
+  it("no page names a company that only the mailbox needs while it is off", async () => {
+    for (const slug of LEGAL_DOCS) expect(await fullText(lang, slug), slug).not.toMatch(/Upstash|Anthropic|Claude Haiku/)
+    const doc = (await getDictionary(lang, "privacy")) as unknown as LegalDocCopy
+    const section = (id: string) => doc.sections.find((entry) => entry.id === id)!.body.join("\n")
+    for (const id of ["hosting", "email"]) expect(section(id), id).not.toMatch(/Vercel|gateway|TypeSafe/i)
+    expect(section("email")).toMatch(/30 (days|Tage)/)
+    expect(section("retention")).toMatch(/7 (days|Tage)/)
   })
 
   it("Cookie Policy lists every key First Move keeps in the browser", async () => {
@@ -44,6 +66,7 @@ describe.each(LOCALES)("legal facts (%s)", (lang) => {
       ACTIVE_PROJECT_KEY,
       LAST_PROJECT_KEY,
       NOTICE_ACK_KEY,
+      RELOAD_KEY,
       TAB_CHANNEL,
       DB_NAME,
       ...Object.values(STORE),

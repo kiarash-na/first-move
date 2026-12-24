@@ -5,6 +5,7 @@ import { isPlausibleKey, KEYS } from "./registry"
 afterEach(() => {
   KEYS.gateway.clear()
   KEYS.openrouter.clear()
+  delete window.pageKept
 })
 
 describe("keys per provider", () => {
@@ -13,6 +14,12 @@ describe("keys per provider", () => {
     expect(readGatewayKey()).toBe("vck_shared_key_abcdefghijklmnop1234")
     expect(KEYS.gateway.masked()).toBe("…1234")
     expect(KEYS.openrouter.read()).toBeNull()
+  })
+
+  it.each(Object.entries(KEYS))("keeps the page from reloading itself while it holds a key for %s", (_name, memory) => {
+    expect(window.pageKept).toBeUndefined()
+    memory.set("a_key_that_only_this_tab_knows_1234")
+    expect(window.pageKept).toBe(true)
   })
 
   it("checks the key format of each provider", () => {

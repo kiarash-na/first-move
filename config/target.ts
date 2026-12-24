@@ -1,23 +1,37 @@
-/** One of the two places the site runs: the closed beta and the public site. */
-interface Target {
-  /** The Worker's name, and its AI Gateway's. */
-  worker: string
+/** What the mail agent needs besides the site. */
+interface Mailbox {
   database: string
-  /** The address in canonical links, share cards and mails. */
-  siteUrl: string
-  /** Keeps search engines away. */
-  noindex: boolean
-  /** The mail agent's settings that are not secret (`.env.example` describes them). */
-  mail: Readonly<Record<string, string>>
+  /** Its settings that are not secret (`.env.example` describes them). */
+  settings: Readonly<Record<string, string>>
   /**
    * The secrets the Worker must have: a deploy stops when one is missing in Cloudflare. The public
    * site names none, so its pages can run before its mail agent is set up; `docs/go-live.md` lists
    * them. A deploy keeps secrets that are not named here.
    */
   secrets: readonly string[]
-  /** When expired records of the mail agent are deleted; null for never. */
+  /** When expired records are deleted; null for never. */
   cleanup: string | null
 }
+
+/** One of the two places the site runs: the closed beta and the public site. */
+interface Target {
+  /** The Worker's name, and its AI Gateway's. */
+  worker: string
+  /** The address in canonical links, share cards and mails. */
+  siteUrl: string
+  /** Keeps search engines away. */
+  noindex: boolean
+  /** Null while the mailboxes are inactive. */
+  mailbox: Mailbox | null
+}
+
+/**
+ * The switch of the mailboxes agent@ and human@. They are inactive: the Worker carries no database,
+ * no model, no workflow and no secret, `/api/mail/*` answers 404, and both addresses show the tag of
+ * `components/mailbox/`. `docs/go-live.md` says what switching them on takes. `MAILBOX=on` builds
+ * the site with them, for their browser tests.
+ */
+const MAILBOX_ON = process.env.MAILBOX === "on"
 
 const MAIL_LIMITS = {
   EMAIL_AGENT_DAILY_BUDGET_USD: "2",
@@ -27,12 +41,9 @@ const MAIL_LIMITS = {
   EMAIL_AGENT_ADDRESS: "agent@mail.firstmove.energy",
 }
 
-const BETA: Target = {
-  worker: "first-move-beta",
+const BETA_MAILBOX: Mailbox = {
   database: "20eea8d1-8572-4e1e-91c8-8aa9865cd8fd",
-  siteUrl: "https://beta.firstmove.energy",
-  noindex: true,
-  mail: {
+  settings: {
     ...MAIL_LIMITS,
     EMAIL_AGENT_ENABLED: "true",
     EMAIL_HUMAN_RELAY_ENABLED: "true",
@@ -49,12 +60,9 @@ const BETA: Target = {
   cleanup: null,
 }
 
-const LIVE: Target = {
-  worker: "first-move",
+const LIVE_MAILBOX: Mailbox = {
   database: "8176021d-e685-4c92-b08d-54d21b91cffb",
-  siteUrl: "https://www.firstmove.energy",
-  noindex: false,
-  mail: {
+  settings: {
     ...MAIL_LIMITS,
     EMAIL_AGENT_ENABLED: "false",
     EMAIL_HUMAN_RELAY_ENABLED: "false",
@@ -62,6 +70,20 @@ const LIVE: Target = {
   },
   secrets: [],
   cleanup: "41 2 * * *",
+}
+
+const BETA: Target = {
+  worker: "first-move-beta",
+  siteUrl: "https://beta.firstmove.energy",
+  noindex: true,
+  mailbox: MAILBOX_ON ? BETA_MAILBOX : null,
+}
+
+const LIVE: Target = {
+  worker: "first-move",
+  siteUrl: "https://www.firstmove.energy",
+  noindex: false,
+  mailbox: MAILBOX_ON ? LIVE_MAILBOX : null,
 }
 
 /** Cloudflare builds `main` for the public site and every other branch for the beta. */

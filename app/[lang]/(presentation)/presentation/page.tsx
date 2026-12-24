@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { MailboxCopyProvider } from "@/components/mailbox/mailbox-copy"
 import { getDictionary } from "@/lib/i18n/get-dictionary"
 import { requireLocale } from "@/lib/i18n/require-locale"
 import type { PageArgs } from "@/lib/navigation/load-page"
@@ -52,7 +53,11 @@ export default function PresentationPage({ lang, t, common, labels, summary, lev
     quickCheck: <QuickCheckSlide number={number("quickCheck")} lang={lang} copy={s.quickCheck} levelNames={levelNames} />,
     businessPlan: <BusinessPlanSlide number={number("businessPlan")} lang={lang} copy={s.businessPlan} />,
     aiEngine: <AiEngineSlide number={number("aiEngine")} lang={lang} copy={s.aiEngine} labels={labels} summary={summary} />,
-    emails: <EmailsSlide number={number("emails")} copy={s.emails} />,
+    emails: (
+      <MailboxCopyProvider copy={common.mailbox}>
+        <EmailsSlide number={number("emails")} copy={s.emails} />
+      </MailboxCopyProvider>
+    ),
     systemOne: <SystemOneSlide number={number("systemOne")} lang={lang} copy={s.systemOne} />,
     selfHealing: <SelfHealingSlide number={number("selfHealing")} copy={s.selfHealing} />,
     nextMoves: <NextMovesSlide number={number("nextMoves")} copy={s.nextMoves} />,

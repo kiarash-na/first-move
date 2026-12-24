@@ -14,6 +14,7 @@ export const LEGAL_TOKENS: Readonly<Record<string, string>> = {
   "operator.city": OPERATOR.city,
   "operator.country": OPERATOR.country,
   "operator.address": `${OPERATOR.postBox}, ${OPERATOR.postcode} ${OPERATOR.city}, ${OPERATOR.country}`,
+  "operator.email": OPERATOR.email,
   "operator.emailHuman": OPERATOR.emailHuman,
   "operator.emailAgent": OPERATOR.emailAgent,
   "copyright.year": COPYRIGHT_YEAR,

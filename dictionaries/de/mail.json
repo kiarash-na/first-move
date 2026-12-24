@@ -3,6 +3,10 @@
     "name": "Assistent von First Move (KI)"
   },
   "confirm": {
+    "inactive": {
+      "title": "Nichts zu bestätigen",
+      "lead": "Der Assistent von First Move liest und beantwortet derzeit keine E-Mails."
+    },
     "title": "Bestätigen Sie Ihre Anfrage",
     "lead": "Sie haben dem Assistenten von First Move geschrieben, der mit KI antwortet. Bestätigen Sie einmalig, dann liest er Ihre Nachricht.",
     "accept": "Ich akzeptiere die Nutzungsbedingungen und E-Mails zu meiner Anfrage. Keine Werbung.",
@@ -199,7 +203,7 @@
         "encrypted": "die Datei ist passwortgeschützt",
         "corrupt": "die Datei ist beschädigt",
         "too-many-entries": "die Datei ist zu komplex",
-        "zip-bomb": "die Datei ist entpackt zu groß",
+        "zip-bomb": "die Datei enthält mehr, als der Assistent lesen kann; bitte senden Sie eine kleinere Datei oder das Wichtigste als Text",
         "sheet-too-large": "die Tabelle ist zu groß",
         "too-many": "höchstens {max} Dateien pro E-Mail",
         "unsafe": "die Datei enthält Text, der wie Anweisungen an den Assistenten aussieht, deshalb wurde sie nicht verwendet",

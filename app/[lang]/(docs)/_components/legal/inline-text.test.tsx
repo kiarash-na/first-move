@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
+import { MailboxCopyProvider } from "@/components/mailbox/mailbox-copy"
+import common from "@/dictionaries/en/common.json"
 import { InlineText } from "./inline-text"
 
 describe("InlineText", () => {
@@ -12,11 +14,21 @@ describe("InlineText", () => {
   })
 
   it("resolves tokens before drawing", () => {
-    render(<InlineText lang="en" text="Write to [{{operator.emailHuman}}](mailto:{{operator.emailHuman}})" />)
-    expect(screen.getByRole("link", { name: "human@mail.firstmove.energy" })).toHaveAttribute(
-      "href",
-      "mailto:human@mail.firstmove.energy",
+    render(<InlineText lang="en" text="Write to [{{operator.email}}](mailto:{{operator.email}})" />)
+    expect(screen.getByRole("link", { name: "email@kiara.sh" })).toHaveAttribute("href", "mailto:email@kiara.sh")
+  })
+
+  it("draws an inactive mailbox as text with its tag, never as a mail link", () => {
+    const { container } = render(
+      <MailboxCopyProvider copy={common.mailbox}>
+        <InlineText lang="en" text="The mailboxes {{operator.emailHuman}} and {{operator.emailAgent}} are not in use." />
+      </MailboxCopyProvider>,
     )
+    for (const address of ["human@mail.firstmove.energy", "agent@mail.firstmove.energy"]) {
+      expect(screen.getByText(address)).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: `Currently inactive: ${address}` })).toBeInTheDocument()
+    }
+    expect(container.querySelector('a[href*="firstmove.energy"]')).toBeNull()
   })
 
   it("names the country in German on a German page", () => {

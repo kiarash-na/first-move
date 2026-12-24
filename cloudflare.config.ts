@@ -1,7 +1,10 @@
 import { bindings, defineConfig, exports, triggers } from "cf/config"
 
 import { target } from "./config/target.ts"
-import * as entrypoint from "./server/index.ts" with { type: "cf-worker" }
+import * as site from "./server/index.ts" with { type: "cf-worker" }
+import * as withMailbox from "./server/with-mailbox.ts" with { type: "cf-worker" }
+
+const { mailbox } = target
 
 /** A run holds ids and codes only, stays in the EU, and is forgotten soon. */
 const workflow = (name: string) =>
@@ -11,6 +14,17 @@ const workflow = (name: string) =>
     defaultRetention: { successRetention: "1 day", errorRetention: "3 days" },
   })
 
+/** What the Worker may use for the mail agent; nothing while the mailboxes are inactive. */
+const mailBindings = mailbox
+  ? {
+      DB: bindings.d1({ name: target.worker, id: mailbox.database }),
+      AI: bindings.ai(),
+      AI_GATEWAY_ID: bindings.text(target.worker),
+      ...Object.fromEntries(Object.entries(mailbox.settings).map(([name, value]) => [name, bindings.text(value)])),
+      ...Object.fromEntries(mailbox.secrets.map((name) => [name, bindings.secret()])),
+    }
+  : {}
+
 /**
  * The Worker and what it may use. Its address is attached by hand in Cloudflare, so there is none
  * here. Deploy with `cf deploy --prebuilt --no-provision`: the database already exists.
@@ -18,7 +32,7 @@ const workflow = (name: string) =>
 export default defineConfig({
   worker: {
     name: target.worker,
-    entrypoint,
+    entrypoint: mailbox ? withMailbox : site,
     compatibilityDate: "2026-12-17",
     compatibilityFlags: ["nodejs_compat"],
     placement: { region: "aws:eu-central-1" },
@@ -30,13 +44,9 @@ export default defineConfig({
     env: {
       SITE_URL: bindings.text(target.siteUrl),
       NOINDEX: bindings.text(String(target.noindex)),
-      DB: bindings.d1({ name: target.worker, id: target.database }),
-      AI: bindings.ai(),
-      AI_GATEWAY_ID: bindings.text(target.worker),
-      ...Object.fromEntries(Object.entries(target.mail).map(([name, value]) => [name, bindings.text(value)])),
-      ...Object.fromEntries(target.secrets.map((name) => [name, bindings.secret()])),
+      ...mailBindings,
     },
-    exports: { InboundEmail: workflow("inbound-email"), HumanRelay: workflow("human-relay") },
-    triggers: target.cleanup ? [triggers.scheduled({ schedule: target.cleanup })] : [],
+    exports: mailbox ? { InboundEmail: workflow("inbound-email"), HumanRelay: workflow("human-relay") } : {},
+    triggers: mailbox?.cleanup ? [triggers.scheduled({ schedule: mailbox.cleanup })] : [],
   },
 })
