@@ -7,7 +7,7 @@ flags: []
 
 # First Move on Cloudflare
 
-`https://www.firstmove.energy` runs on Cloudflare since 2026-12-24, 21:21 UTC. This page says how it is built and published, how to go back, what is on hold and how to switch it on. **Account** = done in Cloudflare, Resend or Vercel by whoever holds the keys. **Code** = a pull request into `main`; the branch takes no direct push. No key belongs in this repo, in a chat or on a command line.
+`https://www.firstmove.energy` runs on Cloudflare since 2026-12-24, 21:21 UTC. This page says how it is built and published, how to go back, what is on hold and how to switch it on. **Account** = done in Cloudflare or Resend by whoever holds the keys. **Code** = a pull request into `main`; the branch takes no direct push. No key belongs in this repo, in a chat or on a command line.
 
 ## How it is built
 
@@ -31,16 +31,6 @@ Cloudflare builds `main` for the Worker `first-move` and `claude/cloudflare-beta
 
 After every deploy and every rollback, pages that are open still name the files of the other version. Such a page reloads itself once (`lib/navigation/reload-guard.ts`), but never while it holds a key for the assistant; a link in an old tab opens the new version.
 
-**The old site on Vercel** can come back only while its project exists: put the DNS records of `firstmove.energy` and `www` from before the switch back, and Vercel serves its last build, with the old texts.
-
-## Before the Vercel project is deleted
-
-The owner decides on this. In this order:
-
-1. **Account:** `curl -sI https://firstmove.energy` must not say `server: Vercel` any more. Until then the address without `www` depends on that project.
-2. **Account:** the project holds the keys of the old mailbox. The records in Upstash are sealed with `EMAIL_AGENT_STATE_KEY` and `EMAIL_AGENT_HASH_SECRET`; without these two, nobody can read them or match them to an address again. Whoever wants to keep the records usable saves both first, in a password manager.
-3. **Code:** `vercel.json` stays as long as the project exists: it keeps Vercel from building this repo. It goes right after the project.
-
 ## On hold: the mailboxes
 
 agent@ and human@ are inactive. The Worker has no database, no model, no workflow, no schedule and no secret, `/api/mail/*` answers 404, and both addresses carry the tag "Currently inactive".
@@ -50,7 +40,7 @@ agent@ and human@ are inactive. The Worker has no database, no model, no workflo
 - in this repo: `lib/mail-agent/`, `workflows/`, `emails/`, `server/with-mailbox.ts` and what it uses, `/outbox`, `scripts/mail-agent-doctor.mjs`, and all their tests;
 - at Cloudflare: the two D1 databases named in `config/target.ts` and the AI gateways;
 - Resend: the domain, the two addresses and the webhook. Mail sent there anyway stays for up to 30 days;
-- Upstash: the database with the records of the old mailbox. The site no longer reaches it. **On the free plan Upstash deletes a database after about 30 days without requests,** after two warning mails, and keeps a backup that can be restored in its console ([source](https://upstash.com/docs/redis/help/faq)). Keeping it longer takes a request now and then, a paid plan or an own export.
+- Upstash: the database with the records of the old mailbox. The site no longer reaches it, and its keys went with the Vercel project on 2026-12-24, so only a copy of the old keys could still open the sealed records. **On the free plan Upstash deletes a database after about 30 days without requests,** after two warning mails, and keeps a backup that can be restored in its console ([source](https://upstash.com/docs/redis/help/faq)). Keeping it longer takes a request now and then, a paid plan or an own export.
 
 ## Switching the mailbox on
 
