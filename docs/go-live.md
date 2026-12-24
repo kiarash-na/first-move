@@ -19,7 +19,7 @@ The pages and the mailbox go live together, in one switch: Resend writes to `www
 | Settings that are not secret | `config/target.ts`: one block for the beta, one for the public site. A setting typed into Cloudflare by hand is gone after the next deploy, a secret stays |
 | Mail records | D1 database, EU |
 | Mail runs | Two Cloudflare Workflows, EU, forgotten after 1 day (3 days after an error) |
-| Models | The Worker's AI binding, through the AI Gateway named like the Worker, without logs |
+| Models | The Worker's AI binding, through the AI Gateway named like the Worker. No text of a mail in its logs; Cloudflare keeps an entry per request with model, time, tokens and costs, always, for traffic billed through it |
 
 Cloudflare builds `main` for the Worker `first-move` and `claude/cloudflare-beta` for `first-move-beta`: build command `pnpm run build`, deploy command `pnpm cf deploy --prebuilt --no-provision`. The branch decides the target (`WORKERS_CI_BRANCH`), so the beta's Worker must never build `main`.
 
@@ -28,17 +28,17 @@ Cloudflare builds `main` for the Worker `first-move` and `claude/cloudflare-beta
 1. **Account:** accept Cloudflare's data processing agreement. Workers Paid plan (the mail agent needs more than the 10 ms of computing time of the free plan).
 2. **Account:** write down the current DNS records of `firstmove.energy` and `www`, with their values. They are the way back.
 3. **Account:** note where Resend's webhook points. It must be `https://www.firstmove.energy/api/mail/inbound`; the address without `www` is a redirect, and webhooks follow none.
-4. **Account:** load a small credit for the AI Gateway (Unified Billing) and set a spending limit there. Zero data retention holds only for traffic billed this way, not with an own key of the model provider. The agent's own limit is 2 USD a day. Both gateways have the setting `zdr` on; the code asks for it with every request as well.
+4. **Account:** load a small credit for the AI Gateway (Unified Billing) and set a spending limit there. Zero data retention holds only for traffic billed this way, not with an own key of the model provider. The agent's own limit is 2 USD a day. Check that the setting `zdr` is on for the gateway `first-move`: only this setting asks for it, for our models Cloudflare does not read a request's own header.
 5. **Account:** ask the real models once, on the beta: `EMAIL_AGENT_MODELS` to `"real"` in the block `BETA`, one invented mail in `/outbox`, then back to `"fake"`.
-6. **Owner:** read the drafted texts, today's next to the new ones: `docs/90_work/drafts/2026-12-24_cloudflare-texts.md`. Fill in the two gaps marked `OWNER:`, in both languages.
-7. **Owner decides** about the old mail records. Without them the new mailbox starts empty: everybody confirms once more, open conversations start again, warnings and blocks are forgotten, and confirm links sent before the switch say "already used". With them, they have to be moved before the switch, and the three keys below must be the old ones.
+6. **Owner:** read the drafted texts, today's next to the new ones: `docs/90_work/drafts/2026-12-24_cloudflare-texts.md`. Two gaps marked `OWNER:` are open, in both languages. The answers go into the `.json` file next to it on the day; the `.md` is made from it.
+7. **Owner decides** about the old mail records. Without them the new mailbox starts empty: everybody confirms once more, open conversations start again, warnings and blocks are forgotten, and confirm links sent before the switch say "This link is not valid"; those people have to write to agent@ once more. With them, they have to be moved before the switch, and the three keys below must be the old ones.
 8. Every page and every animation is checked on the beta, on a desktop and a phone, in both languages.
 
 ## The day
 
 Nothing changes for visitors until step 6.
 
-1. **Code:** on the branch, in one commit:
+1. **Code:** on the branch, in one commit. First put the owner's answers into the four `OWNER:` places of the `.json` file, then:
    ```bash
    node scripts/apply-text-draft.mjs docs/90_work/drafts/2026-12-24_cloudflare-texts.json
    pnpm gen:knowledge
@@ -64,7 +64,7 @@ Nothing changes for visitors until step 6.
    ```bash
    node --env-file=.env.local scripts/mail-agent-doctor.mjs
    ```
-   `endpoint` must say "answers; unsigned POST refused". Then write to agent@ from a private address: confirm link, answer, "stop". Write to human@ and see it arrive.
+   `endpoint` must say "answers; unsigned POST refused". Then write to agent@ from a private address: confirm link, answer, "stop". Write to human@ and see it arrive; then once more with about 10 MB of attachments and a dash (–) in the subject, the largest mail that is passed on. It needs up to 100 of the 128 MB a Worker has, and the beta cannot show it.
 9. **Account:** look at the Worker's logs. They hold codes and shortened ids, never an address or a text.
 
 Mail that arrives in the minutes of the switch is not lost: Resend keeps it and tries its webhook again.
@@ -82,7 +82,7 @@ Mail that arrives in the minutes of the switch is not lost: Resend keeps it and 
 
 For this to work, leave the Vercel project, its settings and the Upstash database untouched for at least two weeks.
 
-After every deploy and every rollback, pages that are open still name the files of the other version. Such a page reloads itself once (`lib/navigation/reload-guard.ts`); a link in an old tab opens the new version.
+After every deploy and every rollback, pages that are open still name the files of the other version. Such a page reloads itself once (`lib/navigation/reload-guard.ts`), but never while it holds a key for the assistant; a link in an old tab opens the new version.
 
 ## Two weeks later
 

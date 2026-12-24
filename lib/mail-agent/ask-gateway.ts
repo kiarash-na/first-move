@@ -2,7 +2,7 @@ import "@tanstack/react-start/server-only"
 import type { Ai, AiOptions } from "@cloudflare/workers-types"
 
 export interface GatewayRequest {
-  /** The AI Gateway of this Worker; its logs are off. */
+  /** The AI Gateway of this Worker. */
   gatewayId: string
   /** The catalogue's name, `author/model`. */
   model: string
@@ -14,7 +14,10 @@ export interface GatewayRequest {
 
 /**
  * Asks a model through the Worker's AI binding and its own AI Gateway (D-52, D-64): one provider
- * only, zero data retention requested, no log, no cache, no key. The answer comes back as the provider wrote it, with its status.
+ * only, no cache, no key, and no text of a mail in the logs: Cloudflare keeps an entry with model,
+ * time, tokens and costs. Zero data retention is a setting of the gateway (`docs/go-live.md`): for
+ * models of the catalogue like ours, Cloudflare does not read the header that asks for it. The
+ * answer comes back as the provider wrote it, with its status.
  */
 export async function askGateway(ai: Ai, { gatewayId, model, provider, input, signal }: GatewayRequest): Promise<Response> {
   // Cloudflare's types know only its own list of models, and its own `AbortSignal`.

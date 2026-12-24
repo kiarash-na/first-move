@@ -1,7 +1,7 @@
 import { securityHeaders } from "@/lib/http/security-headers"
 import type { Context } from "./env"
 import { mailEndpoint, outbox } from "./mail"
-import { localeRedirect, tidyRedirect } from "./redirects"
+import { localeRedirect, tidyRedirect, withoutCaret } from "./redirects"
 
 /** A file of an older build, or a guess: a plain answer, not the 404 page. */
 function missingFile(url: URL): Response | null {
@@ -22,7 +22,7 @@ export async function respond(request: Request, renderPage: (request: Request) =
     (await outbox(request, url, context)) ??
     localeRedirect(request, url) ??
     missingFile(url) ??
-    (await renderPage(request))
+    (await renderPage(withoutCaret(request, url)))
   const headers = new Headers(answer.headers)
   const policy = answer.headers.get("Content-Security-Policy")
   for (const [name, value] of Object.entries(securityHeaders(url.pathname, context.env.NOINDEX === "true"))) headers.set(name, value)

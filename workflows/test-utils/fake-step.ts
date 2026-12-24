@@ -7,8 +7,8 @@ interface Config {
 
 /**
  * Cloudflare's step for tests: runs the work, again after an error until the limit is reached,
- * and keeps the result as text the way Cloudflare does. It waits for nothing, but calls `onRetry`
- * with the delay it would have waited.
+ * and keeps the result as text the way Cloudflare does. The delay function gets only the text of an
+ * error, as there. It waits for nothing, but calls `onRetry` with the delay it would have waited.
  */
 export function fakeStep({ onRetry }: { onRetry?: (delay: number) => void | Promise<void> } = {}) {
   const attempts: string[] = []
@@ -23,7 +23,7 @@ export function fakeStep({ onRetry }: { onRetry?: (delay: number) => void | Prom
           return JSON.parse(results[name])
         } catch (error) {
           if (error instanceof NonRetryableError || attempt > retries.limit) throw error
-          const delay = retries.delay({ ctx: { attempt }, error: error as Error })
+          const delay = retries.delay({ ctx: { attempt }, error: new Error((error as Error).message) })
           delays.push(delay)
           await onRetry?.(delay)
         }

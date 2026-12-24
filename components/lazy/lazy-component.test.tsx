@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { lazyComponent } from "./lazy-component"
 
@@ -12,5 +12,21 @@ describe("lazyComponent", () => {
     expect(await screen.findByText("Chart of costs")).toBeInTheDocument()
     expect(screen.queryByText("Loading")).not.toBeInTheDocument()
     expect(load).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps the placeholder, and the page around it, when its file is gone", async () => {
+    const Part = lazyComponent<{ name: string }>(
+      () => Promise.reject(new TypeError("Failed to fetch dynamically imported module")),
+      () => <p>placeholder</p>,
+    )
+    render(
+      <main>
+        <h1>Page</h1>
+        <Part name="x" />
+      </main>,
+    )
+    await act(async () => {})
+    expect(screen.getByRole("heading", { name: "Page" })).toBeInTheDocument()
+    expect(screen.getByText("placeholder")).toBeInTheDocument()
   })
 })

@@ -19,7 +19,7 @@ The owner, 2026-12-24: move First Move fully; the animations of the home page st
 | Settings | Vercel's settings page | `config/target.ts` (beta and public site); only secrets live in Cloudflare |
 | Mail records | Upstash Redis | D1, EU. Same contract tests, same key names, same sealing |
 | Mail runs | Vercel Workflow | Two Cloudflare Workflows, EU. Only ids, codes and numbers pass between steps |
-| Models of the mail agent | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no logs, no cache, zero data retention requested, one allowed provider per model |
+| Models of the mail agent | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no text of a mail in its logs, no cache, zero data retention set on the gateway, one allowed provider per model |
 
 The landing, scroll story, 3D scene and presentation were taken over as they were; only their imports changed.
 
@@ -47,12 +47,26 @@ New on the beta only: `/outbox` shows every mail the agent would have sent and l
 
 ## Known limits
 
-- A Worker has 128 MB of memory, so mail attachments have caps of their own (`EMAIL_LIMITS`): 10 MB of unpacked XML per Word or Excel file (pictures don't count), 100,000 tags left in a Word file once its formatting is cut (some 16,000 paragraphs), and 500,000 cells per workbook, where every row counts as at least two. What is above gets the sentence "the file is too large when unpacked". Measured in Node with a heap of 96 MB, which gave the same results for Word as the beta; `scripts/gen-limit-files.mjs` writes files for a test there.
+- A Worker has 128 MB of memory, so mail attachments have caps of their own (`EMAIL_LIMITS`): 10 MB of unpacked XML per Word or Excel file (pictures don't count), 100,000 tags left in a Word file once its formatting is cut (some 16,000 paragraphs; charts and other parts without text are left out), and 500,000 cells per workbook, where every row counts as at least two. What is above gets the sentence "the file is too large when unpacked". Measured in Node with a heap of 96 MB, which gave the same results for Word as the beta; `scripts/gen-limit-files.mjs` writes files for a test there.
 - Before the parser sees a Word file, `slim-docx.ts` takes the formatting out of its XML. Word writes a formatted run for every few words, and mammoth ran out of memory at 3 MB of that; now 9.5 MB fit. The text is the same, compared case by case.
 - An Excel file with a part above 512 KB was reported as damaged: the library unpacks those in a `Worker`, which a Worker of Cloudflare cannot start. We unpack the parts ourselves and hand them over uncompressed (`stored-zip.ts`). `runtime.test.ts` reads such files inside Cloudflare's runtime.
 - A file that ends the run all the same is noted (`attachments/crash.ts`). After the second time the answer goes out without it, about 15 seconds later, and names the file.
 - The lock of a run that died lasts two minutes; the retries of a waiting mail now last longer than that (15, 15, then 30 seconds each).
+- The mail endpoints finish their work when the caller hangs up (`server/finish.ts`): Cloudflare stops a request without a listener, and a confirm link works only once.
 - The real models have not been asked through Cloudflare yet: no session here has an account key.
+
+## Independent review before the switch
+
+Four reviewers read the move against `main` and tried to break it, and a second one checked every finding. Fixed, each with a test:
+
+- In Firefox a click on a link was lost while a file of the page was still loading: Firefox drops the file, and the reload guard took it for a missing one. The guard now leaves a page alone that somebody is leaving. Tried in Firefox 162 and WebKit 2.52; a click there was lost before in Firefox only.
+- After an update, an open dashboard could reload while somebody talked to the assistant, and the key and the conversation were gone. From the first key on, a page never reloads itself, and passing over "How we calculate" is no reason either. A part whose file is gone keeps its placeholder instead of taking the page down.
+- Closing the tab right after the confirm click could use up the link without the consent (`server/finish.ts`).
+- Word: a report with a chart of hourly values was refused, a text box could disappear in files put together by a program, and a file made for it could keep the reader busy for more than 30 seconds.
+- The waiting time for a busy sender never applied, because Cloudflare hands only the text of an error to the delay.
+- An address with `^` was redirected to itself without end; it is a missing page now.
+
+Not a defect, but not proven either: passing on a mail of 15 MB needs up to about 100 MB of memory in Cloudflare's local runtime. `docs/go-live.md` has a check for the day.
 
 ## Tests
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { RELOAD_GUARD_SCRIPT, RELOAD_KEY, RELOAD_PAUSE_MS, START_MS } from "./reload-guard"
+import { LEAVING_MS, RELOAD_GUARD_SCRIPT, RELOAD_KEY, RELOAD_PAUSE_MS, START_MS } from "./reload-guard"
 
 const ORIGIN = "https://www.example.com"
 const ENTRY = `${ORIGIN}/assets/index-a1.js`
@@ -9,13 +9,16 @@ const STYLE = `${ORIGIN}/assets/index-a1.css`
 function openPage({ storage = sessionStorage as Pick<Storage, "getItem" | "setItem" | "removeItem">, answer = async () => new Response(null), age = 0 } = {}) {
   const listeners: Record<string, (event: unknown) => void> = {}
   const reload = vi.fn()
+  let now = age
   const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(answer)
   const names = ["location", "sessionStorage", "fetch", "addEventListener", "performance", "window"]
   const listen = (type: string, listener: (event: unknown) => void) => void (listeners[type] = listener)
-  new Function(...names, RELOAD_GUARD_SCRIPT)({ origin: ORIGIN, href: `${ORIGIN}/en`, reload }, storage, fetch, listen, { now: () => age }, window)
+  new Function(...names, RELOAD_GUARD_SCRIPT)({ origin: ORIGIN, href: `${ORIGIN}/en`, reload }, storage, fetch, listen, { now: () => now }, window)
   return {
     reload,
     fetch,
+    leave: () => listeners.beforeunload({}),
+    wait: (ms: number) => void (now += ms),
     fail: (tagName: string, file: object) => listeners.error({ target: { tagName, ...file } }),
     /** A part of the page that loads later; returns the message the router will see. */
     failPart: (message = "Failed to fetch dynamically imported module: x") => {
@@ -31,6 +34,7 @@ beforeEach(() => {
   sessionStorage.clear()
   document.head.innerHTML = ""
   window.pagesAhead = 0
+  delete window.pageKept
   vi.useRealTimers()
 })
 
@@ -115,6 +119,39 @@ describe("RELOAD_GUARD_SCRIPT", () => {
     starting.failPart()
     await settled()
     expect(starting.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it("never holds back somebody who leaves the page: Firefox drops what still loads", async () => {
+    const page = openPage()
+    page.leave()
+    page.fail("SCRIPT", { src: ENTRY })
+    page.failPart()
+    await settled()
+    expect(page.fetch).not.toHaveBeenCalled()
+
+    // Still here, so it was a download: the next missing file counts again.
+    page.wait(LEAVING_MS)
+    page.failPart()
+    await settled()
+    expect(page.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it("lets a click win that comes while it asks whether the site answers", async () => {
+    const page = openPage()
+    page.failPart()
+    page.leave()
+    await settled()
+    expect(page.fetch).toHaveBeenCalledTimes(1)
+    expect(page.reload).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem(RELOAD_KEY)).toBeNull()
+  })
+
+  it("never reloads a page that holds what only its memory has", async () => {
+    window.pageKept = true
+    const page = openPage()
+    expect(page.failPart()).toMatch(/^Missing file: /)
+    await settled()
+    expect(page.fetch).not.toHaveBeenCalled()
   })
 
   it("keeps the router from a second reload of its own", async () => {

@@ -22,6 +22,13 @@ const CASES: Record<string, string> = {
   "sections": `${paragraph("", '<w:pPr><w:sectPr w:rsidR="00A1B2C3"><w:headerReference w:type="default" r:id="rId8" xmlns:r="r"/><w:pgSz w:w="11906"/><w:pgBorders><w:top w:val="single"/></w:pgBorders></w:sectPr></w:pPr>')}${paragraph(run("next section"))}<w:sectPr><w:pgSz w:w="11906"/></w:sectPr>`,
   "a link and a field": paragraph(`<w:hyperlink w:anchor="x">${run("link")}</w:hyperlink><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${run("7")}<w:r><w:fldChar w:fldCharType="end"/></w:r>`),
   "empty paragraphs": `<w:p w:rsidR="00A1B2C3"/>${paragraph("")}${paragraph(run("end"))}`,
+  "a text box in a paragraph or run that declares its own namespaces": ["w:p", "w:r"]
+    .map((place) => {
+      const names = `xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:v="urn:schemas-microsoft-com:vml" w:rsidR="00A1B2C3"`
+      const box = `<mc:AlternateContent><mc:Fallback><w:pict><v:shape><v:textbox><w:txbxContent>${paragraph(run("42 buildings"))}</w:txbxContent></v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent>`
+      return place === "w:p" ? `<w:p ${names}><w:r>${box}</w:r></w:p>` : `<w:p><w:r ${names}>${box}</w:r></w:p>`
+    })
+    .join(""),
   "text that looks like markup": paragraph(run('w:rsidR="00A1" &lt;w:rPr&gt;')),
 }
 
@@ -36,6 +43,14 @@ describe("slimDocxXml", () => {
 
   it("leaves one run of text where Word wrote three", () => {
     expect(slimDocxXml(CASES["formatted runs"])).toBe('<w:p><w:r><w:t xml:space="preserve">Our village has 42 &amp; more</w:t></w:r></w:p>')
+  })
+
+  it("is as quick with a file made to slow it down", () => {
+    for (const tag of ["<w:rPr />", '<w:tblGrid a="1"/>', "<w:pPr >", "<w:rPr ><w:b />"]) {
+      const start = performance.now()
+      slimDocxXml(tag.repeat(100_000))
+      expect(performance.now() - start, tag).toBeLessThan(2_000)
+    }
   })
 
   it("leaves other XML alone", () => {

@@ -12,6 +12,18 @@ export function tidyRedirect(url: URL): Response | null {
   return new Response(null, { status: 308, headers: { Location: new URL(tidy + url.search, url.origin).href } })
 }
 
+/** A character the router reads in an address but writes back as it is, while browsers encode it. */
+const CARET = /\^|%5e/gi
+
+/**
+ * The address to render instead of one with `^`, which no page has: the router would redirect it to
+ * itself without end. `_` stands in no address either, so the page is the missing one.
+ */
+export function withoutCaret(request: Request, url: URL): Request {
+  const path = url.pathname.replace(CARET, "_")
+  return path === url.pathname ? request : new Request(new URL(path, url.origin), request)
+}
+
 function cookieValue(request: Request, name: string): string | undefined {
   const pair = request.headers
     .get("Cookie")

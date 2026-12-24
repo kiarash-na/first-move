@@ -19,6 +19,13 @@ describe("the Worker's own answers", () => {
     )
   })
 
+  it.each(["/en/docs^", "/en/docs%5E", "/en/docs/quick%5echeck"])("renders the missing page for %s, which the router would redirect to itself", async (path) => {
+    page.mockClear()
+    expect((await ask(path)).status).toBe(404)
+    const [[asked]] = page.mock.calls as unknown as [[Request]]
+    expect(new URL(asked.url).pathname).toMatch(/^\/en\/docs(\/quick)?_(check)?$/)
+  })
+
   it("redirects without rendering, with the same headers", async () => {
     page.mockClear()
     const response = await ask("/", true)

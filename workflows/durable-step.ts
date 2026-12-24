@@ -1,12 +1,13 @@
 import { NonRetryableError } from "cloudflare:workflows"
 import type { WorkflowDelayFunction, WorkflowStep } from "cloudflare:workers"
+import { SenderBusyError } from "@/lib/mail-agent/pipeline/types"
 
 /**
  * A busy sender's lock is mostly free again soon. A run that died holds it for two minutes, so
  * later attempts wait longer: six of them outlast it. Anything else gets twice the time with every
  * attempt.
  */
-export const retryDelay: WorkflowDelayFunction = ({ ctx, error }) => (error.name === "SenderBusyError" ? (ctx.attempt < 3 ? 15_000 : 30_000) : 5_000 * 2 ** (ctx.attempt - 1))
+export const retryDelay: WorkflowDelayFunction = ({ ctx, error }) => (error.message.includes(SenderBusyError.text) ? (ctx.attempt < 3 ? 15_000 : 30_000) : 5_000 * 2 ** (ctx.attempt - 1))
 
 /**
  * One step of a run: Cloudflare keeps its result, and runs it again on an error, up to `retries`

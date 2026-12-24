@@ -2,8 +2,17 @@ import type { Page } from "@playwright/test"
 
 import { docHref } from "../lib/docs/pages"
 import { START_MS } from "../lib/navigation/reload-guard"
+import { connectOpenRouter, mockKeyCheck, panel, t } from "./support/assistant"
 import { text } from "./support/dictionary"
+import { openExample, settle } from "./support/session"
 import { expect, test } from "./support/test"
+
+/** Makes the pages of a tab look open for a while: past their first seconds, a reload would disturb somebody. */
+const openForAWhile = (page: Page) =>
+  page.addInitScript((age) => {
+    const now = performance.now.bind(performance)
+    performance.now = () => now() + age
+  }, START_MS)
 
 /** Counts the documents a tab loads, and takes files away as an update of the site does. */
 async function watch(page: Page) {
@@ -50,11 +59,7 @@ test.describe("a page whose files are gone after an update", () => {
   })
 
   test("an open tab stays as it is until a link is used, which then opens the new version", async ({ page }) => {
-    // Past the first seconds of a page, in which a reload disturbs nobody.
-    await page.addInitScript((age) => {
-      const now = performance.now.bind(performance)
-      performance.now = () => now() + age
-    }, START_MS)
+    await openForAWhile(page)
     const { seen, takeAway } = await watch(page)
     await takeAway(/\/assets\/reference-cases-[^/]+\.js$/)
     await page.goto(docHref("en", "quick-check"))
@@ -68,5 +73,47 @@ test.describe("a page whose files are gone after an update", () => {
     await expect(page).toHaveURL(/\/en\/docs\/reference-cases$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(text("en", "docs", "pages.reference-cases.title"))
     expect(seen.documents).toBe(2)
+  })
+
+  test.describe("a dashboard page in use", () => {
+    const PART = /\/assets\/calc-explanation-[^/]+\.js$/
+    const explain = (page: Page) => page.locator("main").getByRole("button", { name: text("en", "calc", "ui.title") }).first()
+
+    /** An example project on the first Quick Check step, open for a while. */
+    async function work(page: Page) {
+      await openExample(page, "en")
+      await page.goto("/en/dashboard/quick-check/area")
+      await settle(page)
+    }
+
+    test("stays when only the pointer passes a part that is gone, and reloads when it is opened", async ({ page }) => {
+      await openForAWhile(page)
+      await work(page)
+      const { seen, takeAway } = await watch(page)
+      await takeAway(PART, 1)
+      await explain(page).hover()
+      await expect.poll(() => seen.missing).toBe(1)
+      await page.waitForTimeout(500)
+      expect(seen.documents).toBe(0)
+      await explain(page).click()
+      await expect.poll(() => seen.documents).toBe(1)
+    })
+
+    test("never loses a key and an unsent message: the part that is gone stays empty, all else works", async ({ page }) => {
+      await openForAWhile(page)
+      await work(page)
+      await mockKeyCheck(page)
+      await connectOpenRouter(page)
+      const message = panel(page).getByLabel(t("chat.label"))
+      await message.fill("We now have")
+      const { seen, takeAway } = await watch(page)
+      await takeAway(PART, 1)
+      await explain(page).click()
+      await expect.poll(() => seen.missing).toBeGreaterThan(0)
+      await page.waitForTimeout(500)
+      expect(seen.documents).toBe(0)
+      await expect(message).toHaveValue("We now have")
+      await expect(page.locator("[data-field='buildings.total'] input")).toBeVisible()
+    })
   })
 })

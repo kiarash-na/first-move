@@ -112,6 +112,21 @@ describe("readDocument", () => {
     expect(await read("table.docx", await table(12), limits)).toMatchObject({ ok: false, error: "zip-bomb" })
   })
 
+  it("reads a report with a chart of hourly values: the parser never opens the chart", async () => {
+    const chart = `<c:chart>${"<c:pt><c:v>12.5</c:v></c:pt>".repeat(50_000)}</c:chart>`
+    const report = await makeDocx(["Our village has 42 buildings."], ["word/charts/chart1.xml", "word/diagrams/data1.xml", "customXml/item1.xml"].map((name) => ({ name, data: chart })))
+    expect(documentOf(await read("report.docx", report, EMAIL_LIMITS)).text.trim()).toBe("Our village has 42 buildings.")
+  })
+
+  it("lets no file hide its text where the tags are not counted", async () => {
+    const hidden = await makeZip([
+      { name: "[Content_Types].xml", data: "<Types/>" },
+      { name: "_rels/.rels", data: `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/charts/chart1.xml"/></Relationships>` },
+      { name: "word/charts/chart1.xml", data: `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>hidden</w:t></w:r></w:p></w:body></w:document>` },
+    ])
+    expect(await read("hidden.docx", hidden, EMAIL_LIMITS)).toMatchObject({ ok: false })
+  })
+
   it("rejects a sheet that would make the parser allocate millions of cells", async () => {
     const sheetData = '<row r="1"><c r="A1"><v>1</v></c><c r="XFD1"><v>1</v></c></row><row r="1048576"><c r="A1048576"><v>1</v></c></row>'
     const bomb = await makeXlsx([{ name: "S", rows: [], sheetData }])

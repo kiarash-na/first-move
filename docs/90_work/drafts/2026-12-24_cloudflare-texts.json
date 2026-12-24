@@ -91,8 +91,8 @@
       "replace": "wird von einem Menschen gelesen. Dafür leiten wir jede Nachricht an das eigene Postfach des Betreibers bei einem anderen E-Mail-Anbieter weiter. Nutzen Sie diese Adresse"
     },
     {
-      "find": "(Jev von TypeSafe AI, über das AI Gateway von Vercel, mit angeforderter Zero Data Retention)",
-      "replace": "(Jev von TypeSafe AI, über das AI Gateway von {{hosting.name}}, mit angeforderter Zero Data Retention)"
+      "find": "(Jev von TypeSafe AI, über das AI Gateway von Vercel, mit angeforderter Zero Data Retention) jede Nachricht auf Themenbezug und Missbrauch, und Claude Haiku von Anthropic, ebenfalls über das Gateway abgerufen, Ihre Nachricht und angehängte Dateien liest, um aus",
+      "replace": "(Jev von TypeSafe AI, über das AI Gateway von {{hosting.name}}, mit angeforderter Zero Data Retention) jede Nachricht auf Themenbezug und Missbrauch, und Claude Haiku von Anthropic, ebenfalls über das Gateway abgerufen, liest Ihre Nachricht und angehängte Dateien, um aus"
     },
     {
       "find": "| {{hosting.name}}, Functions, Workflows und AI Gateway | Betreibt das KI-Postfach: empfängt die E-Mail-Ereignisse, verarbeitet sie und leitet die Modellanfragen weiter ([E-Mail](#email)) | {{hosting.country}}; EU-US-",

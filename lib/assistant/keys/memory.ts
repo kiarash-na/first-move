@@ -1,7 +1,10 @@
+import { keepPage } from "@/lib/navigation/keep-page"
+
 /**
  * A key held in module memory for the open tab (D-50 "session", the default): never in storage,
  * the URL, React state that persists, a log, an export or an error text; a reload forgets it.
- * Components read only the masked form (`…1234`).
+ * Components read only the masked form (`…1234`). From the first key on, the page never reloads
+ * itself after an update of the site.
  */
 export interface KeyMemory {
   set(value: string): void
@@ -19,6 +22,7 @@ export function createKeyMemory(): KeyMemory {
   return {
     set(value) {
       key = value.trim()
+      keepPage()
       notify()
     },
     clear() {

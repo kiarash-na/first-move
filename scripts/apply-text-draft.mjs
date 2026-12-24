@@ -64,7 +64,7 @@ export function reviewPage(draft, read) {
   })
   return [
     "# Texts for the move to Cloudflare: today and new",
-    "Not switched on. `{{hosting.name}}` reads \"Vercel Inc.\" today and \"Cloudflare, Inc.\" after the switch, everywhere it stands; the change in `lib/legal/operator.ts` does that. What starts with `OWNER:` is for the owner to fill in.",
+    "Not switched on. `{{hosting.name}}` reads \"Vercel Inc.\" today and \"Cloudflare, Inc.\" after the switch, everywhere it stands; the change in `lib/legal/operator.ts` does that. What starts with `OWNER:` is a gap: the owner's answer goes into the `.json` file next to this page, which is made from it.",
     ...parts,
   ].join("\n\n") + "\n"
 }

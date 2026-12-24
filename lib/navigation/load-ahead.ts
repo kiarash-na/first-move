@@ -4,8 +4,18 @@ import { pathOf } from "./path-of"
 
 declare global {
   interface Window {
-    /** Pages loading before they are shown; `reload-guard.ts` reads it. */
+    /** Parts loading before anybody asked for them; `reload-guard.ts` reads it. */
     pagesAhead?: number
+  }
+}
+
+/** Runs `load` as something the open page can do without: a missing file does not reload it. */
+export async function ahead<T>(load: () => Promise<T>): Promise<T> {
+  window.pagesAhead = (window.pagesAhead ?? 0) + 1
+  try {
+    return await load()
+  } finally {
+    window.pagesAhead--
   }
 }
 
@@ -15,11 +25,6 @@ declare global {
  * is open stays as it is.
  */
 export async function loadAhead(router: AnyRouter, href: string): Promise<boolean> {
-  window.pagesAhead = (window.pagesAhead ?? 0) + 1
-  try {
-    const matches: { status: string }[] | undefined = await router.preloadRoute({ to: pathOf(href) })
-    return matches?.every((match) => match.status !== "error") ?? false
-  } finally {
-    window.pagesAhead--
-  }
+  const matches: { status: string }[] | undefined = await ahead(() => router.preloadRoute({ to: pathOf(href) }))
+  return matches?.every((match) => match.status !== "error") ?? false
 }

@@ -2,10 +2,13 @@
 const KEPT = String.raw`(?!(?:del|ins|vMerge|gridSpan)\b|move)`
 /** An element without content that only formats. */
 const FLAT = String.raw`<w:${KEPT}\w+(?: [^<>]*)?\/>`
+/** The end of an opening tag, which a self-closing one is not: taken for one, it would be searched from again and again. */
+const OPEN = String.raw`(?: [^<>]*)?(?<!\/)>`
 /** Formatting of a run, paragraph, table or section, up to one level deep; anything more unusual stays as it is. */
-const FORMATTING = new RegExp(String.raw`<w:(rPr|pPr|tblPr|tblPrEx|tblGrid|trPr|tcPr|sectPr)(?: [^<>]*)?>(?:${FLAT}|<w:${KEPT}(\w+)>(?:${FLAT})*<\/w:\2>)*<\/w:\1>`, "g")
+const FORMATTING = new RegExp(String.raw`<w:(rPr|pPr|tblPr|tblPrEx|tblGrid|trPr|tcPr|sectPr)${OPEN}(?:${FLAT}|<w:${KEPT}(\w+)>(?:${FLAT})*<\/w:\2>)*<\/w:\1>`, "g")
 const MARKS = /<w:(?:proofErr|lastRenderedPageBreak|bookmarkStart|bookmarkEnd)(?: [^<>]*)?\/>/g
-const ATTRIBUTES = /<w:(p|r|tr)(?: [\w:]+="[^"<>]*")+(\/?)>/g
+/** Attributes nobody reads. A tag that declares a namespace stays: without it, a text box inside is lost. */
+const ATTRIBUTES = /<w:(p|r|tr)(?: (?!xmlns)[\w:]+="[^"<>]*")+(\/?)>/g
 /** The end of one run's text and the start of the next: together they are one text. */
 const SEAM = /<\/w:t><\/w:r><w:r><w:t(?: xml:space="preserve")?>/g
 const PARAGRAPH_END = "</w:p>"

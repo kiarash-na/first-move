@@ -29,8 +29,11 @@ export interface MailDeps {
 
 /** Another email of the same sender holds the lock; the step tries again shortly. */
 export class SenderBusyError extends Error {
+  /** All that Cloudflare hands to a step's delay: the class and the name are gone by then. */
+  static readonly text = "Another email of this sender is being processed"
+
   constructor() {
-    super("Another email of this sender is being processed")
+    super(SenderBusyError.text)
     this.name = "SenderBusyError"
   }
 }
