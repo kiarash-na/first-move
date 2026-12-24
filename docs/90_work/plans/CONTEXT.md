@@ -21,6 +21,23 @@ One sub-agent per phase. A phase may start when everything in its `Blocked by` c
 | 12 | [Legal pages, licence and cookie notice](2026-10-24_dashboard-12_legal.md) | 11 | done |
 | 13 | [Report and "Save as PDF"](2026-10-24_dashboard-13_report.md) ([note](../notes/2026-10-24_dashboard-13_report.md)) | 12 | done |
 
+## Move to Cloudflare (2026-12-24)
+
+Branch `claude/cloudflare-beta`: pages and mail agent run on Cloudflare, on a closed beta. The public site is still on Vercel. What was built and decided: [NOTE-2026-12-24-cloudflare](../notes/2026-12-24_cloudflare.md). The day of the switch and the way back: [go-live.md](../../go-live.md).
+
+| Step | Status |
+|---|---|
+| Pages, both languages, built in advance | done |
+| Mail records in D1, runs in Workflows, closed `/outbox` | done |
+| Drafted legal and docs texts | done, two gaps for the owner |
+| Animations compared on the deployed beta | open |
+| Real models asked once through Cloudflare | open |
+| Attachments at the size limit, measured on the beta | open |
+| Old mail records moved | only if the owner wants them |
+| Switch of `www.firstmove.energy` | open, the owner decides the day |
+
+The older handoffs below describe Next.js, Vercel and Upstash as they were then.
+
 ## AI layer: in-app assistant (BYOK) and email agent
 
 Start with [PLAN-AGENT-00](2026-10-24_agents-00_overview.md): architecture, security model, environment, how the phases run. Research, versions and sources: [NOTE-2026-10-24-agents-research](../notes/2026-10-24_agents-research.md). Decisions D-47 to D-62: [owner decisions](../notes/2026-10-24_owner-decisions.md#decisions-for-the-ai-layer-2026-10-24).

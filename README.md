@@ -34,7 +34,7 @@ For municipalities, energy agencies, utilities and planners who need a serious f
 ## For developers
 
 <details>
-<summary><b>Run it yourself</b> — Node.js 20.9+ and pnpm</summary>
+<summary><b>Run it yourself</b> — Node.js 22.19+ and pnpm</summary>
 
 ```bash
 pnpm install
@@ -45,7 +45,7 @@ pnpm dev
 |---|---|
 | `pnpm dev` | Development server |
 | `pnpm build` · `pnpm start` | Production build and server |
-| `pnpm lint` · `pnpm typecheck` | ESLint · route types and `tsc` |
+| `pnpm lint` · `pnpm typecheck` | ESLint · `tsc` |
 | `pnpm test` · `pnpm test:e2e` | Vitest unit tests · Playwright end-to-end |
 
 Requirements, equations, design tokens and the build log live in [`docs/`](docs/CLAUDE.md). Vulnerabilities: please report them privately, as [SECURITY.md](SECURITY.md) describes.

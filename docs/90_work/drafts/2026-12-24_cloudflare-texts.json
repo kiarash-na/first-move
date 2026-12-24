@@ -1,0 +1,104 @@
+{
+  "lib/legal/operator.ts": [
+    {
+      "find": "hosting: { name: \"Vercel Inc.\", country: \"USA\", url: \"https://vercel.com\" }",
+      "replace": "hosting: { name: \"Cloudflare, Inc.\", country: \"USA\", url: \"https://www.cloudflare.com\" }"
+    }
+  ],
+  "dictionaries/en/privacy.json": [
+    {
+      "find": "\"updated\": \"2026-10-25\"",
+      "replace": "\"updated\": \"TODAY\""
+    },
+    {
+      "find": "\"version\": \"1.4\"",
+      "replace": "\"version\": \"1.5\""
+    },
+    {
+      "find": "is read by a person. Use it for privacy questions",
+      "replace": "is read by a person. For that, we forward each message to the operator's own mailbox at another e-mail provider. Use it for privacy questions"
+    },
+    {
+      "find": "(Jev by TypeSafe AI, through Vercel's AI Gateway, with zero data retention requested)",
+      "replace": "(Jev by TypeSafe AI, through the AI Gateway of {{hosting.name}}, which, as the provider states, uses only connections to the model providers that do not retain messages)"
+    },
+    {
+      "find": "| {{hosting.name}}, functions, workflows and AI Gateway | Runs the AI mailbox: receives the e-mail events, processes them and passes the model requests on ([E-mail](#email)) | {{hosting.country}}; EU-U.S.",
+      "replace": "| {{hosting.name}}, functions, workflows, database and AI Gateway | Runs the AI mailbox: receives the e-mail events, processes them, passes the model requests on and stores the records: hashed sender ids, the encrypted conversation, confirmations, warnings and blocks ([E-mail](#email)) | {{hosting.country}}; the records are stored in the EU, while processing can also take place outside it; EU-U.S."
+    },
+    {
+      "find": "USA; through Vercel's AI Gateway, with zero data retention requested; a transfer",
+      "replace": "USA; through the AI Gateway of {{hosting.name}}, without retention at the model provider, as {{hosting.name}} states; a transfer"
+    },
+    {
+      "find": "USA; requested through Vercel's AI Gateway; a transfer",
+      "replace": "USA; requested through the AI Gateway of {{hosting.name}}; a transfer"
+    },
+    {
+      "find": "| Upstash, Inc., Upstash Redis | Stores the records of the AI mailbox: hashed sender ids, the encrypted conversation, confirmations, warnings and blocks | Database in the EU; US company; a transfer takes place only with a safeguard under Art. 44 to 46 GDPR |",
+      "replace": "| OWNER: name of the mailbox provider, e-mail | Receives the messages to {{operator.emailHuman}} that we forward to the operator's own mailbox ([E-mail](#email)) | OWNER: country and safeguard |"
+    },
+    {
+      "find": "your confirmation for 12 months after your last message. The e-mails themselves",
+      "replace": "your confirmation for 12 months after your last message. Backup copies of the database are kept for up to 30 more days, and technical logs, which hold only codes and shortened ids, for up to 7 days. The e-mails themselves"
+    }
+  ],
+  "dictionaries/de/privacy.json": [
+    {
+      "find": "\"updated\": \"2026-10-25\"",
+      "replace": "\"updated\": \"TODAY\""
+    },
+    {
+      "find": "\"version\": \"1.4\"",
+      "replace": "\"version\": \"1.5\""
+    },
+    {
+      "find": "wird von einem Menschen gelesen. Nutzen Sie diese Adresse",
+      "replace": "wird von einem Menschen gelesen. Dafür leiten wir jede Nachricht an das eigene Postfach des Betreibers bei einem anderen E-Mail-Anbieter weiter. Nutzen Sie diese Adresse"
+    },
+    {
+      "find": "(Jev von TypeSafe AI, über das AI Gateway von Vercel, mit angeforderter Zero Data Retention)",
+      "replace": "(Jev von TypeSafe AI, über das AI Gateway von {{hosting.name}}, das nach Angaben des Anbieters nur Verbindungen zu den Modellanbietern nutzt, bei denen Nachrichten nicht gespeichert werden)"
+    },
+    {
+      "find": "| {{hosting.name}}, Functions, Workflows und AI Gateway | Betreibt das KI-Postfach: empfängt die E-Mail-Ereignisse, verarbeitet sie und leitet die Modellanfragen weiter ([E-Mail](#email)) | {{hosting.country}}; EU-US-",
+      "replace": "| {{hosting.name}}, Functions, Workflows, Datenbank und AI Gateway | Betreibt das KI-Postfach: empfängt die E-Mail-Ereignisse, verarbeitet sie, leitet die Modellanfragen weiter und speichert die Einträge: gehashte Absenderkennungen, die verschlüsselte Unterhaltung, Bestätigungen, Hinweise und Sperren ([E-Mail](#email)) | {{hosting.country}}; die Einträge werden in der EU gespeichert, die Verarbeitung kann auch außerhalb der EU stattfinden; EU-US-"
+    },
+    {
+      "find": "USA; über das AI Gateway von Vercel, mit angeforderter Zero Data Retention; eine Übermittlung",
+      "replace": "USA; über das AI Gateway von {{hosting.name}}, nach Angaben von {{hosting.name}} ohne Speicherung beim Modellanbieter; eine Übermittlung"
+    },
+    {
+      "find": "USA; abgerufen über das Vercel AI Gateway; eine Übermittlung",
+      "replace": "USA; abgerufen über das AI Gateway von {{hosting.name}}; eine Übermittlung"
+    },
+    {
+      "find": "| Upstash, Inc., Upstash Redis | Speichert die Einträge des KI-Postfachs: gehashte Absenderkennungen, die verschlüsselte Unterhaltung, Bestätigungen, Hinweise und Sperren | Datenbank in der EU; Unternehmen in den USA; eine Übermittlung erfolgt nur mit einer Garantie nach Art. 44 bis 46 DSGVO |",
+      "replace": "| OWNER: Name des Postfach-Anbieters, E-Mail | Empfängt die Nachrichten an {{operator.emailHuman}}, die wir an das eigene Postfach des Betreibers weiterleiten ([E-Mail](#email)) | OWNER: Land und Garantie |"
+    },
+    {
+      "find": "Ihre Bestätigung 12 Monate nach Ihrer letzten Nachricht. Die E-Mails selbst",
+      "replace": "Ihre Bestätigung 12 Monate nach Ihrer letzten Nachricht. Sicherungskopien der Datenbank bleiben bis zu 30 weitere Tage erhalten, technische Protokolle, die nur Codes und gekürzte Kennungen enthalten, bis zu 7 Tage. Die E-Mails selbst"
+    }
+  ],
+  "content/docs/en/email-agent.mdx": [
+    {
+      "find": "Resend for email, Vercel for the functions, the workflows and the AI Gateway, TypeSafe AI",
+      "replace": "Resend for email, Cloudflare for the functions, the workflows, the encrypted records and the AI Gateway, TypeSafe AI"
+    },
+    {
+      "find": "a decision model that checks each email for relevance and misuse, Anthropic for Claude Haiku, which reads the email and writes the answer, and Upstash for the encrypted records.",
+      "replace": "a decision model that checks each email for relevance and misuse, and Anthropic for Claude Haiku, which reads the email and writes the answer."
+    }
+  ],
+  "content/docs/de/email-agent.mdx": [
+    {
+      "find": "Resend für E-Mails, Vercel für die Funktionen, die Workflows und das AI Gateway, TypeSafe AI",
+      "replace": "Resend für E-Mails, Cloudflare für die Funktionen, die Workflows, die verschlüsselten Einträge und das AI Gateway, TypeSafe AI"
+    },
+    {
+      "find": "das jede E-Mail auf Themenbezug und Missbrauch prüft, Anthropic für Claude Haiku, das die E-Mail liest und die Antwort schreibt, und Upstash für die verschlüsselten Einträge.",
+      "replace": "das jede E-Mail auf Themenbezug und Missbrauch prüft, und Anthropic für Claude Haiku, das die E-Mail liest und die Antwort schreibt."
+    }
+  ]
+}

@@ -8,7 +8,7 @@ const workflow = (name: string) =>
   exports.workflow({
     name: `${target.worker}-${name}`,
     jurisdiction: "eu",
-    defaultRetention: { successRetention: "1 day", errorRetention: "7 days" },
+    defaultRetention: { successRetention: "1 day", errorRetention: "3 days" },
   })
 
 /**
@@ -24,6 +24,8 @@ export default defineConfig({
     placement: { region: "aws:eu-central-1" },
     workersDev: false,
     previewUrls: false,
+    // Our own lines hold codes and shortened ids; Cloudflare's line per request would hold the visitor's IP address.
+    observability: { enabled: true, logs: { enabled: true, invocationLogs: false } },
     assets: { htmlHandling: "drop-trailing-slash", notFoundHandling: "none" },
     env: {
       SITE_URL: bindings.text(target.siteUrl),

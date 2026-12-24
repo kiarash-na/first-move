@@ -72,7 +72,7 @@ describe.each(LOCALES)("legal facts (%s)", (lang) => {
     const ai = await fullText(lang, "ai")
     const privacy = await fullText(lang, "privacy")
     for (const fact of ["Vercel AI Gateway", "TypeSafe AI", "Jev", "Art. 50"]) expect(ai, fact).toContain(fact)
-    for (const fact of [PROCESSORS.hosting.name, "TypeSafe AI, Inc.", "ai-gateway.vercel.sh", "Art. 45"]) expect(privacy, fact).toContain(fact)
+    for (const fact of [PROCESSORS.gateway.name, "TypeSafe AI, Inc.", "ai-gateway.vercel.sh", "Art. 45"]) expect(privacy, fact).toContain(fact)
     const doc = (await getDictionary(lang, "privacy")) as unknown as LegalDocCopy
     expect(doc.sections.map((section) => section.id)).toContain("ai-plan-score")
   })

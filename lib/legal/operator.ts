@@ -56,5 +56,7 @@ export const AUTHORITY = {
 /** Service providers that see personal data. Confirm their data processing terms before launch. */
 export const PROCESSORS = {
   hosting: { name: "Vercel Inc.", country: "USA", url: "https://vercel.com" },
+  /** The AI Gateway of the AI Plan Score, which the visitor's browser asks with the visitor's own key. */
+  gateway: { name: "Vercel Inc.", country: "USA" },
   mail: { name: "Resend (Resend, Inc.)", country: "USA", region: "EU region", url: "https://resend.com" },
 } as const

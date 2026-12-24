@@ -1,0 +1,61 @@
+---
+id: NOTE-2026-12-24-cloudflare
+date: 2026-12-24
+author: Claude (cloud session, move to Cloudflare)
+relates_to: [PLAN-DASH-00, PLAN-AGENT-00, D-48, D-57, D-67, D-72]
+---
+
+# From Next.js on Vercel to TanStack Start on Cloudflare
+
+The owner, 2026-12-24: move First Move fully; the animations of the home page stay. Same pages, texts, design and mail agent, as few parts as possible, stored data in the EU. The branch is `claude/cloudflare-beta`; every push is published on the closed beta. The public site stays on Vercel until the switch: [go-live.md](../../go-live.md).
+
+## What was built
+
+| Part | Before | Now |
+|---|---|---|
+| Pages | Next.js 16, App Router | TanStack Start on Vite. 64 pages built in advance and served as files; `routes/` holds the routes, `app/[lang]/` still holds what they show |
+| Server | Vercel Functions, `proxy.ts` | One Worker (`server/`): language redirect, `/api/mail/*`, missing pages |
+| Headers | `next.config.ts` | `lib/http/`, one source for the files and the Worker |
+| Settings | Vercel's settings page | `config/target.ts` (beta and public site); only secrets live in Cloudflare |
+| Mail records | Upstash Redis | D1, EU. Same contract tests, same key names, same sealing |
+| Mail runs | Vercel Workflow | Two Cloudflare Workflows, EU. Only ids, codes and numbers pass between steps |
+| Models of the mail agent | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no logs, no cache, one allowed provider per model |
+
+The landing, scroll story, 3D scene and presentation were taken over as they were; only their imports changed.
+
+New on the beta only: `/outbox` shows every mail the agent would have sent and lets an invented one in. It checks the Access login itself, and exists only with `EMAIL_AGENT_SANDBOX`. The models there are fakes unless `EMAIL_AGENT_MODELS` says `real`.
+
+## Decisions
+
+- `/api/mail/*` answers 404 while the agent's settings are incomplete, so the pages can go live alone.
+- The site's own logs stay on, Cloudflare's line per request is off: it would keep visitors' IP addresses. Our lines hold codes and shortened ids.
+- Workflow records are forgotten after 1 day, after an error 3 days.
+- `scripts/email-agent-on.mjs` is gone: the switches are two lines in `config/target.ts`.
+- The Privacy Policy used the host's name for the AI Plan Score's gateway too. It has its own placeholder now (`gateway.name`), so that text stays with Vercel when the host changes. Today's pages read the same.
+- `ai` and `@ai-sdk/openai-compatible` stay. They are open-source packages written by Vercel, run in the visitor's browser for the assistant and the AI Plan Score, and contact Vercel only with the visitor's own key. The mail agent's guard uses `ai` as well.
+
+## Texts for the switch
+
+`docs/90_work/drafts/2026-12-24_cloudflare-texts.json` holds the drafted changes to the Privacy Policy (1.5) and the email agent's doc page, both languages. `scripts/apply-text-draft.mjs` puts them live; it refuses while the two gaps for the owner's own mailbox provider are open. A test keeps the draft fitting today's texts. New in the draft: Cloudflare as host and processor, no Upstash, the forwarding of human@, storage in the EU (and only storage), backups up to 30 days, technical logs up to 7 days.
+
+## What differs from today's site
+
+- `/en/` (with a slash) redirects with 307 instead of 308. `/en/docs/index` redirects to `/en/docs`.
+- `/en/opengraph-image` is an error 500 on the live site today; the picture works here.
+- Zero data retention can't be demanded per request at Cloudflare. Its documentation says that traffic it bills itself uses endpoints that keep nothing, and lists both models as such.
+
+## Known limits
+
+- A Worker has 128 MB of memory. Measured in Node, not on Cloudflare: a table that unpacks to 10 MB peaked at 154 MB including about 50 MB for Node itself, one of 49 MB at 314 MB; Word files over 10 MB failed with a 96 MB heap. `scripts/gen-limit-files.mjs` writes invented files of these sizes for a test on the beta. A lower cap for mail attachments is the owner's decision.
+- A step that crashes keeps the sender's lock for 120 s, but the retries cover only about 90 s; that mail then gets no answer. It was so before the move; a retry delay of 25 s would close the gap.
+- The real models have not been asked through Cloudflare yet: no session here has an account key.
+
+## Tests
+
+Lint, types and both builds (beta and public site) are clean. Unit tests: 4229 passed, 10 skipped (live tests that need keys). Browser tests against the built Worker: 192 passed, 3 skipped, 5 failed.
+
+The five are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. Today's site gets the same warning. In a local copy without that word all five pass. The header stays as it is until the owner decides. Two contrast tests on the phone landing fail now and then, on today's build as well, because they can read text in the middle of a fade.
+
+New tests cover a second mail while the first runs, a repeated webhook, a confirm link used twice, expired records and a retry after the reply was sent. `scripts/gen-limit-files.mjs` has no test of its own: it only calls the tested file makers of `lib/ai/documents/test-utils/`.
+
+The 15 files of the 3D scene, scroll story, score playback and phone reveals are the same, byte for byte, as on `main`.

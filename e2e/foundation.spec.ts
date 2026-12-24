@@ -77,7 +77,7 @@ test.describe("docs", () => {
     const response = await page.goto(`/de/docs/missing-${Date.now()}`)
     expect(response?.status()).toBe(404)
     await expect(page.getByRole("heading", { level: 1, name: "Seite nicht gefunden" })).toBeVisible()
-    // Next.js may emit the noindex tag twice on a 404 render; every copy must say noindex.
+    // Every copy of the robots tag on a 404 must say noindex.
     const robots = await page.locator('meta[name="robots"]').evaluateAll((tags) => tags.map((t) => t.getAttribute("content")))
     expect(robots.length).toBeGreaterThan(0)
     expect(robots.every((content) => content === "noindex")).toBe(true)

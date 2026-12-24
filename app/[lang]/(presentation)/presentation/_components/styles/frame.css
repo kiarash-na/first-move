@@ -7,7 +7,7 @@
  * lives under that attribute, so nothing is hidden without the script that shows it.
  *
  * One file per section, numbered in cascade order. `deck.tsx` imports them all, in that order,
- * from one place, because Next.js orders CSS by import order; the responsive, reduced-motion and
+ * from one place, because the build orders CSS by import order; the responsive, reduced-motion and
  * print rules come last because they override the sections before them.
  */
 

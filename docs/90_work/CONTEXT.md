@@ -6,6 +6,7 @@ Living area for coding agents and the team. Everything above `90_work/` describe
 |---|---|---|
 | [notes/](notes/) | Findings, decisions taken, answers received, session logs | `YYYY-MM-DD_topic.md` from [../_templates/note.md](../_templates/note.md) |
 | [plans/](plans/) | Build plans for a feature, module or challenge; [plans/CONTEXT.md](plans/CONTEXT.md) lists phases and status | `YYYY-MM-DD_plan-name.md` from [../_templates/plan.md](../_templates/plan.md) |
+| [drafts/](drafts/) | Texts written ahead of their day; a script puts them live | `YYYY-MM-DD_topic.json` |
 
 The notes are the build log: every build phase adds `notes/YYYY-MM-DD_phase-NN_<name>.md`.
 

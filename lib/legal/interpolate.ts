@@ -30,6 +30,8 @@ export const LEGAL_TOKENS: Readonly<Record<string, string>> = {
   "hosting.name": PROCESSORS.hosting.name,
   "hosting.country": PROCESSORS.hosting.country,
   "hosting.url": PROCESSORS.hosting.url,
+  "gateway.name": PROCESSORS.gateway.name,
+  "gateway.country": PROCESSORS.gateway.country,
   "mail.name": PROCESSORS.mail.name,
   "mail.country": PROCESSORS.mail.country,
   "mail.region": PROCESSORS.mail.region,
