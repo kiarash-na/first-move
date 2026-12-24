@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { interpolate } from "@/lib/legal/interpolate"
 import { tokenizeInline } from "@/lib/legal/inline"

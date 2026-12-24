@@ -8,7 +8,7 @@ import { exampleProject, projectStore } from "../test-utils/project-store"
 import { renderDashboard } from "../test-utils/render"
 import { MobileNav } from "./mobile-nav"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/de/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/de/dashboard" }))
 
 const tabs: TestTab[] = []
 afterEach(() => {

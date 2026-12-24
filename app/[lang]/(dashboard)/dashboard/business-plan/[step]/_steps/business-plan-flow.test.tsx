@@ -7,7 +7,7 @@ import { testBrowser, testTab, until, type TestTab } from "@/lib/store/test-util
 import { renderDashboard } from "../../../_components/test-utils/render"
 import { BusinessPlanStep } from "./business-plan-step"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() }, Toaster: () => null }))
 
 const tabs: TestTab[] = []

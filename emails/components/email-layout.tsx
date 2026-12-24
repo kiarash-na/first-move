@@ -9,7 +9,6 @@ import { COLORS, FONTS, WIDTH } from "../theme"
 export function EmailLayout({ lang, title, preheader, header, footer, children }: { lang: string; title: string; preheader: string; header: ReactNode; footer: ReactNode; children: ReactNode }) {
   return (
     <html lang={lang}>
-      {/* eslint-disable-next-line @next/next/no-head-element -- an email document, rendered to a string, not a Next.js page */}
       <head>
         <meta httpEquiv="Content-Type" content="text/html; charset=UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, CircleDashedIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { dashboardHref, type DashboardRoute } from "@/lib/dashboard/routes"
 import { QUICK_CHECK_STEPS, type FieldStep, type QuickCheckStep } from "@/lib/project"
 import { cn } from "@/lib/utils"

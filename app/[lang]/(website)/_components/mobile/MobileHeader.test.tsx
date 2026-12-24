@@ -4,7 +4,7 @@ import common from '@/dictionaries/en/common.json'
 import en from '@/dictionaries/en/landing.json'
 import { MOBILE_CHAPTERS, MobileHeader } from './MobileHeader'
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/de' }))
+vi.mock('@/lib/navigation', () => ({ usePathname: () => '/de' }))
 
 describe('MobileHeader', () => {
   it('names the brand link by its text and where it leads, and sends Get Started to the dashboard', () => {

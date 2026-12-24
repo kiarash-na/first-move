@@ -10,7 +10,7 @@ describe("ThirdPartyTable", () => {
     render(<ThirdPartyTable copy={en.thirdParty} />)
     const region = screen.getByRole("region", { name: en.thirdParty.caption })
     expect(within(region).getAllByRole("row")).toHaveLength(THIRD_PARTY.length + 1)
-    expect(within(region).getByRole("link", { name: "next" })).toHaveAttribute("href", "https://nextjs.org")
+    expect(within(region).getByRole("link", { name: "@tanstack/react-start" })).toHaveAttribute("href", "https://tanstack.com/start")
     expect(within(region).getAllByText("OFL-1.1")).toHaveLength(2)
   })
 })

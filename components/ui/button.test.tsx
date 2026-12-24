@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { Button, buttonVariants } from "./button"

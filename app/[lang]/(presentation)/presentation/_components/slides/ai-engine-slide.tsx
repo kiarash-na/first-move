@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import type { CSSProperties } from "react"
 import { headingId } from "@/lib/docs/heading-id"
 import type { Dictionary } from "@/lib/i18n/dictionaries"

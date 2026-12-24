@@ -1,7 +1,7 @@
 "use client"
 
 import { PencilIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { dashboardHref } from "@/lib/dashboard/routes"
 import { interpolate } from "@/lib/i18n/interpolate"

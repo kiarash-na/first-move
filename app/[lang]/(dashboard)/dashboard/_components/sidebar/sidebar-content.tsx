@@ -1,6 +1,6 @@
 "use client"
 
-import { usePathname } from "next/navigation"
+import { usePathname } from "@/lib/navigation"
 import { useEffect, useRef, type ReactNode } from "react"
 
 import { Brand } from "@/components/brand/brand"

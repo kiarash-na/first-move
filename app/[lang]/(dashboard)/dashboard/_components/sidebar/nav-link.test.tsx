@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { inRail, testRail } from "../test-utils/rail"
 import { NavLink } from "./nav-link"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/dashboard/quick-check/area" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/dashboard/quick-check/area" }))
 
 const buildings = (
   <NavLink href="/en/dashboard/quick-check/buildings" label="Buildings" tooltip="Quick Check · Buildings" tone="cool" step={2} icon={Building2Icon} />

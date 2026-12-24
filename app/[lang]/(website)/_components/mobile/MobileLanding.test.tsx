@@ -8,7 +8,7 @@ import { MobileLanding } from './MobileLanding'
 
 const run = recordedRun(aiScore.labels)
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
+vi.mock('@/lib/navigation', () => ({ usePathname: () => '/en' }))
 
 /** The chapters in page order; the menu reaches the five that the desktop nav names. */
 const CHAPTERS = [

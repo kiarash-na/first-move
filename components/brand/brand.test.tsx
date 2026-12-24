@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { Brand } from "./brand"
 
 // Records the prefetch prop, which the real Link does not put in the DOM.
-vi.mock("next/link", () => ({
+vi.mock("@/components/link/link", () => ({
   default: ({ prefetch, ...props }: ComponentProps<"a"> & { prefetch?: boolean | null }) => (
     <a data-prefetch={String(prefetch)} {...props} />
   ),

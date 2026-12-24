@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, BookOpenIcon, Building2Icon, InfoIcon, PencilRulerIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

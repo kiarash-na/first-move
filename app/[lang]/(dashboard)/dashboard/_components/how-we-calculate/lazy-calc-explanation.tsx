@@ -1,7 +1,6 @@
 "use client"
 
-import dynamic from "next/dynamic"
-
+import { lazyComponent } from "@/components/lazy/lazy-component"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /*
@@ -28,6 +27,7 @@ export function CalcExplanationSkeleton() {
 }
 
 /** `CalcExplanation`, loaded on first open. */
-export const LazyCalcExplanation = dynamic(() => load().then((module) => module.CalcExplanation), {
-  loading: () => <CalcExplanationSkeleton />,
-})
+export const LazyCalcExplanation = lazyComponent(
+  async () => ({ default: (await load()).CalcExplanation }),
+  () => <CalcExplanationSkeleton />,
+)

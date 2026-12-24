@@ -8,7 +8,7 @@ import {
   docFromParam,
   docHref,
   docNeighbours,
-  docSegments,
+  docPath,
   isDocSlug,
   visibleDocs,
 } from "./pages"
@@ -61,9 +61,9 @@ describe("docs pages (PLAN-AGENT-04)", () => {
     expect(docFromParam(["email-agent"], true)).toBe("email-agent")
   })
 
-  it("builds the segments for generateStaticParams and the links", () => {
-    expect(docSegments("index")).toEqual([])
-    expect(docSegments("business-plan")).toEqual(["business-plan"])
+  it("builds the paths and the links", () => {
+    expect(docPath("index")).toBe("/docs")
+    expect(docPath("business-plan")).toBe("/docs/business-plan")
     expect(docHref("en", "index")).toBe("/en/docs")
     expect(docHref("de", "data-and-privacy")).toBe("/de/docs/data-and-privacy")
   })

@@ -9,7 +9,7 @@ import { fakeStore } from "../_components/test-utils/fake-store"
 import { renderDashboard } from "../_components/test-utils/render"
 import { StartScreen } from "./start-screen"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 const tabs: TestTab[] = []
 afterEach(() => {

@@ -35,9 +35,8 @@ describe("localizedAlternates", () => {
 })
 
 describe("publicMetadata", () => {
-  it("sets metadataBase, alternates, the Open Graph shell and the Twitter card", () => {
+  it("sets alternates, the Open Graph shell and the Twitter card", () => {
     const meta = publicMetadata("en", "/docs/quick-check", "First Move")
-    expect(meta.metadataBase?.toString()).toBe(`${BASE}/`)
     expect(meta.alternates).toEqual(localizedAlternates("en", "/docs/quick-check"))
     expect(meta.openGraph).toMatchObject({
       type: "website",
@@ -45,15 +44,15 @@ describe("publicMetadata", () => {
       url: `${BASE}/en/docs/quick-check`,
       locale: "en_US",
       alternateLocale: "de_DE",
-      images: [{ url: "/en/opengraph-image", width: 1200, height: 630, alt: "First Move" }],
+      images: [{ url: `${BASE}/en/opengraph-image`, width: 1200, height: 630, alt: "First Move" }],
     })
     expect(meta.twitter).toMatchObject({ card: "summary_large_image" })
   })
 
   it("leaves og:title and og:description unset so the page title and description flow in", () => {
-    const meta = publicMetadata("en", "", "First Move")
-    expect(meta.openGraph && "title" in meta.openGraph ? meta.openGraph.title : undefined).toBeUndefined()
-    expect(meta.openGraph?.description).toBeUndefined()
+    const { openGraph } = publicMetadata("en", "", "First Move")
+    expect(openGraph).not.toHaveProperty("title")
+    expect(openGraph).not.toHaveProperty("description")
   })
 
   it("flips the Open Graph locales for German", () => {

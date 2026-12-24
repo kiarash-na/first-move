@@ -9,7 +9,7 @@ import { I18nProvider } from "./i18n-provider"
 import { ProjectStoreProvider } from "./store-provider"
 import { testDictionaries } from "./test-utils/dictionaries"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
 // The go-live state of the AI assistant; `dashboard-shell.test.tsx` covers the switch off.
 vi.mock("@/lib/legal/ai", async (original) => ({ ...(await original<typeof import("@/lib/legal/ai")>()), AI_FEATURES_LIVE: true }))
 

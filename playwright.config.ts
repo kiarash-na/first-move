@@ -24,7 +24,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm build && pnpm start --port ${port}`,
+    // The site runs with its public address, whatever branch the tests run on.
+    command: `SITE_URL=https://www.firstmove.energy NOINDEX=false pnpm build && pnpm start --port ${port} --strictPort`,
     url: baseURL + "/en",
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

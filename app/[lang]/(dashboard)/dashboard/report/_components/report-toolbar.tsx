@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowLeftIcon, PrinterIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { Button } from "@/components/ui/button"
 import { dashboardHref } from "@/lib/dashboard/routes"

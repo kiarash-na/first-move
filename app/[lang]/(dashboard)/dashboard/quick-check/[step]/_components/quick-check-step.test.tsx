@@ -8,13 +8,13 @@ import { ResultsView } from "../_results/results-view"
 import { StepView } from "../_steps/step-view"
 import { QuickCheckStep } from "./quick-check-step"
 
-const params = (step: string, lang = "en") => Promise.resolve({ lang, step })
+const copy = { nav: shell.nav, ui: { intro: quickCheck.ui.intro, results: quickCheck.ui.results.title } }
 
 type Tree = ReactElement<{ children: ReactElement<Record<string, unknown>>[] }>
 
 describe("QuickCheckStep", () => {
-  it("renders a static header and the step inside the module gate", async () => {
-    const tree = (await QuickCheckStep({ params: params("sources") })) as Tree
+  it("renders a static header and the step inside the module gate", () => {
+    const tree = QuickCheckStep({ step: "sources", ...copy }) as Tree
     const [header, gate] = tree.props.children
     expect(header.props).toMatchObject({ title: shell.nav.items.quickCheck.sources, eyebrow: "Quick Check · 03", tone: "cool" })
     expect(header.props.description).toBe(quickCheck.ui.intro.sources)
@@ -25,15 +25,10 @@ describe("QuickCheckStep", () => {
     expect(step.props.step).toBe("sources")
   })
 
-  it("renders the results view on the results page", async () => {
-    const tree = (await QuickCheckStep({ params: params("results") })) as Tree
+  it("renders the results view on the results page", () => {
+    const tree = QuickCheckStep({ step: "results", ...copy }) as Tree
     const [header, gate] = tree.props.children
     expect(header.props).toMatchObject({ title: quickCheck.ui.results.title, eyebrow: "Quick Check" })
     expect((gate.props.children as ReactElement).type).toBe(ResultsView)
-  })
-
-  it("is a 404 for an unknown step or language", async () => {
-    await expect(QuickCheckStep({ params: params("nope") })).rejects.toThrow()
-    await expect(QuickCheckStep({ params: params("area", "xx") })).rejects.toThrow()
   })
 })

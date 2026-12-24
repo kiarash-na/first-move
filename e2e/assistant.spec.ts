@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from "@playwright/test"
+import type { Page, Route } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 import { AI_FEATURES_LIVE } from "../lib/legal/ai"
 import { axeViolations } from "./support/axe"

@@ -6,7 +6,7 @@ import { testDictionaries } from "../test-utils/dictionaries"
 import { renderDashboard } from "../test-utils/render"
 import { ExportButton } from "./export-button"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 const download = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/storage", async (original) => ({ ...(await original<typeof import("@/lib/storage")>()), downloadFile: download }))
 

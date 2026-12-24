@@ -1,64 +1,52 @@
-import { readFileSync } from "node:fs"
-import path from "node:path"
-
-import { expect, test } from "@playwright/test"
+import { code, firstLoads } from "./support/first-load"
+import { expect, test } from "./support/test"
 
 import { openExample, PROJECT_PAGES, settle } from "./support/session"
 
 /**
  * PLAN-DASH-11 step 3: first-load JavaScript per route, lazy charts, no layout shift and no
- * hydration warnings. The bundle numbers come from the production build
- * (`.next/diagnostics/route-bundle-stats.json`).
+ * hydration warnings. The bundle numbers come from the production build:
+ * the scripts each finished page names (`support/first-load.ts`).
  */
-
-interface RouteStats {
-  route: string
-  firstLoadUncompressedJsBytes: number
-  firstLoadChunkPaths: string[]
-}
-
-const stats = (): RouteStats[] =>
-  JSON.parse(readFileSync(path.join(process.cwd(), ".next/diagnostics/route-bundle-stats.json"), "utf8")) as RouteStats[]
-
-const chunk = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8")
 
 test.describe("first-load JavaScript", () => {
   test("charts and the 3D scene never ship with a dashboard route", () => {
-    for (const { route, firstLoadChunkPaths } of stats()) {
-      if (!route.includes("/dashboard")) continue
-      for (const file of firstLoadChunkPaths) {
-        const code = chunk(file)
-        expect(code, `${route} ${file}`).not.toContain("recharts-wrapper")
-        expect(code, `${route} ${file}`).not.toContain("WebGLRenderer")
+    const dashboard = firstLoads().filter(({ route }) => route.startsWith("/dashboard"))
+    expect(dashboard).toHaveLength(PROJECT_PAGES.length + 1)
+    for (const { route, files } of dashboard) {
+      expect(files.length, route).toBeGreaterThan(0)
+      for (const file of files) {
+        expect(code(file), `${route} ${file}`).not.toContain("recharts-wrapper")
+        expect(code(file), `${route} ${file}`).not.toContain("WebGLRenderer")
       }
     }
   })
 
   test("the landing's 3D scene and the formula MathML load lazily, never with the first load", () => {
-    for (const { route, firstLoadChunkPaths } of stats()) {
-      for (const file of firstLoadChunkPaths) {
-        const code = chunk(file)
+    for (const { route, files } of firstLoads()) {
+      for (const file of files) {
         // three.js loads after hydration (DistrictScene → districtWorld).
-        expect(code, `${route} ${file}`).not.toContain("WebGLRenderer")
+        expect(code(file), `${route} ${file}`).not.toContain("WebGLRenderer")
         // The MathML loads when a "How we calculate" opens (lazy-calc-explanation.tsx).
-        expect(code, `${route} ${file}`).not.toContain('<annotation encoding="application/x-tex">')
+        expect(code(file), `${route} ${file}`).not.toContain('<annotation encoding="application/x-tex">')
       }
     }
   })
 
   test("no math library ships to the client (D-33): equations are pre-rendered MathML", () => {
-    for (const { route, firstLoadChunkPaths } of stats()) {
-      for (const file of firstLoadChunkPaths) {
-        expect(chunk(file), `${route} ${file}`).not.toMatch(/katex\.renderToString|ParseError.*KaTeX|KaTeX parse error/)
+    for (const { route, files } of firstLoads()) {
+      for (const file of files) {
+        expect(code(file), `${route} ${file}`).not.toMatch(/katex\.renderToString|ParseError.*KaTeX|KaTeX parse error/)
       }
     }
   })
 
   test("the overview stays within its first-load budget", () => {
-    const overview = stats().find((entry) => entry.route === "/[lang]/dashboard/overview")
+    const overview = firstLoads().find(({ route }) => route === "/dashboard/overview")
     expect(overview).toBeDefined()
+    const bytes = overview!.files.reduce((sum, file) => sum + Buffer.byteLength(code(file)), 0)
     // Uncompressed JS of the first load; about 300 kB over the wire (gzip). Raise only with a note.
-    expect(overview!.firstLoadUncompressedJsBytes).toBeLessThan(1_150_000)
+    expect(bytes).toBeLessThan(1_150_000)
   })
 })
 
@@ -103,10 +91,11 @@ test.describe("layout shift and hydration", () => {
       if (response.url().endsWith(".js")) scripts.push(response.url())
     })
     const html = await page.request.get("/en/dashboard/overview").then((response) => response.text())
-    const inHtml = [...html.matchAll(/static\/chunks\/([\w-]+\.js)/g)].map((match) => match[1])
+    const inHtml = [...html.matchAll(/assets\/([\w.-]+\.js)/g)].map((match) => match[1])
+    expect(inHtml.length).toBeGreaterThan(0)
     await page.goto("/en/dashboard/overview")
     await expect(page.locator("[data-chart]").first()).toBeVisible()
-    const charts = scripts.filter((url) => chunk(`.next/static/chunks/${url.split("/").pop()}`).includes("recharts-wrapper"))
+    const charts = scripts.filter((url) => code(new URL(url).pathname).includes("recharts-wrapper"))
     expect(charts.length).toBeGreaterThan(0)
     for (const url of charts) expect(inHtml).not.toContain(url.split("/").pop())
   })

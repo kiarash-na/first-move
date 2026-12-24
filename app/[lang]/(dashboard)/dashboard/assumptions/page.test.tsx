@@ -7,16 +7,16 @@ import shell from "@/dictionaries/en/shell.json"
 import { I18nProvider } from "../_components/i18n-provider"
 import { ProjectGate } from "../_components/project-gate"
 import { AssumptionsView } from "./_components/assumptions-view"
-import AssumptionsPage, { generateMetadata } from "./page"
+import AssumptionsPage, { generateMetadata, load } from "./page"
 
-const props = (lang: string) => ({ params: Promise.resolve({ lang }) }) as PageProps<"/[lang]/dashboard/assumptions">
+const props = (lang: string) => ({ params: { lang } })
 
 type Element = ReactElement<Record<string, unknown> & { children: ReactElement<Record<string, unknown>> }>
 
 describe("assumptions page", () => {
   it("loads its dictionary and gates the playground on the Quick Check", async () => {
     expect(await generateMetadata(props("en"))).toEqual({ title: shell.nav.items.assumptions })
-    const tree = (await AssumptionsPage(props("de"))) as Element
+    const tree = (AssumptionsPage(await load(props("de")))) as Element
     expect(tree.type).toBe(I18nProvider)
     expect(tree.props.lang).toBe("de")
     expect((tree.props.dictionaries as { assumptions: unknown }).assumptions).toMatchObject({ lead: assumptionsDe.lead })

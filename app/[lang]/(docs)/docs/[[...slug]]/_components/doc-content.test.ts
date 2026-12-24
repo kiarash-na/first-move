@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import type { MDXContent } from "mdx/types"
 import { DOC_SLUGS } from "@/lib/docs/pages"
 import { contentLanguage, DOC_CONTENT, loadDocContent } from "./doc-content"
@@ -32,12 +32,31 @@ describe("doc content", () => {
     delete DOC_CONTENT.de.index
     DOC_CONTENT.en.index = async () => ({ default: fake })
     expect(contentLanguage("index", "de")).toBe("en")
-    expect(await loadDocContent("index", "de")).toEqual({ Content: fake, lang: "en" })
+    expect(await loadDocContent("index", "de")).toBe(fake)
   })
 
   it("loads a translated page in its own language", async () => {
     DOC_CONTENT.de["quick-check"] = async () => ({ default: fake })
     expect(contentLanguage("quick-check", "de")).toBe("de")
-    expect(await loadDocContent("quick-check", "de")).toEqual({ Content: fake, lang: "de" })
+    expect(await loadDocContent("quick-check", "de")).toBe(fake)
+  })
+
+  it("keeps a loaded page, marked as ready, so a page that shows it never waits", async () => {
+    let loads = 0
+    DOC_CONTENT.en.index = async () => {
+      loads++
+      return { default: fake }
+    }
+    const first = loadDocContent("index", "en")
+    await first
+    expect(loadDocContent("index", "en")).toBe(first)
+    expect(first).toMatchObject({ status: "fulfilled", value: fake })
+    expect(loads).toBe(1)
+  })
+
+  it("tries again after a load that failed", async () => {
+    DOC_CONTENT.en.index = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ default: fake })
+    await expect(loadDocContent("index", "en")).rejects.toThrow("offline")
+    expect(await loadDocContent("index", "en")).toBe(fake)
   })
 })

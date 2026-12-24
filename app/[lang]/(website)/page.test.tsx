@@ -7,11 +7,11 @@ import { recordedRun } from '@/lib/presentation/blind-test/recorded-run'
 import Home from './_components/Home'
 import { LandingSwitch } from './_components/LandingSwitch'
 import { MobileLanding } from './_components/mobile/MobileLanding'
-import Page from './page'
+import Page, { load } from './page'
 
 describe('landing page', () => {
   it('renders the switch with the desktop Home and the mobile landing, both with the landing strings', async () => {
-    const page = await Page({ params: Promise.resolve({ lang: 'de' }) } as PageProps<'/[lang]'>)
+    const page = Page(await load({ params: { lang: 'de' } }))
     expect(page.type).toBe(LandingSwitch)
 
     const desktop = page.props.desktop

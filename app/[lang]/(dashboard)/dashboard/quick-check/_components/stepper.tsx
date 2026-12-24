@@ -1,7 +1,7 @@
 "use client"
 
 import { CheckIcon, CircleDashedIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { dashboardHref, QUICK_CHECK_PAGES, type QuickCheckPage } from "@/lib/dashboard/routes"
 import { cn } from "@/lib/utils"
 import { useDictionary, useLocale } from "../../_components/i18n-provider"

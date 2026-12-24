@@ -45,14 +45,14 @@ export function docFromParam(segments: readonly string[] | undefined, live: bool
   return visibleDocs(live).find((slug) => slug === segments[0]) ?? null
 }
 
-/** The `[[...slug]]` segments of a page, for `generateStaticParams`: none for the index. */
-export function docSegments(slug: DocSlug): string[] {
-  return slug === "index" ? [] : [slug]
+/** The path of a page without its language: `/docs`, `/docs/quick-check`. */
+export function docPath(slug: DocSlug): string {
+  return slug === "index" ? "/docs" : `/docs/${slug}`
 }
 
 /** The path of a page in a language: `/en/docs`, `/de/docs/quick-check`. */
 export function docHref(lang: Locale, slug: DocSlug): string {
-  return slug === "index" ? `/${lang}/docs` : `/${lang}/docs/${slug}`
+  return `/${lang}${docPath(slug)}`
 }
 
 /** The visible pages before and after a page, for the pager. */

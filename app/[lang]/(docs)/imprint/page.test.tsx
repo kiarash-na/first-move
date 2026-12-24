@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 
+import de from "@/dictionaries/de/imprint.json"
 import en from "@/dictionaries/en/imprint.json"
 import { LegalDoc } from "../_components/legal/legal-doc"
-import ImprintPage, { generateMetadata } from "./page"
+import ImprintPage, { generateMetadata, load } from "./page"
 
-const props = (lang: string) => ({ params: Promise.resolve({ lang }) }) as PageProps<"/[lang]/imprint">
+const props = (lang: string) => ({ params: { lang } })
 
 describe("imprint page", () => {
   it("titles the page from its document, per language", async () => {
@@ -16,8 +17,8 @@ describe("imprint page", () => {
   })
 
   it("renders the shared legal document for its slug and language", async () => {
-    const tree = await ImprintPage(props("de"))
+    const tree = ImprintPage(await load(props("de")))
     expect(tree.type).toBe(LegalDoc)
-    expect(tree.props).toEqual({ slug: "imprint", lang: "de" })
+    expect(tree.props).toMatchObject({ slug: "imprint", lang: "de", doc: { meta: de.meta } })
   })
 })

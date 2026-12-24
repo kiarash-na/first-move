@@ -1,35 +1,33 @@
-import type { Metadata } from "next"
-import { Suspense } from "react"
-
-import { BUSINESS_PLAN_PAGES, isBusinessPlanPage } from "@/lib/dashboard/routes"
+import { isBusinessPlanPage } from "@/lib/dashboard/routes"
 import { getDictionary } from "@/lib/i18n/get-dictionary"
 import { requireLocale } from "@/lib/i18n/require-locale"
-import { GateSkeleton } from "../../_components/gate-skeleton"
-import { BusinessPlanStepRoute } from "./_components/business-plan-step-route"
+import { notFound } from "@/lib/navigation"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import type { PageMetadata } from "@/lib/seo/page-metadata"
+import { ProjectGate } from "../../_components/project-gate"
+import { BusinessPlanStep } from "./_steps/business-plan-step"
 
-/** Every Business Plan step is prerendered; an unknown step is a 404 (PLAN-DASH-00). */
-export function generateStaticParams() {
-  return BUSINESS_PLAN_PAGES.map((step) => ({ step }))
-}
+type StepArgs = PageArgs<"lang" | "step">
 
-/** Waits for the complete static page, so an unknown step answers 404 instead of a 200 shell. */
-export const ensureStatic = "navigation"
-
-export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard/business-plan/[step]">): Promise<Metadata> {
-  const { lang, step } = await params
+export async function generateMetadata({ params: { lang, step } }: StepArgs): Promise<PageMetadata> {
   if (!isBusinessPlanPage(step)) return {}
   const shell = await getDictionary(requireLocale(lang), "shell")
   return { title: `${shell.nav.items.businessPlan[step]} · ${shell.nav.sections.businessPlan}` }
 }
 
-/**
- * A Business Plan step BM-STEP-01..04 (phase 10). The step is read inside `<Suspense>` (the
- * fallback is the gate's own skeleton); the project is read on the client only.
- */
-export default function BusinessPlanStepPage({ params }: PageProps<"/[lang]/dashboard/business-plan/[step]">) {
+/** Every Business Plan step is built in advance; an unknown step is a 404 (PLAN-DASH-00). */
+export async function load({ params }: StepArgs) {
+  requireLocale(params.lang)
+  const { step } = params
+  if (!isBusinessPlanPage(step)) notFound()
+  return { step }
+}
+
+/** A Business Plan step BM-STEP-01..04 (phase 10). The project is read on the client only. */
+export default function BusinessPlanStepPage({ step }: Awaited<ReturnType<typeof load>>) {
   return (
-    <Suspense fallback={<GateSkeleton />}>
-      <BusinessPlanStepRoute params={params} />
-    </Suspense>
+    <ProjectGate module="businessPlan">
+      <BusinessPlanStep step={step} />
+    </ProjectGate>
   )
 }

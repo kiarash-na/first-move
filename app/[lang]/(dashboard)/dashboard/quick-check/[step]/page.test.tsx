@@ -1,32 +1,27 @@
 // @vitest-environment node
-import { Suspense, type ReactElement } from "react"
+import type { ReactElement } from "react"
 import { describe, expect, it } from "vitest"
 import { QuickCheckStep } from "./_components/quick-check-step"
-import { QuickCheckStepSkeleton } from "./_components/quick-check-step-skeleton"
-import QuickCheckStepPage, { ensureStatic, generateMetadata, generateStaticParams } from "./page"
+import QuickCheckStepPage, { generateMetadata, load } from "./page"
 
-const props = (step: string, lang = "en") =>
-  ({ params: Promise.resolve({ lang, step }) }) as PageProps<"/[lang]/dashboard/quick-check/[step]">
+const args = (step: string, lang = "en") => ({ params: { lang, step } })
 
-type Element = ReactElement<{ children: ReactElement<Record<string, unknown>>; fallback?: ReactElement }>
+type Element = ReactElement<{ children: ReactElement<Record<string, unknown>> }>
 
 describe("Quick Check step page", () => {
-  it("prerenders the four steps and the results, and waits for the complete page", () => {
-    expect(generateStaticParams()).toEqual(["area", "buildings", "sources", "options", "results"].map((step) => ({ step })))
-    expect(ensureStatic).toBe("navigation")
+  it("hands the step and its copy to the view", async () => {
+    const step = (QuickCheckStepPage(await load(args("sources"))) as Element).props.children
+    expect(step.type).toBe(QuickCheckStep)
+    expect(step.props).toMatchObject({ step: "sources", nav: { sections: { quickCheck: "Quick Check" } } })
   })
 
-  it("reads the step only inside Suspense, with a skeleton fallback", () => {
-    const page = props("sources")
-    const boundary = (QuickCheckStepPage(page) as Element).props.children as Element
-    expect(boundary.type).toBe(Suspense)
-    expect(boundary.props.fallback?.type).toBe(QuickCheckStepSkeleton)
-    expect(boundary.props.children.type).toBe(QuickCheckStep)
-    expect(boundary.props.children.props.params).toBe(page.params)
+  it("is a 404 for an unknown step or language", async () => {
+    await expect(load(args("nope"))).rejects.toMatchObject({ isNotFound: true })
+    await expect(load(args("area", "xx"))).rejects.toMatchObject({ isNotFound: true })
   })
 
   it("has a title per step and none for unknown steps", async () => {
-    expect(await generateMetadata(props("area"))).toEqual({ title: "Project area · Quick Check" })
-    expect(await generateMetadata(props("nope"))).toEqual({})
+    expect(await generateMetadata(args("area"))).toEqual({ title: "Project area · Quick Check" })
+    expect(await generateMetadata(args("nope"))).toEqual({})
   })
 })

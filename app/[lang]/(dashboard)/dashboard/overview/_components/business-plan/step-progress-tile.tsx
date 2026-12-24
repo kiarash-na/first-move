@@ -1,7 +1,7 @@
 "use client"
 
 import { ListChecksIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { Progress } from "@/components/ui/progress"
 import { allProgress, overallProgress } from "@/lib/business-plan"

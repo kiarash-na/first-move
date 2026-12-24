@@ -1,8 +1,8 @@
 "use client"
 
-import dynamic from "next/dynamic"
 import { useState } from "react"
 
+import { lazyComponent } from "@/components/lazy/lazy-component"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { QuickCheckComplete } from "@/lib/quick-check"
 import { useDictionary } from "../../../_components/i18n-provider"
@@ -14,9 +14,9 @@ import { ChartSkeleton } from "../../../_components/charts"
  */
 const loading = () => <ChartSkeleton height={300} />
 const CARDS = {
-  demand: dynamic(() => import("./demand-card"), { ssr: false, loading }),
-  supply: dynamic(() => import("./supply-card"), { ssr: false, loading }),
-  cost: dynamic(() => import("./cost-card"), { ssr: false, loading }),
+  demand: lazyComponent(() => import("./demand-card"), loading),
+  supply: lazyComponent(() => import("./supply-card"), loading),
+  cost: lazyComponent(() => import("./cost-card"), loading),
 }
 
 export type MoreChartId = keyof typeof CARDS

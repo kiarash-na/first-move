@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 import { headingId } from "../lib/docs/heading-id"
 import { REFERENCE_CASE_CATALOG } from "../lib/examples/reference-cases/catalog"

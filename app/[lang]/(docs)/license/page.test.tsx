@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 
+import de from "@/dictionaries/de/license.json"
 import en from "@/dictionaries/en/license.json"
 import { LegalDoc } from "../_components/legal/legal-doc"
-import LicensePage, { generateMetadata } from "./page"
+import LicensePage, { generateMetadata, load } from "./page"
 
-const props = (lang: string) => ({ params: Promise.resolve({ lang }) }) as PageProps<"/[lang]/license">
+const props = (lang: string) => ({ params: { lang } })
 
 describe("license page", () => {
   it("titles the page from its document, per language", async () => {
@@ -16,8 +17,8 @@ describe("license page", () => {
   })
 
   it("renders the shared legal document for its slug and language", async () => {
-    const tree = await LicensePage(props("de"))
+    const tree = LicensePage(await load(props("de")))
     expect(tree.type).toBe(LegalDoc)
-    expect(tree.props).toEqual({ slug: "license", lang: "de" })
+    expect(tree.props).toMatchObject({ slug: "license", lang: "de", doc: { meta: de.meta } })
   })
 })

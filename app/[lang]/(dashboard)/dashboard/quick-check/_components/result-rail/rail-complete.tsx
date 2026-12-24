@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, LockIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { Button } from "@/components/ui/button"
 import { formatIndicator } from "@/lib/dashboard/indicator-format"
 import { indicatorEffect } from "@/lib/dashboard/indicator-effect"

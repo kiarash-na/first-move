@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/link/link'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { withLocale } from '@/lib/i18n/locale-path'
 import type { RecordedRun } from '@/lib/presentation/blind-test/recorded-run'

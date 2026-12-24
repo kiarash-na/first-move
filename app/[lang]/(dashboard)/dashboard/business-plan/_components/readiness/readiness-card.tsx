@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowUpRightIcon, CheckIcon, CircleDashedIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { useId, type ReactNode } from "react"
 
 import { Progress } from "@/components/ui/progress"

@@ -1,10 +1,11 @@
-import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import { getDictionary } from "@/lib/i18n/get-dictionary"
 import { requireLocale } from "@/lib/i18n/require-locale"
+import type { PageArgs } from "@/lib/navigation/load-page"
 import { blindSummary } from "@/lib/presentation/blind-test/summary"
 import { SLIDE_IDS, type SlideId } from "@/lib/presentation/slides"
 import { publicMetadata } from "@/lib/seo/metadata"
+import type { PageMetadata } from "@/lib/seo/page-metadata"
 import type { ResultLevel } from "@/lib/quick-check/overall-rule"
 import { Deck } from "./_components/deck"
 import { AiEngineSlide } from "./_components/slides/ai-engine-slide"
@@ -18,26 +19,31 @@ import { SelfHealingSlide } from "./_components/slides/self-healing-slide"
 import { SystemOneSlide } from "./_components/slides/system-one-slide"
 import { WhySlide } from "./_components/slides/why-slide"
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/presentation">): Promise<Metadata> {
-  const lang = requireLocale((await params).lang)
+export async function generateMetadata({ params }: PageArgs): Promise<PageMetadata> {
+  const lang = requireLocale(params.lang)
   const [{ meta }, common] = await Promise.all([getDictionary(lang, "presentation"), getDictionary(lang, "common")])
   return { title: meta.title, description: meta.description, ...publicMetadata(lang, "/presentation", common.app.name) }
 }
 
-/**
- * The presentation (PLAN-PRESENTATION-00): ten slides, static at build time. The server loads the
- * copy and the data each slide shows; the deck makes them one slide at a time.
- */
-export default async function PresentationPage({ params }: PageProps<"/[lang]/presentation">) {
-  const lang = requireLocale((await params).lang)
+/** The copy and the data each slide shows. */
+export async function load({ params }: PageArgs) {
+  const lang = requireLocale(params.lang)
   const [t, common, aiScore, quickCheck] = await Promise.all([
     getDictionary(lang, "presentation"),
     getDictionary(lang, "common"),
     getDictionary(lang, "ai-score"),
     getDictionary(lang, "quick-check"),
   ])
-  const s = t.slides
   const levelNames = Object.fromEntries(Object.entries(quickCheck.results.levels).map(([level, entry]) => [level, entry.label])) as Record<ResultLevel, string>
+  return { lang, t, common, labels: aiScore.labels, summary: blindSummary(lang), levelNames }
+}
+
+/**
+ * The presentation (PLAN-PRESENTATION-00): ten slides, static at build time. The deck makes them
+ * one slide at a time.
+ */
+export default function PresentationPage({ lang, t, common, labels, summary, levelNames }: Awaited<ReturnType<typeof load>>) {
+  const s = t.slides
   const number = (id: SlideId) => SLIDE_IDS.indexOf(id) + 1
 
   const content: Record<SlideId, ReactNode> = {
@@ -45,7 +51,7 @@ export default async function PresentationPage({ params }: PageProps<"/[lang]/pr
     challenge: <ChallengeSlide number={number("challenge")} copy={s.challenge} />,
     quickCheck: <QuickCheckSlide number={number("quickCheck")} lang={lang} copy={s.quickCheck} levelNames={levelNames} />,
     businessPlan: <BusinessPlanSlide number={number("businessPlan")} lang={lang} copy={s.businessPlan} />,
-    aiEngine: <AiEngineSlide number={number("aiEngine")} lang={lang} copy={s.aiEngine} labels={aiScore.labels} summary={blindSummary(lang)} />,
+    aiEngine: <AiEngineSlide number={number("aiEngine")} lang={lang} copy={s.aiEngine} labels={labels} summary={summary} />,
     emails: <EmailsSlide number={number("emails")} copy={s.emails} />,
     systemOne: <SystemOneSlide number={number("systemOne")} lang={lang} copy={s.systemOne} />,
     selfHealing: <SelfHealingSlide number={number("selfHealing")} copy={s.selfHealing} />,

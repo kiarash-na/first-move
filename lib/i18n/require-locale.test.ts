@@ -7,6 +7,6 @@ describe("requireLocale", () => {
   })
 
   it("throws the not-found signal for anything else", () => {
-    expect(() => requireLocale("fr")).toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/)
+    expect(() => requireLocale("fr")).toThrow(expect.objectContaining({ isNotFound: true }))
   })
 })

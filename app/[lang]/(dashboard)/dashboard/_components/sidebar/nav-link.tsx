@@ -1,8 +1,8 @@
 "use client"
 
 import type { LucideIcon } from "lucide-react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Link from "@/components/link/link"
+import { usePathname } from "@/lib/navigation"
 
 import type { NavTone } from "@/lib/dashboard/nav"
 import { isActivePath } from "@/lib/dashboard/routes"

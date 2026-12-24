@@ -1,11 +1,10 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-
+import Link from "@/components/link/link"
 import { writeLocaleCookie } from "@/lib/i18n/locale-cookie"
 import { switchLocalePath } from "@/lib/i18n/locale-path"
 import { LOCALES, type Locale } from "@/lib/i18n/locales"
+import { usePathname } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
 export interface LanguageSwitchProps {
@@ -19,10 +18,12 @@ export interface LanguageSwitchProps {
   className?: string
   /** Kept on the link, e.g. `#3` so the presentation stays on its slide. */
   hash?: string
+  /** Stays at the scroll position: the desktop landing goes on at the same point of its story. */
+  keepScroll?: boolean
 }
 
 /** Same page in the other language; remembers the choice in `NEXT_LOCALE` (path `/`, 1 year). */
-export function LanguageSwitch({ lang, label, names, short, className, hash = "" }: LanguageSwitchProps) {
+export function LanguageSwitch({ lang, label, names, short, className, hash = "", keepScroll = false }: LanguageSwitchProps) {
   const pathname = usePathname()
 
   return (
@@ -33,6 +34,7 @@ export function LanguageSwitch({ lang, label, names, short, className, hash = ""
           <Link
             key={locale}
             href={`${switchLocalePath(pathname, locale)}${hash}`}
+            scroll={!keepScroll}
             hrefLang={locale}
             lang={locale}
             aria-label={`${short[locale]}, ${names[locale]}`}

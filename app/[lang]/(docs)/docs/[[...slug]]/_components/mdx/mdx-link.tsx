@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link/link"
 import type * as React from "react"
 
 import { withLocale } from "@/lib/i18n/locale-path"

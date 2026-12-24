@@ -12,12 +12,10 @@ export interface ThirdPartyEntry {
 }
 
 export const THIRD_PARTY: readonly ThirdPartyEntry[] = [
-  { name: "next", license: "MIT", url: "https://nextjs.org", role: "Framework" },
+  { name: "@tanstack/react-start", license: "MIT", url: "https://tanstack.com/start", role: "Framework" },
+  { name: "@tanstack/react-router", license: "MIT", url: "https://tanstack.com/router", role: "Pages and links" },
   { name: "react", license: "MIT", url: "https://react.dev", role: "UI library" },
   { name: "react-dom", license: "MIT", url: "https://react.dev", role: "UI library" },
-  { name: "@next/mdx", license: "MIT", url: "https://nextjs.org", role: "MDX support" },
-  { name: "@mdx-js/loader", license: "MIT", url: "https://mdxjs.com", role: "MDX support" },
-  { name: "@mdx-js/react", license: "MIT", url: "https://mdxjs.com", role: "MDX support" },
   { name: "remark-gfm", license: "MIT", url: "https://github.com/remarkjs/remark-gfm", role: "Markdown tables" },
   { name: "radix-ui", license: "MIT", url: "https://radix-ui.com/primitives", role: "Accessible UI primitives" },
   { name: "class-variance-authority", license: "Apache-2.0", url: "https://github.com/joe-bell/cva", role: "Style variants" },

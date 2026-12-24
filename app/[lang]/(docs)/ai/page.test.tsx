@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 
+import de from "@/dictionaries/de/ai.json"
 import en from "@/dictionaries/en/ai.json"
 import { LegalDoc } from "../_components/legal/legal-doc"
-import AiPage, { generateMetadata } from "./page"
+import AiPage, { generateMetadata, load } from "./page"
 
-const props = (lang: string) => ({ params: Promise.resolve({ lang }) }) as PageProps<"/[lang]/ai">
+const props = (lang: string) => ({ params: { lang } })
 
 describe("ai page", () => {
   it("titles the page from its document, per language", async () => {
@@ -16,8 +17,8 @@ describe("ai page", () => {
   })
 
   it("renders the shared legal document for its slug and language", async () => {
-    const tree = await AiPage(props("de"))
+    const tree = AiPage(await load(props("de")))
     expect(tree.type).toBe(LegalDoc)
-    expect(tree.props).toEqual({ slug: "ai", lang: "de" })
+    expect(tree.props).toMatchObject({ slug: "ai", lang: "de", doc: { meta: de.meta } })
   })
 })

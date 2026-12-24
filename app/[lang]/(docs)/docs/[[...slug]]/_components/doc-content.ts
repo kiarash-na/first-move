@@ -6,8 +6,7 @@ import type { Locale } from "@/lib/i18n/locales"
 type Loader = () => Promise<{ default: MDXContent }>
 
 /**
- * The MDX file of every page and language, imported on demand (MDX guide, "Using dynamic
- * imports"). English is complete, and every page has its German translation (D-32). German stays
+ * The MDX file of every page and language, imported on demand. English is complete, and every page has its German translation (D-32). German stays
  * partial by type: a page added in English without a German file shows the English page with a
  * note on German routes until its loader is added here.
  */
@@ -41,9 +40,26 @@ export function contentLanguage(slug: DocSlug, lang: Locale): Locale {
   return DOC_CONTENT[lang][slug] ? lang : "en"
 }
 
-/** Loads the MDX content of a page in the language it is shown in. */
-export async function loadDocContent(slug: DocSlug, lang: Locale): Promise<{ Content: MDXContent; lang: Locale }> {
-  const shown = contentLanguage(slug, lang)
+/** A promise React's `use` reads without waiting once `status` is set. */
+type Content = Promise<MDXContent> & { status?: "fulfilled"; value?: MDXContent }
+
+/** One promise per file, so every render of a page gets the same one. */
+const loaded = new Map<Loader, Content>()
+
+/**
+ * The article of a page in the language it is shown in, for `use`. The route loads it before the
+ * page renders, so the finished page holds the text and moving between pages never waits. On a
+ * first visit the browser keeps showing the finished text until the file is there.
+ */
+export function loadDocContent(slug: DocSlug, shown: Locale): Promise<MDXContent> {
   const loader = DOC_CONTENT[shown][slug] ?? DOC_CONTENT.en[slug]
-  return { Content: (await loader()).default, lang: shown }
+  const known = loaded.get(loader)
+  if (known) return known
+  const content: Content = loader().then((file) => file.default)
+  loaded.set(loader, content)
+  content.then(
+    (value) => Object.assign(content, { status: "fulfilled", value }),
+    () => loaded.delete(loader),
+  )
+  return content
 }

@@ -1,12 +1,10 @@
-import type { Metadata } from "next"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import { LegalDoc, legalMetadata, loadLegalDoc } from "../_components/legal/legal-doc"
 
-import { LegalDoc, legalMetadata } from "../_components/legal/legal-doc"
-
-export async function generateMetadata({ params }: PageProps<"/[lang]/ai">): Promise<Metadata> {
-  return legalMetadata("ai", (await params).lang)
-}
+export const generateMetadata = ({ params }: PageArgs) => legalMetadata("ai", params.lang)
+export const load = ({ params }: PageArgs) => loadLegalDoc("ai", params.lang)
 
 /** AI transparency (PLAN-DASH-12). The text lives in `dictionaries/<lang>/ai.json`. */
-export default async function AiPage({ params }: PageProps<"/[lang]/ai">) {
-  return <LegalDoc slug="ai" lang={(await params).lang} />
+export default function AiPage(props: Awaited<ReturnType<typeof load>>) {
+  return <LegalDoc {...props} />
 }

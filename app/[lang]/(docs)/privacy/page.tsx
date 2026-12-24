@@ -1,12 +1,10 @@
-import type { Metadata } from "next"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import { LegalDoc, legalMetadata, loadLegalDoc } from "../_components/legal/legal-doc"
 
-import { LegalDoc, legalMetadata } from "../_components/legal/legal-doc"
-
-export async function generateMetadata({ params }: PageProps<"/[lang]/privacy">): Promise<Metadata> {
-  return legalMetadata("privacy", (await params).lang)
-}
+export const generateMetadata = ({ params }: PageArgs) => legalMetadata("privacy", params.lang)
+export const load = ({ params }: PageArgs) => loadLegalDoc("privacy", params.lang)
 
 /** Privacy Policy (PLAN-DASH-12). The text lives in `dictionaries/<lang>/privacy.json`. */
-export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy">) {
-  return <LegalDoc slug="privacy" lang={(await params).lang} />
+export default function PrivacyPage(props: Awaited<ReturnType<typeof load>>) {
+  return <LegalDoc {...props} />
 }

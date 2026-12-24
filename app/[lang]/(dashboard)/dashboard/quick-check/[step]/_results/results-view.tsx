@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowLeftIcon, SlidersHorizontalIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { Button } from "@/components/ui/button"
 import { dashboardHref } from "@/lib/dashboard/routes"
 import { useDictionary, useLocale } from "../../../_components/i18n-provider"
