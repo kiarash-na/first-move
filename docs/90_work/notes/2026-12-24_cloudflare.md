@@ -7,7 +7,7 @@ relates_to: [PLAN-DASH-00, PLAN-AGENT-00, D-48, D-57, D-67, D-72]
 
 # From Next.js on Vercel to TanStack Start on Cloudflare
 
-The owner, 2026-12-24: move First Move fully; the animations of the home page stay. Same pages, texts, design and mail agent, as few parts as possible, stored data in the EU. The branch is `claude/cloudflare-beta`; every push is published on the closed beta. The public site stays on Vercel until the switch: [go-live.md](../../go-live.md).
+The owner, 2026-12-24: move First Move fully; the animations of the home page stay. Same pages and design, as few parts as possible. Later that day they decided that both mailboxes go live inactive (below). The branch is `claude/cloudflare-beta`; every push is published on the closed beta. The public site stays on Vercel until the switch: [go-live.md](../../go-live.md).
 
 ## What was built
 
@@ -17,13 +17,13 @@ The owner, 2026-12-24: move First Move fully; the animations of the home page st
 | Server | Vercel Functions, `proxy.ts` | One Worker (`server/`): language redirect, `/api/mail/*`, missing pages |
 | Headers | `next.config.ts` | `lib/http/`, one source for the files and the Worker |
 | Settings | Vercel's settings page | `config/target.ts` (beta and public site); only secrets live in Cloudflare |
-| Mail records | Upstash Redis | D1, EU. Same contract tests, same key names, same sealing |
-| Mail runs | Vercel Workflow | Two Cloudflare Workflows, EU. Only ids, codes and numbers pass between steps |
-| Models of the mail agent | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no text of a mail in its logs, no cache, zero data retention set on the gateway, one allowed provider per model |
+| Mail records (built, off) | Upstash Redis | D1, EU. Same contract tests, same key names, same sealing |
+| Mail runs (built, off) | Vercel Workflow | Two Cloudflare Workflows, EU. Only ids, codes and numbers pass between steps |
+| Models of the mail agent (built, off) | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no text of a mail in its logs, no cache, zero data retention set on the gateway, one allowed provider per model |
 
 The landing, scroll story, 3D scene and presentation were taken over as they were; only their imports changed.
 
-New on the beta only: `/outbox` shows every mail the agent would have sent and lets an invented one in. It checks the Access login itself, and exists only with `EMAIL_AGENT_SANDBOX`. The models there are fakes unless `EMAIL_AGENT_MODELS` says `real`.
+With the mailbox on, the beta has `/outbox`: it shows every mail the agent would have sent and lets an invented one in. It checks the Access login itself, and exists only with `EMAIL_AGENT_SANDBOX`. The models there are fakes unless `EMAIL_AGENT_MODELS` says `real`.
 
 ## Decisions
 
@@ -36,9 +36,15 @@ New on the beta only: `/outbox` shows every mail the agent would have sent and l
 
 - After an update, a page can name files that are gone: in tabs opened before it, and for some seconds everywhere ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)). A small script in every page's head reloads it once when a script or style does not load, and not again for five minutes. It asks first whether the site answers, so a dropped connection closes nobody's page. An open page that only loads another one ahead stays as it is; a click on that link opens the new version.
 
-## Texts for the switch
+## Both mailboxes are inactive (owner, the same evening)
 
-`docs/90_work/drafts/2026-12-24_cloudflare-texts.json` holds the drafted changes to the Privacy Policy (1.5), the Cookie Policy (1.5: the storage entry of the reload), the page on AI (1.4: the host of the mailbox's gateway), the email agent's doc page and one sentence in its mails, in both languages; the `.md` next to it shows them side by side. `scripts/apply-text-draft.mjs` puts them live; it refuses while the two gaps for the owner's own mailbox provider are open. A test keeps the draft fitting today's texts. New in the draft: Cloudflare as host and processor, no Upstash, the forwarding of human@, storage in the EU (and only storage), backups up to 30 days, technical logs up to 7 days.
+The owner: mark the mailboxes as currently inactive, name kiara.sh as who gets them up and running, give email@kiara.sh as the contact, then go live and leave Vercel.
+
+- **One switch,** `MAILBOX_ON` in `config/target.ts`. Off, the build takes `server/index.ts` instead of `server/with-mailbox.ts`: no database, model, workflow, schedule or secret, and `/api/mail/*` is a plain 404. The beta is the same; it differs in name, address, `noindex` and the login. `MAILBOX=on` builds the site with the mailboxes, for their browser tests. App code reads the switch from `lib/mailbox/mailbox-on.ts`, because Vite's dev server serves no file its own settings import.
+- **The tag** (`components/mailbox/`) stands wherever one of the two addresses does: imprint, Privacy Policy, page on AI, two docs pages, slide 6 and the page behind old confirm links. Its frame is a pipe with a closed valve: the water stands on one side. Under the mouse, on keyboard focus and on a tap the lever turns a little, a trickle passes, and a bubble says that the mailbox is not set up and who helps. The words carry the meaning; with reduced motion the drawing stands still. The bubble uses the browser's top layer, so no box cuts it off. `e2e/mailbox-off.spec.ts` opens every page of the sitemap and fails on an address without its tag.
+- **The contact** is `OPERATOR.email`. The two project addresses are never mail links while they are off.
+- **Texts,** both languages, dated 2026-12-24: Privacy Policy 1.5, Cookie Policy 1.5, page on AI 1.4, Terms 1.3, Imprint 1.1, Licence 1.1. Cloudflare is the host. Gone: Upstash, TypeSafe AI and Anthropic as processors of the mailbox, the section on e-mail tracking (we send no e-mail from the mailboxes) and the rules of the AI mailbox. Resend stays with what is true: it accepts mail sent there anyway and keeps it for up to 30 days. New: technical logs of up to 7 days and the storage entry of the reload guard.
+- **The docs page** describes what the agent does once it is switched on. In the assistant's knowledge every section of that page carries "(currently inactive)" in its title, so an answer cannot promise it.
 
 ## What differs from today's site
 
@@ -47,7 +53,7 @@ New on the beta only: `/outbox` shows every mail the agent would have sent and l
 
 ## Known limits
 
-- A Worker has 128 MB of memory, so mail attachments have caps of their own (`EMAIL_LIMITS`): 10 MB of unpacked XML per Word or Excel file (pictures don't count), 100,000 tags left in a Word file once its formatting is cut (some 16,000 paragraphs; charts and other parts without text are left out), and 500,000 cells per workbook, where every row counts as at least two. What is above gets the sentence "the file is too large when unpacked". Measured in Node with a heap of 96 MB, which gave the same results for Word as the beta; `scripts/gen-limit-files.mjs` writes files for a test there.
+- A Worker has 128 MB of memory, so mail attachments have caps of their own (`EMAIL_LIMITS`): 10 MB of unpacked XML per Word or Excel file (pictures don't count), 100,000 tags left in a Word file once its formatting is cut (some 16,000 paragraphs; charts and other parts without text are left out), and 500,000 cells per workbook, where every row counts as at least two. What is above is skipped, and the answer asks for a smaller file. Measured in Node with a heap of 96 MB, which gave the same results for Word as the beta; `scripts/gen-limit-files.mjs` writes files for a test there.
 - Before the parser sees a Word file, `slim-docx.ts` takes the formatting out of its XML. Word writes a formatted run for every few words, and mammoth ran out of memory at 3 MB of that; now 9.5 MB fit. The text is the same, compared case by case.
 - An Excel file with a part above 512 KB was reported as damaged: the library unpacks those in a `Worker`, which a Worker of Cloudflare cannot start. We unpack the parts ourselves and hand them over uncompressed (`stored-zip.ts`). `runtime.test.ts` reads such files inside Cloudflare's runtime.
 - A file that ends the run all the same is noted (`attachments/crash.ts`). After the second time the answer goes out without it, about 15 seconds later, and names the file.
@@ -70,10 +76,10 @@ Not a defect, but not proven either: passing on a mail of 15 MB needs up to abou
 
 ## Tests
 
-Lint, types and both builds (beta and public site) are clean. Unit tests: 4301 passed, 10 skipped (live tests that need keys). Browser tests against the built Worker: 198 passed, 3 skipped, 7 failed.
+Lint, types and the builds with the mailboxes off and on are clean. Unit tests: 4328 passed, 10 skipped (live tests that need keys). Browser tests against the built Worker: 202 passed, 3 skipped, 5 failed; with `MAILBOX=on`, the 12 tests of the mail agent pass as well.
 
-- Five of the seven are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. Today's site gets the same warning. Without that word all five pass. The header stays as it is until the owner decides.
-- Two are the contrast tests of the phone landing (`landing-mobile.spec.ts`). They read the menu's text while it fades in: 8 of 12 runs failed here and 4 of 12 on today's site, and with a pause until the menu is open all 12 pass. The tests stay as they are; that pause would mend them.
+- The five are the three journeys and the two layout-shift tests. Each fails only on a warning of the newer Chromium: `Unrecognized feature: 'browsing-topics'`, a word in our `Permissions-Policy` header. Today's site gets the same warning. Without that word all five pass (run again through a proxy that takes it out). The header stays as it is until the owner decides.
+- The two contrast tests of the phone landing (`landing-mobile.spec.ts`) passed this time, but they come and go: they read the menu's text while it fades in. Earlier 8 of 12 runs failed here and 4 of 12 on today's site, and with a pause until the menu is open all 12 pass. The tests stay as they are; that pause would mend them.
 
 New tests cover a second mail while the first runs, a repeated webhook, a confirm link used twice, expired records and a retry after the reply was sent. `scripts/gen-limit-files.mjs` has no test of its own: it only calls the tested file makers of `lib/ai/documents/test-utils/`.
 

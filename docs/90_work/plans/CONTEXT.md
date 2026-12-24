@@ -23,19 +23,20 @@ One sub-agent per phase. A phase may start when everything in its `Blocked by` c
 
 ## Move to Cloudflare (2026-12-24)
 
-Branch `claude/cloudflare-beta`: pages and mail agent run on Cloudflare, on a closed beta. The public site is still on Vercel. What was built and decided: [NOTE-2026-12-24-cloudflare](../notes/2026-12-24_cloudflare.md). The day of the switch and the way back: [go-live.md](../../go-live.md).
+Branch `claude/cloudflare-beta`: the site runs on Cloudflare, on a closed beta that is built like the public site. That one is still on Vercel. The owner decided that both mailboxes go live **inactive**, with email@kiara.sh as the contact. What was built and decided: [NOTE-2026-12-24-cloudflare](../notes/2026-12-24_cloudflare.md). The day of the switch, the way back and switching the mailbox on later: [go-live.md](../../go-live.md).
 
 | Step | Status |
 |---|---|
 | Pages, both languages, built in advance | done |
-| Mail records in D1, runs in Workflows, closed `/outbox` | done |
-| Drafted legal and docs texts | done, two gaps for the owner |
+| Mail records in D1, runs in Workflows, closed `/outbox` | done, switched off (`MAILBOX_ON` in `config/target.ts`) |
+| Tag "Currently inactive" at every address of the two mailboxes | done |
+| Legal and docs texts, both languages, contact email@kiara.sh | done; the German review (D-44) stays with the owner |
 | Animations compared on the deployed beta | done, repeated on the last build before the switch |
-| Real models asked once through Cloudflare | open |
+| Real models asked once through Cloudflare | with the mailbox, later |
 | Attachments at the size limit | done, own caps for mail; measured again on the beta after each change |
 | Pages reload once when a file is gone after an update | done |
-| Old mail records moved | only if the owner wants them |
-| Switch of `www.firstmove.energy` | open, the owner decides the day |
+| Switch of `www.firstmove.energy` | open |
+| Vercel project deleted, `vercel.json` removed | after the switch |
 
 The older handoffs below describe Next.js, Vercel and Upstash as they were then.
 
