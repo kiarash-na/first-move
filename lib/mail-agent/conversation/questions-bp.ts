@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Question, Section } from "@/emails/model"
 import { fieldLabel, optionLabel, textOf } from "@/lib/ai/extract/field-label"
 import { promptsFor } from "@/lib/business-plan/prompts"

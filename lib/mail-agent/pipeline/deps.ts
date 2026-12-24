@@ -1,23 +1,24 @@
-import "server-only"
-import { mailAgentEnv } from "../env"
+import "@tanstack/react-start/server-only"
+import type { MailBindings } from "../bindings"
+import { readMailAgentEnv, type MailAgentConfig } from "../env"
 import { decisionModel } from "../guard/model"
-import { resendTransport } from "../inbound/transport"
-import { createRedisStore } from "../store/redis"
+import { liveTransport } from "../inbound/live-transport"
+import { fakeDecisionModel } from "../sandbox/fake-decision-model"
+import { fakeTextModel } from "../sandbox/fake-text-model"
+import { createD1Store } from "../store/d1"
 import { anthropicTextModel } from "../text/anthropic"
 import type { MailDeps } from "./types"
 
-let cached: MailDeps | undefined
+/** Jev and Claude, or in their place answers that cost nothing (`EMAIL_AGENT_MODELS`). */
+function models({ AI }: MailBindings, config: MailAgentConfig): Pick<MailDeps, "decisionModel" | "textModel"> {
+  if (config.models === "fake") return { decisionModel: fakeDecisionModel(), textModel: fakeTextModel() }
+  return { decisionModel: decisionModel(AI, config), textModel: anthropicTextModel(AI, config) }
+}
 
-/** The real clients from the environment: Upstash, Resend, Jev and the text model; null unless the agent is ready. */
-export function liveDeps(): MailDeps | null {
-  const env = mailAgentEnv()
+/** What a run works with, from the Worker's bindings: store, mail and models; null unless the agent is ready. */
+export function liveDeps(bindings: MailBindings): MailDeps | null {
+  const env = readMailAgentEnv(bindings)
   if (env.status !== "ready") return null
-  cached ??= {
-    config: env.config,
-    store: createRedisStore(env.config.store),
-    transport: resendTransport(env.config.resend.apiKey),
-    decisionModel: decisionModel(env.config),
-    textModel: anthropicTextModel({ apiKey: env.config.gateway.apiKey, model: env.config.gateway.textModel }),
-  }
-  return cached
+  const { config } = env
+  return { config, store: createD1Store(bindings.DB), transport: liveTransport(bindings, config), ...models(bindings, config) }
 }

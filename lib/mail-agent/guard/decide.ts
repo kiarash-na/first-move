@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { experimental_decide, Experimental_DecisionRefusalError, type Experimental_DecisionModel } from "ai"
 import { ATTACHMENT_QUESTIONS, GUARD_QUESTIONS, type Intent, type Topic } from "./questions"
 import type { GuardState } from "./state"
@@ -17,14 +17,12 @@ export interface GuardDecision {
 /** `refused`: Jev declined to judge. `failed`: no valid answer after the SDK's retries. */
 export type GuardResult = { ok: true; decision: GuardDecision; inputTokens: number } | { ok: false; reason: "refused" | "failed" }
 
-/** Jev's price on the AI Gateway: input tokens only, no output charge (research note). */
+/** Jev's price on Cloudflare's AI Gateway: input tokens only, no output charge (research note). */
 export const JEV_USD_PER_MILLION_INPUT = 0.042
 
 /** Micro-dollars for a decision of this many input tokens. */
 export const decisionCost = (inputTokens: number) => inputTokens * JEV_USD_PER_MILLION_INPUT
 
-/** The Gateway routes only to providers that keep no data and do not train on prompts. */
-const PROVIDER_OPTIONS = { gateway: { zeroDataRetention: true, disallowPromptTraining: true } }
 const TIMEOUT_MS = 20_000
 
 /** When a provider reports no usage: about three characters a token, questions included. */
@@ -44,7 +42,6 @@ export async function decideGuard(model: Experimental_DecisionModel, state: Guar
       questions: GUARD_QUESTIONS,
       maxRetries: 2,
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-      providerOptions: PROVIDER_OPTIONS,
     })
     const { topic, intent, injection, harassment, malicious } = result.answers
     return {
@@ -74,7 +71,6 @@ export async function decideAttachment(model: Experimental_DecisionModel, text: 
       questions: ATTACHMENT_QUESTIONS,
       maxRetries: 2,
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-      providerOptions: PROVIDER_OPTIONS,
     })
     return { injection: result.answers.injection.probability, inputTokens: result.usage.inputTokens ?? estimateTokens(state, ATTACHMENT_QUESTIONS) }
   } catch {

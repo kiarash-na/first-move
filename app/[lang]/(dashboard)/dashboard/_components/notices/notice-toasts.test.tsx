@@ -9,7 +9,7 @@ import { fakeStore } from "../test-utils/fake-store"
 import { renderDashboard } from "../test-utils/render"
 import { NoticeToasts } from "./notice-toasts"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
 
 afterEach(() => {
   toast.dismiss()

@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 
+import de from "@/dictionaries/de/cookies.json"
 import en from "@/dictionaries/en/cookies.json"
 import { LegalDoc } from "../_components/legal/legal-doc"
-import CookiesPage, { generateMetadata } from "./page"
+import CookiesPage, { generateMetadata, load } from "./page"
 
-const props = (lang: string) => ({ params: Promise.resolve({ lang }) }) as PageProps<"/[lang]/cookies">
+const props = (lang: string) => ({ params: { lang } })
 
 describe("cookies page", () => {
   it("titles the page from its document, per language", async () => {
@@ -16,8 +17,8 @@ describe("cookies page", () => {
   })
 
   it("renders the shared legal document for its slug and language", async () => {
-    const tree = await CookiesPage(props("de"))
+    const tree = CookiesPage(await load(props("de")))
     expect(tree.type).toBe(LegalDoc)
-    expect(tree.props).toEqual({ slug: "cookies", lang: "de" })
+    expect(tree.props).toMatchObject({ slug: "cookies", lang: "de", doc: { meta: de.meta } })
   })
 })

@@ -8,7 +8,7 @@ import Home from './Home'
 
 const run = recordedRun(aiScore.labels)
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
+vi.mock('@/lib/navigation', () => ({ usePathname: () => '/en' }))
 // WebGL is not available in jsdom; the scene has no copy.
 vi.mock('./DistrictScene', () => ({ DistrictScene: () => null }))
 

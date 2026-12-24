@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { z } from "zod"
 
 /** Tokens one call used; cache reads and writes count as input. */

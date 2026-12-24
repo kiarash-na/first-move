@@ -1,7 +1,7 @@
 "use client"
 
 import { SlidersHorizontalIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { dashboardHref } from "@/lib/dashboard/routes"

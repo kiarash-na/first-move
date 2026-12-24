@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 const PREFIX = "fm:mail:"
 const DAY = 86_400_000
@@ -22,6 +22,8 @@ export const TTL = {
   outbox: DAY,
   handoff: DAY,
   relay: 2 * DAY,
+  /** Which attachment a run is reading; longer than all its retries. */
+  reading: DAY / 24,
 } as const
 
 /** Ids from outside (webhook ids, email ids) and our own ids; anything else is refused. */
@@ -62,6 +64,7 @@ export const keys = {
   alertOnce: (kind: string, date: string) => `${PREFIX}alert-once:${id(kind)}:${day(date)}`,
   outbox: (emailId: string) => `${PREFIX}out:${id(emailId)}`,
   handoff: (sid: string, date: string) => `${PREFIX}handoff:${id(sid)}:${day(date)}`,
+  reading: (emailId: string) => `${PREFIX}reading:${id(emailId)}`,
   relay: (date: string) => `${PREFIX}relay:${day(date)}`,
 }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, type CSSProperties } from 'react'
-import Link from 'next/link'
+import Link from '@/components/link/link'
 import { ArrowUpRight, Check, CircleDashed, RotateCcw, X } from 'lucide-react'
 import { EMPTY_VALUE, formatDate, formatNumber } from '@/lib/i18n/format'
 import { interpolate } from '@/lib/i18n/interpolate'

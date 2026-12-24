@@ -28,5 +28,10 @@
   "docs": {
     "metaTitle": "Docs",
     "link": "Docs"
+  },
+  "mailbox": {
+    "inactive": "Currently inactive",
+    "why": "This mailbox is not set up yet.",
+    "help": "{site} gets it up and running: {email}"
   }
 }

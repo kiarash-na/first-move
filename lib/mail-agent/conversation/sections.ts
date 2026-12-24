@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Section } from "@/emails/model"
 import { EMAIL_LIMITS } from "@/lib/ai/documents/limits"
 import { formatNumber } from "@/lib/i18n/format"

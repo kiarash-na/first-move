@@ -1,0 +1,149 @@
+/*
+ * The tag beside the address of a mailbox that is not set up: a pipe with a closed valve and the
+ * words. The words carry the meaning, the drawing only repeats it. With reduced motion the lever
+ * stays where it is.
+ */
+
+.mailbox-tag {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.mailbox-tag__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-height: 24px;
+  padding: 0 9px 0 0;
+  border: 1px solid var(--input-border);
+  border-left: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: help;
+  user-select: none;
+  transition: color 180ms ease;
+}
+
+/* A finger gets 44 px without moving the line apart. */
+.mailbox-tag__button::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+
+.mailbox-tag[data-open] .mailbox-tag__button {
+  color: var(--text-primary);
+}
+
+.mailbox-tag__button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.mailbox-tag__bubble {
+  position: fixed;
+  inset: auto;
+  z-index: 60;
+  width: max-content;
+  max-width: min(19rem, calc(100vw - 24px));
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-top: 2px solid var(--accent-cool);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+.mailbox-tag__bubble a {
+  display: inline-block;
+  min-height: 24px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.mailbox-tag__bubble a:hover {
+  color: var(--accent-cool);
+}
+
+.valve {
+  flex: none;
+  fill: none;
+}
+
+.valve__water,
+.valve__trickle {
+  stroke: var(--accent-cool);
+}
+
+.valve__water {
+  stroke-width: 6;
+}
+
+/* No dash until the lever turns; then one of 6 in every 22. */
+.valve__trickle {
+  stroke-width: 2;
+  stroke-dasharray: 0 22;
+}
+
+.valve__flange {
+  stroke: var(--input-border);
+}
+
+.valve__ball {
+  fill: var(--surface-page);
+  stroke: currentColor;
+}
+
+.valve__lever {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+  transform-origin: 24px 11px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .valve__lever {
+    transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .mailbox-tag[data-open] .valve__lever {
+    transform: rotate(28deg);
+  }
+
+  .mailbox-tag[data-open] .valve__trickle {
+    stroke-dasharray: 6 16;
+    animation: valve-trickle 1.4s linear 200ms infinite backwards;
+  }
+}
+
+@keyframes valve-trickle {
+  from {
+    stroke-dashoffset: 6;
+  }
+
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@media print {
+  .mailbox-tag__bubble {
+    display: none;
+  }
+}

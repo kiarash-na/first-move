@@ -9,7 +9,7 @@
  * Known gaps the owner accepted (D-45), each of them a risk under German law:
  * - `postBox`: only a P.O. box is given. § 5 DDG asks for a serviceable street address.
  * - `name`: the surname is abbreviated. § 5 DDG asks for the full first name and surname.
- * - Contact: two e-mail addresses and no telephone number as a second channel.
+ * - Contact: one e-mail address and no telephone number as a second channel.
  */
 export const OPERATOR = {
   /** The legal person behind the service: an individual for now. */
@@ -21,11 +21,19 @@ export const OPERATOR = {
   postcode: "20102",
   city: "Hamburg",
   country: "Germany",
-  /** Read by a person. Privacy and legal-rights requests go here. */
+  /** The contact for everything, read by a person: privacy and legal-rights requests too. */
+  email: "email@kiara.sh",
+  /** The project's mailbox for a person; inactive until `config/target.ts` switches it on. */
   emailHuman: "human@mail.firstmove.energy",
-  /** Answered by an AI system (AI Act Art. 50(1) disclosure on the Imprint and Privacy pages). */
+  /** The mailbox an AI system answers once it is switched on (AI Act Art. 50(1)); inactive as well. */
   emailAgent: "agent@mail.firstmove.energy",
 } as const
+
+/** The two addresses that show their state wherever they stand (`components/mailbox/`). */
+export const MAILBOXES: readonly string[] = [OPERATOR.emailAgent, OPERATOR.emailHuman]
+
+/** Who sets the mailboxes up. */
+export const MAILBOX_SETUP = { name: "kiara.sh", url: "https://kiara.sh/" } as const
 
 /** Year of the first publication, for the copyright line in the footer and in NOTICE. */
 export const COPYRIGHT_YEAR = "2026"
@@ -55,6 +63,8 @@ export const AUTHORITY = {
 
 /** Service providers that see personal data. Confirm their data processing terms before launch. */
 export const PROCESSORS = {
-  hosting: { name: "Vercel Inc.", country: "USA", url: "https://vercel.com" },
+  hosting: { name: "Cloudflare, Inc.", country: "USA", url: "https://www.cloudflare.com" },
+  /** The AI Gateway of the AI Plan Score, which the visitor's browser asks with the visitor's own key. */
+  gateway: { name: "Vercel Inc.", country: "USA" },
   mail: { name: "Resend (Resend, Inc.)", country: "USA", region: "EU region", url: "https://resend.com" },
 } as const

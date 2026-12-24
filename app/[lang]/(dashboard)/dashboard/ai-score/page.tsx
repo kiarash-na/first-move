@@ -1,14 +1,19 @@
-import type { Metadata } from "next"
-
 import { getDictionary } from "@/lib/i18n/get-dictionary"
 import { requireLocale } from "@/lib/i18n/require-locale"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import type { PageMetadata } from "@/lib/seo/page-metadata"
 import { I18nProvider } from "../_components/i18n-provider"
 import { ProjectGate } from "../_components/project-gate"
 import { AiScoreView } from "./_components/ai-score-view"
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard/ai-score">): Promise<Metadata> {
-  const aiScore = await getDictionary(requireLocale((await params).lang), "ai-score")
+export async function generateMetadata({ params }: PageArgs): Promise<PageMetadata> {
+  const aiScore = await getDictionary(requireLocale(params.lang), "ai-score")
   return { title: aiScore.meta.title, description: aiScore.meta.description }
+}
+
+export async function load({ params }: PageArgs) {
+  const lang = requireLocale(params.lang)
+  return { lang, dictionaries: { "ai-score": await getDictionary(lang, "ai-score") } }
 }
 
 /**
@@ -16,12 +21,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard/
  * Business Plan. Agent UI: it may import the AI layer (`boundary.test.ts`). The shell is static;
  * the project is read on the client behind the gate's skeleton, like every dashboard page.
  */
-export default async function AiScorePage({ params }: PageProps<"/[lang]/dashboard/ai-score">) {
-  const lang = requireLocale((await params).lang)
-  const aiScore = await getDictionary(lang, "ai-score")
-
+export default function AiScorePage({ lang, dictionaries }: Awaited<ReturnType<typeof load>>) {
   return (
-    <I18nProvider lang={lang} dictionaries={{ "ai-score": aiScore }}>
+    <I18nProvider lang={lang} dictionaries={dictionaries}>
       <ProjectGate module="businessPlan">
         <AiScoreView />
       </ProjectGate>

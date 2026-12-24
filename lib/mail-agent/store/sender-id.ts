@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 /** A plain address: one @, no spaces, angle brackets, quotes or list separators, a domain with a dot. */
 const ADDRESS = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/

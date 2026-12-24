@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { z } from "zod"
 import { LOCALES, type Locale } from "@/lib/i18n/locales"
 import { createProject, projectSchema, type Project } from "@/lib/project"

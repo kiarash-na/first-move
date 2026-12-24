@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 /**
  * SEO (the v1.0 audit): robots.txt and sitemap.xml, canonical and hreflang links, the Open Graph

@@ -1,8 +1,8 @@
 "use client"
 
-import dynamic from "next/dynamic"
-
+import { lazyComponent } from "@/components/lazy/lazy-component"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ahead } from "@/lib/navigation/load-ahead"
 
 /*
  * The explanation body carries the pre-rendered MathML of every formula (`equations.gen.ts`,
@@ -14,7 +14,8 @@ const load = () => import("./calc-explanation")
 
 /** Starts loading the explanation body; call it on pointer enter or focus of a trigger. */
 export function preloadCalcExplanation() {
-  void load()
+  // If it fails, opening it tries again.
+  ahead(load).catch(() => {})
 }
 
 /** Shown for the moment the body is loading: two quiet bars, no text. */
@@ -28,6 +29,7 @@ export function CalcExplanationSkeleton() {
 }
 
 /** `CalcExplanation`, loaded on first open. */
-export const LazyCalcExplanation = dynamic(() => load().then((module) => module.CalcExplanation), {
-  loading: () => <CalcExplanationSkeleton />,
-})
+export const LazyCalcExplanation = lazyComponent(
+  async () => ({ default: (await load()).CalcExplanation }),
+  () => <CalcExplanationSkeleton />,
+)

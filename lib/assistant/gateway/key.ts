@@ -1,7 +1,10 @@
+import { keepPage } from "@/lib/navigation/keep-page"
+
 /**
  * The user's Vercel AI Gateway key for the AI Plan Score (D-71): held in this module's memory
  * only, for the open tab. Never in storage, the URL, React state that persists, a log, an export
- * or an error text; a reload forgets it. Components read only the masked form.
+ * or an error text; a reload forgets it, so from the first key on the page never reloads itself.
+ * Components read only the masked form.
  */
 let key: string | null = null
 const listeners = new Set<() => void>()
@@ -14,6 +17,7 @@ export function isPlausibleGatewayKey(value: string): boolean {
 
 export function setGatewayKey(value: string): void {
   key = value.trim()
+  keepPage()
   listeners.forEach((listener) => listener())
 }
 

@@ -4,7 +4,7 @@ import en from '@/dictionaries/en/landing.json'
 import common from '@/dictionaries/en/common.json'
 import { Header } from './Header'
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/de' }))
+vi.mock('@/lib/navigation', () => ({ usePathname: () => '/de' }))
 
 describe('landing Header', () => {
   it('links the CTA to the localized dashboard and offers the language switch', () => {

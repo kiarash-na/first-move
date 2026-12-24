@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest"
  * imports cannot slip past the ESLint rule. Paths are repo-relative with forward slashes.
  */
 const ROOT = __dirname
-const SKIP = new Set(["node_modules", ".next", ".claude", ".git", ".swc", "coverage", "test-results", "playwright-report"])
+const SKIP = new Set(["node_modules", ".cloudflare", ".wrangler", ".claude", ".git", "coverage", "test-results", "playwright-report"])
 const SOURCE = /\.(ts|tsx|mts|js|mjs)$/
 
 const AGENT_UI = /^app\/\[lang\]\/\(dashboard\)\/dashboard\/(_agent|connect|ai-score)\//
@@ -57,7 +57,7 @@ function violations(rule: (file: string) => boolean, forbidden: (target: string)
 describe("AI layer boundary (PLAN-AGENT-00)", () => {
   it("finds the files it checks", () => {
     expect(files("").filter(isCore).length).toBeGreaterThan(100)
-    expect(imports("proxy.ts")).toContain("lib/i18n/locale-path")
+    expect(imports("server/redirects.ts")).toContain("lib/i18n/locale-path")
   })
 
   it("core never imports the AI layer or the assistant UI", () => {
@@ -65,13 +65,13 @@ describe("AI layer boundary (PLAN-AGENT-00)", () => {
   })
 
   it("the assistant and the email agent never import each other", () => {
-    expect(violations((file) => file.startsWith("lib/assistant/"), (target) => /^(lib\/mail-agent|workflows|emails)(\/|$)/.test(target) || isPackage(target, ["server-only"]))).toEqual([])
+    expect(violations((file) => file.startsWith("lib/assistant/"), (target) => /^(lib\/mail-agent|workflows|emails)(\/|$)/.test(target) || isPackage(target, ["@tanstack/react-start/server-only"]))).toEqual([])
     expect(violations((file) => /^(lib\/mail-agent|workflows|emails)\//.test(file), (target) => /^lib\/assistant(\/|$)/.test(target) || isAgentUi(target))).toEqual([])
   })
 
-  it("lib/ai stays isomorphic: no React, Next.js, server-only or agent code", () => {
+  it("lib/ai stays isomorphic: no React, router, server-only or agent code", () => {
     const forbidden = (target: string) =>
-      isPackage(target, ["react", "react-dom", "next", "server-only"]) || /^(lib\/(assistant|mail-agent)|workflows|emails|app)(\/|$)/.test(target)
+      isPackage(target, ["react", "react-dom", "@tanstack"]) || /^(lib\/(assistant|mail-agent)|workflows|emails|app)(\/|$)/.test(target)
     expect(violations((file) => file.startsWith("lib/ai/"), forbidden)).toEqual([])
   })
 })

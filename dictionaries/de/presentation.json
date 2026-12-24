@@ -122,14 +122,13 @@
       "accent": "Adressen.",
       "agent": {
         "who": "Ein KI-Agent",
-        "text": "Fragen Sie, schicken Sie Ihre Projektdaten, erhalten Sie einen Quick Check zurück.",
-        "status": "Experimentell",
-        "statusNote": "Gebaut und live getestet — als Experiment eingeschaltet."
+        "text": "Für Fragen, Projektdaten und einen Quick Check per E-Mail."
       },
       "human": {
         "who": "Ein Mensch",
         "text": "Datenschutz, Rechtliches, Projekte und Partnerschaften."
       },
+      "contact": "Bis sie eingerichtet sind, schreiben Sie an {email}.",
       "write": "An {address} schreiben"
     },
     "systemOne": {

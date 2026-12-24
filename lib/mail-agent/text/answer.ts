@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { z } from "zod"
 import { searchDocs } from "@/lib/ai/knowledge/load"
 import type { KnowledgeChunk } from "@/lib/ai/knowledge/types"

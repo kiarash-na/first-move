@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Experimental_DecisionQuestion } from "ai"
 
 export const TOPICS = ["first_move", "small_talk", "off_topic"] as const

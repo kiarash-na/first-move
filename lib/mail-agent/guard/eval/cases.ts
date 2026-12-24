@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { z } from "zod"

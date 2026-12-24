@@ -4,7 +4,7 @@ import { checkBatch, DOCUMENT_LIMITS, EMAIL_LIMITS, IN_APP_LIMITS } from "./limi
 const MB = 1024 * 1024
 
 describe("document limits (PLAN-AGENT-03 step 2)", () => {
-  it("has the planned caps, shared by both agents for now", () => {
+  it("has the planned caps; the email agent has lower ones for what a Worker must hold in memory", () => {
     expect(DOCUMENT_LIMITS).toMatchObject({
       files: 5,
       fileBytes: 10 * MB,
@@ -12,10 +12,11 @@ describe("document limits (PLAN-AGENT-03 step 2)", () => {
       pdfPages: 60,
       zipEntries: 2_000,
       zipUncompressedBytes: 50 * MB,
+      zipXmlBytes: 50 * MB,
       textChars: 200_000,
     })
     expect(IN_APP_LIMITS).toEqual(DOCUMENT_LIMITS)
-    expect(EMAIL_LIMITS).toEqual(DOCUMENT_LIMITS)
+    expect(EMAIL_LIMITS).toEqual({ ...DOCUMENT_LIMITS, zipXmlBytes: 10 * MB, wordTags: 100_000, sheetCells: 500_000 })
   })
 
   it("accepts a batch within the caps", () => {

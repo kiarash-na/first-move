@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { Button } from "@/components/ui/button"
 import { dashboardHref, QUICK_CHECK_PAGES } from "@/lib/dashboard/routes"
 import { interpolate } from "@/lib/i18n/interpolate"

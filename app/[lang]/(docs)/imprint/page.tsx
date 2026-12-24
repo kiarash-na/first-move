@@ -1,12 +1,10 @@
-import type { Metadata } from "next"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import { LegalDoc, legalMetadata, loadLegalDoc } from "../_components/legal/legal-doc"
 
-import { LegalDoc, legalMetadata } from "../_components/legal/legal-doc"
-
-export async function generateMetadata({ params }: PageProps<"/[lang]/imprint">): Promise<Metadata> {
-  return legalMetadata("imprint", (await params).lang)
-}
+export const generateMetadata = ({ params }: PageArgs) => legalMetadata("imprint", params.lang)
+export const load = ({ params }: PageArgs) => loadLegalDoc("imprint", params.lang)
 
 /** Imprint (PLAN-DASH-12). The text lives in `dictionaries/<lang>/imprint.json`. */
-export default async function ImprintPage({ params }: PageProps<"/[lang]/imprint">) {
-  return <LegalDoc slug="imprint" lang={(await params).lang} />
+export default function ImprintPage(props: Awaited<ReturnType<typeof load>>) {
+  return <LegalDoc {...props} />
 }

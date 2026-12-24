@@ -1,7 +1,6 @@
 "use client"
 
-import dynamic from "next/dynamic"
-
+import { lazyComponent } from "@/components/lazy/lazy-component"
 import { economicsData } from "@/lib/dashboard/overview"
 import { formatEur } from "@/lib/i18n/format"
 import { interpolate } from "@/lib/i18n/interpolate"
@@ -13,7 +12,7 @@ import { ECONOMICS_SERIES } from "./economics-series"
 const HEIGHT = barChartHeight(2, 64)
 
 // Recharts stays out of the first-load bundle: this chunk is fetched after the page is interactive.
-const EconomicsChart = dynamic(() => import("./economics-chart"), { ssr: false, loading: () => <ChartSkeleton height={HEIGHT} /> })
+const EconomicsChart = lazyComponent(() => import("./economics-chart"), () => <ChartSkeleton height={HEIGHT} />)
 
 /** Default chart 2 (PLAN-DASH-09): revenues against annual costs, with their parts. */
 export function EconomicsCard({ result }: { result: QuickCheckComplete }) {

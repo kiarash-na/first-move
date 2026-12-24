@@ -24,7 +24,7 @@ import { DASHBOARD_ROUTES, dashboardHref } from "@/lib/dashboard/routes"
 import { headingId } from "@/lib/docs/heading-id"
 import { AI_DOC_SLUGS, DOC_SLUGS, isDocSlug, type DocSlug } from "@/lib/docs/pages"
 import { isLegalSlug } from "@/lib/legal/docs"
-import { OPERATOR } from "@/lib/legal/operator"
+import { MAILBOXES, OPERATOR } from "@/lib/legal/operator"
 import {
   BUILDING_DENSITY_RULE,
   CH_RATIO_RULE,
@@ -137,7 +137,8 @@ describe("public docs content (PLAN-AGENT-04)", () => {
     expect(text, "HTML comment").not.toContain("<!--")
     expect(text, "underscore (emphasis in the index)").not.toContain("_")
     const tags = [...text.matchAll(/<\/?[A-Za-z][^>]*>/g)].map((match) => match[0])
-    expect(tags.filter((tag) => tag !== "<AiOnly>" && tag !== "</AiOnly>")).toEqual([])
+    const allowed = ["<AiOnly>", "</AiOnly>", ...MAILBOXES.map((address) => `<Mailbox address="${address}" />`)]
+    expect(tags.filter((tag) => !allowed.includes(tag))).toEqual([])
   })
 
   it.each(PAGES)("$lang/$slug has plain, unique section headings", ({ text }) => {
@@ -170,7 +171,7 @@ describe("public docs content (PLAN-AGENT-04)", () => {
     expect(brokenTarget("index", "/privacy#retention", "de")).toBeNull()
     expect(germanTarget("quick-check", "#supply")).toBe("#angebot")
     expect(germanTarget("index", "/docs/quick-check#supply")).toBe("/docs/quick-check#angebot")
-    expect(germanTarget("email-agent", "/privacy#email-tracking")).toBe("/privacy#email-tracking")
+    expect(germanTarget("email-agent", "/privacy#email")).toBe("/privacy#email")
   })
 
   it("links to the AI pages only from the AI pages or inside <AiOnly>, so no link breaks while they are off", () => {
@@ -204,8 +205,17 @@ describe("public docs content (PLAN-AGENT-04)", () => {
     expect(text, "web address").not.toMatch(/https?:\/\/|\bwww\.|localhost|vercel\.app/)
     expect(text, "placeholder").not.toMatch(/\b(?:TODO|TBD|FIXME|lorem)\b/i)
     for (const [address] of text.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
-      expect([OPERATOR.emailAgent, OPERATOR.emailHuman], address).toContain(address)
+      expect([OPERATOR.email, ...MAILBOXES], address).toContain(address)
     }
+    const bare = text.replace(/<Mailbox [^>]*>/g, "")
+    for (const address of MAILBOXES) expect(bare, "a mailbox without its tag").not.toContain(address)
+  })
+
+  it.each(LANGS)("the %s page about the email agent starts with the mailbox and its tag, and says that it is off", (lang) => {
+    const [, tag, intro] = source("email-agent", lang).split("\n\n")
+    expect(tag).toBe(`${lang === "de" ? "Postfach" : "Mailbox"}: <Mailbox address="${OPERATOR.emailAgent}" />`)
+    expect(intro).toMatch(/not in use at the moment|derzeit nicht in Betrieb/)
+    expect(intro).toContain(OPERATOR.email)
   })
 
   it.each(PAGES)("$lang/$slug has no invisible or control characters", ({ text }) => {

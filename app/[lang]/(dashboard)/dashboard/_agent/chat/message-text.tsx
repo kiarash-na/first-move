@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { useMemo } from "react"
 
 import { parseMarkdown, type Inline } from "@/lib/assistant/text/markdown"

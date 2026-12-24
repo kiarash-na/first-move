@@ -2,6 +2,7 @@ allowBuilds:
   "@swc/core": false
   cbor-extract: false
   esbuild: false
+  workerd: true
   sharp: false
   unrs-resolver: false
 # Versions must be public for a day before install. Set explicitly so the gate is strict:

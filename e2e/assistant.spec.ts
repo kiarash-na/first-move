@@ -1,8 +1,9 @@
-import { expect, test, type Page, type Route } from "@playwright/test"
+import type { Page, Route } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 import { AI_FEATURES_LIVE } from "../lib/legal/ai"
+import { connectOpenRouter, CORS, launcher, mockKeyCheck, panel, preflight, t } from "./support/assistant"
 import { axeViolations } from "./support/axe"
-import { text } from "./support/dictionary"
 import { openExample, settle } from "./support/session"
 
 /**
@@ -13,27 +14,16 @@ import { openExample, settle } from "./support/session"
  * `AI_FEATURES_LIVE` is on; until A08 flips it, only the first test runs (A09 runs the rest).
  */
 
-const t = (key: string) => text("en", "assistant", key)
-const OPENROUTER_KEY = `sk-or-v1-${"5e".repeat(32)}`
-const launcher = (page: Page) => page.locator("[data-slot='agent-launcher']")
-const panel = (page: Page) => page.getByRole("dialog", { name: t("panel.title") })
-
 /** One OpenAI-compatible stream chunk, as OpenRouter sends it. */
 const chunk = (delta: object, finish: string | null = null) =>
   `data: ${JSON.stringify({ id: "gen-e2e", object: "chat.completion.chunk", created: 1792900000, model: "openrouter/auto", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`
-/** The browser calls OpenRouter cross-origin, so the mocked answers carry CORS headers, preflights included. */
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" }
-const preflight = (route: Route) => route.request().method() === "OPTIONS" && route.fulfill({ status: 204, headers: CORS })
 const sse = (route: Route, events: string[]) =>
   route.fulfill({ status: 200, headers: { ...CORS, "content-type": "text/event-stream" }, body: events.join("") + "data: [DONE]\n\n" })
 
 /** OpenRouter mocked: the key check, then a proposal for `buildings.total`, then a short answer. */
 async function mockOpenRouter(page: Page, total: number) {
   const bodies: Record<string, unknown>[] = []
-  await page.route("https://openrouter.ai/api/v1/key", async (route) => {
-    if (await preflight(route)) return
-    await route.fulfill({ headers: CORS, json: { data: { limit: 5, limit_remaining: 5, limit_reset: "monthly", usage: 0, expires_at: "2026-12-31T00:00:00Z" } } })
-  })
+  await mockKeyCheck(page)
   await page.route("https://openrouter.ai/api/v1/chat/completions", async (route) => {
     if (await preflight(route)) return
     bodies.push(route.request().postDataJSON() as Record<string, unknown>)
@@ -44,18 +34,6 @@ async function mockOpenRouter(page: Page, total: number) {
     return sse(route, [chunk({ content: `I prepared **${total} buildings** for your review.` }), chunk({}, "stop")])
   })
   return bodies
-}
-
-async function connectOpenRouter(page: Page) {
-  await launcher(page).click()
-  await expect(panel(page)).toBeVisible()
-  await panel(page).getByRole("radio", { name: new RegExp(t("providers.openrouter")) }).check()
-  await panel(page).getByLabel(t("setup.key.label")).fill(OPENROUTER_KEY)
-  await expect(panel(page).getByRole("button", { name: t("setup.use") })).toBeDisabled()
-  await panel(page).getByRole("checkbox", { name: t("notice.ack") }).check()
-  await panel(page).getByRole("button", { name: t("setup.use") }).click()
-  await expect(panel(page).getByText(t("setup.active").split(":")[0])).toBeVisible()
-  await panel(page).getByRole("button", { name: t("panel.back") }).click()
 }
 
 test.describe("AI assistant (A05)", () => {

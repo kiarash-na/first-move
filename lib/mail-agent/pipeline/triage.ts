@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { alertOncePerDay } from "../admin/alert"
 import { hasConsent, touchConsent } from "../consent/consent"
 import { RESUMED_GATES, runGates } from "../gates/run-gates"

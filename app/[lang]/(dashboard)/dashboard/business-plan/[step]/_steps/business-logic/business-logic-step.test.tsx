@@ -5,7 +5,7 @@ import { renderDashboard } from "../../../../_components/test-utils/render"
 import { openProject, stopTabs } from "../../../_components/test-utils/open-project"
 import { BusinessLogicStep } from "./business-logic-step"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() }, Toaster: () => null }))
 
 afterEach(stopTabs)

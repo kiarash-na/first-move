@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { findLeak } from "@/lib/ai/prompts/canary"
 import { restrictLinks } from "@/lib/ai/text/links"
 import { sanitizeText } from "@/lib/ai/text/sanitize"

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 import enAi from "@/dictionaries/en/ai.json"
 import enTerms from "@/dictionaries/en/terms.json"
 import { AiProviders } from "./ai-providers"
-import { LegalDoc, legalMetadata } from "./legal-doc"
+import { LegalDoc, legalMetadata, loadLegalDoc } from "./legal-doc"
 import { LegalPage } from "./legal-page"
 import { ThirdPartyTable } from "./third-party-table"
 
@@ -16,8 +16,8 @@ type PageElement = ReactElement<{
   after?: Record<string, ReactElement>
 }>
 
-const render = async (slug: Parameters<typeof LegalDoc>[0]["slug"], lang = "en") =>
-  (await LegalDoc({ slug, lang })) as PageElement
+const render = async (slug: Parameters<typeof loadLegalDoc>[0], lang = "en") =>
+  LegalDoc(await loadLegalDoc(slug, lang)) as PageElement
 
 describe("LegalDoc", () => {
   it("renders the document of the slug in the page language", async () => {
@@ -47,7 +47,7 @@ describe("LegalDoc", () => {
       AI_PLAN_SCORE_LIVE: score,
     }))
     const { LegalDoc: Switched } = await import("./legal-doc")
-    const page = (await Switched({ slug: "ai", lang: "en" })) as PageElement
+    const page = Switched(await loadLegalDoc("ai", "en")) as PageElement
     expect(page.props.status).toBe(expected)
     vi.doUnmock("@/lib/legal/ai")
   })
@@ -58,7 +58,7 @@ describe("LegalDoc", () => {
   })
 
   it("answers an unknown language with not-found", async () => {
-    await expect(LegalDoc({ slug: "terms", lang: "fr" })).rejects.toThrow()
+    await expect(loadLegalDoc("terms", "fr")).rejects.toThrow()
   })
 })
 
@@ -68,7 +68,6 @@ describe("legalMetadata", () => {
     expect(await legalMetadata("terms", "en")).toEqual({
       title: enTerms.meta.title,
       description: enTerms.meta.description,
-      metadataBase: new URL(BASE),
       alternates: {
         canonical: `${BASE}/en/terms`,
         languages: { en: `${BASE}/en/terms`, de: `${BASE}/de/terms`, "x-default": `${BASE}/de/terms` },
@@ -79,7 +78,7 @@ describe("legalMetadata", () => {
         url: `${BASE}/en/terms`,
         locale: "en_US",
         alternateLocale: "de_DE",
-        images: [{ url: "/en/opengraph-image", width: 1200, height: 630, alt: "First Move" }],
+        images: [{ url: `${BASE}/en/opengraph-image`, width: 1200, height: 630, alt: "First Move" }],
       },
       twitter: { card: "summary_large_image" },
     })

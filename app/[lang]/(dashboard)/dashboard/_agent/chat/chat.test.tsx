@@ -11,7 +11,7 @@ import { emptyProject } from "../../_components/test-utils/project-store"
 import { agentStore, assistantCopy, renderAgent } from "../test-utils/render"
 import { Chat } from "./chat"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
 
 const copy = assistantCopy()
 const KEY = `sk-or-v1-${"c4".repeat(32)}`

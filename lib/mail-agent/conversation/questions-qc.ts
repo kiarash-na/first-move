@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Question, Section } from "@/emails/model"
 import { interpolate } from "@/lib/i18n/interpolate"
 import { joinList } from "@/lib/dashboard/result-text"

@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Experimental_DecisionModel } from "ai"
 import { EMAIL_LIMITS } from "@/lib/ai/documents/limits"
 import { readDocument } from "@/lib/ai/documents/read-document"
@@ -11,6 +11,7 @@ import { THRESHOLDS } from "../guard/thresholds"
 import type { InboundEmail } from "../inbound/transport"
 import { logEvent } from "../log"
 import { addSpend } from "../store/budget"
+import { clearReading, gaveUp, lastCrash, noteReading } from "./crash"
 
 /** Characters of one document the guard checks and the extractor reads; the rest is left out. */
 export const DOCUMENT_CHARS = 48_000
@@ -48,58 +49,61 @@ async function injectionOf(deps: AttachmentDeps, text: string, now: number): Pro
   return highest
 }
 
+/** Downloads, reads and checks one file, and adds what came of it to `out`. */
+async function readFile(deps: AttachmentDeps, email: InboundEmail & { from: string }, file: InboundEmail["attachments"][number], out: ReadFiles, now: number): Promise<void> {
+  const skip = (name: string, reason: SkipReason, detail?: ImportErrorCode) => void out.reports.push({ name, status: "skipped", reason, ...(detail && { detail }) })
+  const name = file.name ?? "file"
+  const bytes = await deps.transport.getAttachment(email.id, file.id, EMAIL_LIMITS.fileBytes)
+  if (!bytes) return skip(name, file.size > EMAIL_LIMITS.fileBytes ? "too-large" : "unavailable")
+  const read = await readDocument({ name, bytes }, EMAIL_LIMITS)
+  if (!read.ok) return skip(read.name, read.error)
+  if (read.type === "project") {
+    if (!read.result.ok) return skip(read.name, "project", read.result.code)
+    out.projects.push({ name: read.name, project: read.result.project })
+    out.reports.push({ name: read.name, status: "imported" })
+    return
+  }
+  const text = [...read.document.text].slice(0, DOCUMENT_CHARS).join("")
+  if (!text.trim()) return skip(read.document.name, "no-text")
+  // The extractor sees the file's name too, so Jev judges the name together with the text.
+  const injection = await injectionOf(deps, `${read.document.name}\n${text}`, now)
+  if (injection === null) return skip(read.document.name, "unchecked")
+  if (injection >= THRESHOLDS.block) {
+    skip(read.document.name, "unsafe")
+    await sendAlert(deps, { kind: "attachment-injection", email, category: "injection", scores: { injection } }, now)
+    logEvent("attachment", { status: "unsafe" })
+    return
+  }
+  out.documents.push({ name: read.document.name, text })
+  out.reports.push({ name: read.document.name, status: "read" })
+}
+
 /**
  * Reads an email's attachments (PLAN-AGENT-07 step 8, phase 06 step 9): at most five files,
  * signature images ignored; each downloaded within the size cap, read by `lib/ai/documents`
  * (type from the bytes, zip-bomb and sheet guards), and its name and text judged by Jev for instructions.
  * A file that tries to instruct the assistant is skipped and the admin is told, without a strike:
  * people forward documents they did not write. A `.firstmove.json` file is imported, not read.
+ * When runs died on a file, it is skipped as too large, and the ones after it as unchecked.
  */
 export async function readAttachments(deps: AttachmentDeps, email: InboundEmail & { from: string }, now: number): Promise<ReadFiles> {
   const out: ReadFiles = { documents: [], projects: [], reports: [] }
   const files = email.attachments.filter((file) => !file.inline)
-  for (const [index, file] of files.entries()) {
-    const name = file.name ?? "file"
-    if (index >= EMAIL_LIMITS.files) {
-      out.reports.push({ name, status: "skipped", reason: "too-many" })
-      continue
+  const crash = await lastCrash(deps.store, email.id)
+  if (crash) logEvent("attachment", { status: "crashed", file: crash.file, times: crash.times })
+  try {
+    for (const [index, file] of files.entries()) {
+      const lost = gaveUp(crash) && index >= crash.file
+      if (index >= EMAIL_LIMITS.files) out.reports.push({ name: file.name ?? "file", status: "skipped", reason: "too-many" })
+      else if (lost) out.reports.push({ name: file.name ?? "file", status: "skipped", reason: index === crash.file ? "zip-bomb" : "unchecked" })
+      else {
+        if (!gaveUp(crash)) await noteReading(deps.store, email.id, index, crash)
+        await readFile(deps, email, file, out, now)
+      }
     }
-    const bytes = await deps.transport.getAttachment(email.id, file.id, EMAIL_LIMITS.fileBytes)
-    if (!bytes) {
-      out.reports.push({ name, status: "skipped", reason: file.size > EMAIL_LIMITS.fileBytes ? "too-large" : "unavailable" })
-      continue
-    }
-    const read = await readDocument({ name, bytes }, EMAIL_LIMITS)
-    if (!read.ok) {
-      out.reports.push({ name: read.name, status: "skipped", reason: read.error })
-      continue
-    }
-    if (read.type === "project") {
-      if (read.result.ok) {
-        out.projects.push({ name: read.name, project: read.result.project })
-        out.reports.push({ name: read.name, status: "imported" })
-      } else out.reports.push({ name: read.name, status: "skipped", reason: "project", detail: read.result.code })
-      continue
-    }
-    const text = [...read.document.text].slice(0, DOCUMENT_CHARS).join("")
-    if (!text.trim()) {
-      out.reports.push({ name: read.document.name, status: "skipped", reason: "no-text" })
-      continue
-    }
-    // The extractor sees the file's name too, so Jev judges the name together with the text.
-    const injection = await injectionOf(deps, `${read.document.name}\n${text}`, now)
-    if (injection === null) {
-      out.reports.push({ name: read.document.name, status: "skipped", reason: "unchecked" })
-      continue
-    }
-    if (injection >= THRESHOLDS.block) {
-      out.reports.push({ name: read.document.name, status: "skipped", reason: "unsafe" })
-      await sendAlert(deps, { kind: "attachment-injection", email, category: "injection", scores: { injection } }, now)
-      logEvent("attachment", { status: "unsafe" })
-      continue
-    }
-    out.documents.push({ name: read.document.name, text })
-    out.reports.push({ name: read.document.name, status: "read" })
+  } finally {
+    // A run that gave up keeps the note: should the reply fail, the next one does not start over.
+    if (files.length > 0 && !gaveUp(crash)) await clearReading(deps.store, email.id)
   }
   return out
 }

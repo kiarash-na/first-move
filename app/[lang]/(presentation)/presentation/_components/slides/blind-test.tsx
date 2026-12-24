@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRight, ArrowUpRight, Eye, Play } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import type { Locale } from "@/lib/i18n/locales"
 import { CountUp } from "../count-up"

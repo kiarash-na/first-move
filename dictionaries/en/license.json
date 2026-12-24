@@ -5,8 +5,8 @@
   },
   "title": "Open-source licence",
   "intro": "First Move is open source. This page explains which licence covers the code, the documentation and the Quick Check methodology, what it allows, what it requires in return, and which parts are under other licences.",
-  "updated": "2026-10-24",
-  "version": "1.0",
+  "updated": "2026-12-24",
+  "version": "1.1",
   "sections": [
     {
       "id": "summary",
@@ -104,7 +104,7 @@
       "id": "contact",
       "heading": "Contact",
       "body": [
-        "For questions about the licence, permissions or attribution, write to [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}). Please do not send licence or legal questions to {{operator.emailAgent}}: that mailbox is answered by an AI system.",
+        "For questions about the licence, permissions or attribution, write to [{{operator.email}}](mailto:{{operator.email}}).",
         "For bugs and technical questions, open an issue in the [repository]({{repo.url}}). The full provider details are in the [Imprint](/imprint)."
       ]
     }

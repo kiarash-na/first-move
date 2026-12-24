@@ -21,7 +21,7 @@ renewables and waste heat.
 - **Quick Check** — describe your area, its buildings and the planned supply, and get a three-level screening result with the decisive factors behind it. Every number opens a "How we calculate" with its equations.
 - **Business Plan** — work through the opportunity, the business logic and a reality check, step by step, and leave with a document you can hand to decision-makers.
 - **AI Plan Score** — have your plan read the way an evaluator would: seven dimensions, named strengths and gaps, every source linked. Bring your own key; your plan never touches our servers.
-- **Ask by email** — write to [agent@mail.firstmove.energy](mailto:agent@mail.firstmove.energy) and the email agent walks you through your own screening. A person answers at [human@mail.firstmove.energy](mailto:human@mail.firstmove.energy).
+- **Ask by email** *(currently inactive)* — an email agent that walks you through your own screening. Its mailbox isn't set up yet; [kiara.sh](https://kiara.sh/) gets it up and running.
 
 ## Your data stays yours
 
@@ -34,7 +34,7 @@ For municipalities, energy agencies, utilities and planners who need a serious f
 ## For developers
 
 <details>
-<summary><b>Run it yourself</b> — Node.js 20.9+ and pnpm</summary>
+<summary><b>Run it yourself</b> — Node.js 22.19+ and pnpm</summary>
 
 ```bash
 pnpm install
@@ -45,12 +45,16 @@ pnpm dev
 |---|---|
 | `pnpm dev` | Development server |
 | `pnpm build` · `pnpm start` | Production build and server |
-| `pnpm lint` · `pnpm typecheck` | ESLint · route types and `tsc` |
+| `pnpm lint` · `pnpm typecheck` | ESLint · `tsc` |
 | `pnpm test` · `pnpm test:e2e` | Vitest unit tests · Playwright end-to-end |
 
 Requirements, equations, design tokens and the build log live in [`docs/`](docs/CLAUDE.md). Vulnerabilities: please report them privately, as [SECURITY.md](SECURITY.md) describes.
 
 </details>
+
+## Contact
+
+[email@kiara.sh](mailto:email@kiara.sh)
 
 ## License
 

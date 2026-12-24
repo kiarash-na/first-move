@@ -1,12 +1,12 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react"
 
 /**
- * Static HTML for the email templates (PLAN-AGENT-07 step 10). Next.js refuses `react-dom/server`
- * in route handlers and workflow steps (the react-server layer), so the templates, which are
- * plain synchronous function components without hooks, are rendered here: every text and every
- * attribute value is escaped, unknown or event attributes are refused, and links must be
- * `https:` or `mailto:`. Model and user text can therefore never become markup.
+ * Static HTML for the email templates (PLAN-AGENT-07 step 10). The templates are plain synchronous
+ * function components without hooks, so they are rendered here, without `react-dom/server` and its
+ * leniency: every text and every attribute value is escaped, unknown or event attributes are
+ * refused, and links must be `https:` or `mailto:`. Model and user text can therefore never become
+ * markup.
  */
 
 const VOID = new Set(["br", "hr", "img", "meta", "col", "link"])

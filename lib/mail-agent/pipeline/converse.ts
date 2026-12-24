@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { extractionInstructions } from "@/lib/ai/extract/prompt"
 import type { Proposal } from "@/lib/ai/extract/propose"
 import { canaryFor } from "@/lib/ai/prompts/canary"

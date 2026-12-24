@@ -24,13 +24,13 @@ describe("MdxLink", () => {
         <MdxLink href="#supply" lang="en">
           below
         </MdxLink>
-        <MdxLink href="mailto:human@mail.firstmove.energy" lang="en">
-          human@mail.firstmove.energy
+        <MdxLink href="mailto:email@kiara.sh" lang="en">
+          email@kiara.sh
         </MdxLink>
       </>,
     )
     expect(screen.getByRole("link", { name: "below" })).toHaveAttribute("href", "#supply")
-    expect(screen.getByRole("link", { name: "human@mail.firstmove.energy" })).toHaveAttribute("href", "mailto:human@mail.firstmove.energy")
+    expect(screen.getByRole("link", { name: "email@kiara.sh" })).toHaveAttribute("href", "mailto:email@kiara.sh")
   })
 
   it("opens an https link without a referrer or opener", () => {

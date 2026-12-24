@@ -1,13 +1,12 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 import { axeViolations } from "./support/axe"
 import { text, type Lang } from "./support/dictionary"
 
 /**
  * PLAN-AGENT-06 step 8: the consent page behind the confirm email's link, and the two mail
- * endpoints as the outside sees them. The agent stays off here (no configuration, or switched
- * off), so nothing reaches a workflow; the confirm request is answered by a stub where a test
- * needs a result.
+ * endpoints as a stranger sees them. A stub answers the confirm request where a test needs a
+ * result; `mailbox.spec.ts` follows a real link.
  */
 
 const THEME_KEY = "first-move:theme"
@@ -46,7 +45,17 @@ test("an answer from the real endpoint shows as copy, never as a raw error", asy
   await page.goto(`/en/mail/confirm#t=${TOKEN}`)
   await page.getByLabel(text("en", "mail", "confirm.accept")).check()
   await page.getByRole("button", { name: text("en", "mail", "confirm.button") }).click()
+  await expect(page.getByText(text("en", "mail", "confirm.result.invalid"))).toBeVisible()
+
   // Unconfigured (404) or switched off (503): both read as "try again later", and the form stays.
+  let status = 404
+  await page.route("**/api/mail/confirm", (route) => route.fulfill({ status }))
+  await page.reload()
+  await page.getByLabel(text("en", "mail", "confirm.accept")).check()
+  await page.getByRole("button", { name: text("en", "mail", "confirm.button") }).click()
+  await expect(page.getByText(text("en", "mail", "confirm.result.error"))).toBeVisible()
+  status = 503
+  await page.getByRole("button", { name: text("en", "mail", "confirm.button") }).click()
   await expect(page.getByText(text("en", "mail", "confirm.result.error"))).toBeVisible()
   await expect(page.getByRole("button", { name: text("en", "mail", "confirm.button") })).toBeVisible()
 })

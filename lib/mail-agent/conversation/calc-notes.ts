@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { CalcNote, Section } from "@/emails/model"
 import { interpolate } from "@/lib/i18n/interpolate"
 import { lookup } from "@/lib/i18n/lookup"

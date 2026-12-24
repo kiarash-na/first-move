@@ -544,19 +544,11 @@
     "source": "content/docs/de/data-and-privacy.mdx#der-ki-plan-score-und-ihre-daten"
   },
   {
-    "id": "docs:data-and-privacy#die-ki-funktionen-und-ihre-daten-1",
+    "id": "docs:data-and-privacy#die-ki-funktionen-und-ihre-daten",
     "lang": "de",
     "title": "Daten und Datenschutz · Die KI-Funktionen und Ihre Daten",
     "url": "/de/docs/data-and-privacy#die-ki-funktionen-und-ihre-daten",
-    "text": "Neben dem KI-Plan-Score hat First Move zwei optionale KI-Ebenen, getrennt von der App und voneinander. Die Seite KI-Transparenz gibt an, ob sie derzeit verfügbar sind.\n- Der KI-Assistent im Dashboard arbeitet mit Ihrem eigenen Schlüssel für einen KI-Anbieter Ihrer Wahl. Wenn Sie ihn nutzen, sendet Ihr Browser Ihre Anfrage direkt an diesen Anbieter: Ihre Frage, die Eingaben und Ergebnisse des geöffneten Projekts und die Dokumente, die Sie anhängen; nichts aus Ihren anderen Projekten. Wir erhalten weder die Inhalte noch den Schlüssel. Der Schlüssel bleibt in Ihrem Browser, nur für die Sitzung oder mit einer PIN gesperrt auf diesem Gerät, und auch der Chatverlauf bleibt in Ihrem Browser.\n- Der E-Mail-Agent unter agent@mail.firstmove.energy verarbeitet auf dem Server, was Sie ihm senden, über die in der Datenschutzerklärung genannten Dienstleister, und erst, nachdem Sie einmal bestätigt haben. Die Unterhaltung wird verschlüsselt gespeichert, bis 30 Tage nach Ihrer letzten Nachricht.\nDie Ergebnisse des Quick Check und die Pitch-Vollständigkeit stammen nie von KI, und die Projekte in Ihrem Browser gelangen nie auf unsere Server.",
-    "source": "content/docs/de/data-and-privacy.mdx#die-ki-funktionen-und-ihre-daten"
-  },
-  {
-    "id": "docs:data-and-privacy#die-ki-funktionen-und-ihre-daten-2",
-    "lang": "de",
-    "title": "Daten und Datenschutz · Die KI-Funktionen und Ihre Daten",
-    "url": "/de/docs/data-and-privacy#die-ki-funktionen-und-ihre-daten",
-    "text": "Die Seiten KI-Assistent und E-Mail-Agent erklären beides ausführlich.",
+    "text": "Neben dem KI-Plan-Score hat First Move zwei optionale KI-Ebenen, getrennt von der App und voneinander. Die Seite KI-Transparenz gibt an, ob sie derzeit verfügbar sind.\n- Der KI-Assistent im Dashboard arbeitet mit Ihrem eigenen Schlüssel für einen KI-Anbieter Ihrer Wahl. Wenn Sie ihn nutzen, sendet Ihr Browser Ihre Anfrage direkt an diesen Anbieter: Ihre Frage, die Eingaben und Ergebnisse des geöffneten Projekts und die Dokumente, die Sie anhängen; nichts aus Ihren anderen Projekten. Wir erhalten weder die Inhalte noch den Schlüssel. Der Schlüssel bleibt in Ihrem Browser, nur für die Sitzung oder mit einer PIN gesperrt auf diesem Gerät, und auch der Chatverlauf bleibt in Ihrem Browser.\n- Der E-Mail-Agent ist ein Postfach, das derzeit nicht in Betrieb ist: agent@mail.firstmove.energy (derzeit inaktiv). Sobald er in Betrieb ist, verarbeitet er auf dem Server, was Sie ihm senden, und erst, nachdem Sie einmal bestätigt haben.\nDie Ergebnisse des Quick Check und die Pitch-Vollständigkeit stammen nie von KI, und die Projekte in Ihrem Browser gelangen nie auf unsere Server.\nDie Seiten KI-Assistent und E-Mail-Agent erklären beides ausführlich.",
     "source": "content/docs/de/data-and-privacy.mdx#die-ki-funktionen-und-ihre-daten"
   },
   {
@@ -564,21 +556,21 @@
     "lang": "de",
     "title": "Daten und Datenschutz · Rechtliche Seiten",
     "url": "/de/docs/data-and-privacy#rechtliche-seiten",
-    "text": "Maßgeblich sind die rechtlichen Seiten: die Datenschutzerklärung, die Cookie-Richtlinie, die Nutzungsbedingungen, die Seite KI-Transparenz und das Impressum. Für Datenschutzfragen und Anfragen zu Ihren Rechten schreiben Sie an human@mail.firstmove.energy; diese Adresse liest ein Mensch.",
+    "text": "Maßgeblich sind die rechtlichen Seiten: die Datenschutzerklärung, die Cookie-Richtlinie, die Nutzungsbedingungen, die Seite KI-Transparenz und das Impressum. Für Datenschutzfragen und Anfragen zu Ihren Rechten schreiben Sie an email@kiara.sh.",
     "source": "content/docs/de/data-and-privacy.mdx#rechtliche-seiten"
   },
   {
     "id": "docs:email-agent",
     "lang": "de",
-    "title": "E-Mail-Agent",
+    "title": "E-Mail-Agent (derzeit inaktiv)",
     "url": "/de/docs/email-agent",
-    "text": "Sie können First Move auch per E-Mail nutzen: Schreiben Sie an agent@mail.firstmove.energy. Dieses Postfach beantwortet ein KI-System. Es beantwortet kurze Fragen zu First Move und zu Fernwärme und -kälte der 5. Generation auf Grundlage dieser öffentlichen Dokumentation, und es kann mit Ihnen per E-Mail einen Quick Check, einen Business Plan oder beides durchführen. Vorerst schreibt der E-Mail-Agent auf Englisch.\nFür Datenschutzfragen, rechtliche Angelegenheiten und Anfragen zu Ihren Datenschutzrechten schreiben Sie stattdessen an human@mail.firstmove.energy. Dieses Postfach liest ein Mensch.",
+    "text": "Postfach: agent@mail.firstmove.energy (derzeit inaktiv)\nDer E-Mail-Agent ist ein Postfach, das ein KI-System beantwortet. Er ist derzeit nicht in Betrieb: Nichts, was dorthin gesendet wird, wird gelesen oder beantwortet. Diese Seite beschreibt, was er tut, sobald er in Betrieb ist. Für Fragen und Anliegen jeder Art schreiben Sie an email@kiara.sh.\nSobald er in Betrieb ist, beantwortet der Agent kurze Fragen zu First Move und zu Fernwärme und -kälte der 5. Generation auf Grundlage dieser öffentlichen Dokumentation, und er kann mit Ihnen per E-Mail einen Quick Check, einen Business Plan oder beides durchführen. Er schreibt auf Englisch.",
     "source": "content/docs/de/email-agent.mdx"
   },
   {
     "id": "docs:email-agent#was-der-agent-kann",
     "lang": "de",
-    "title": "E-Mail-Agent · Was der Agent kann",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Was der Agent kann",
     "url": "/de/docs/email-agent#was-der-agent-kann",
     "text": "- Fragen beantworten zu First Move, 5GDHC, dem Quick Check und dem Business Plan, nur auf Grundlage dieser Dokumentation. Wenn die Dokumentation eine Frage nicht abdeckt, sagt er das.\n- Einen Quick Check per E-Mail durchführen: Er fragt nach den Eingaben und sendet Ihnen das Ergebnis.\n- Einen Business Plan per E-Mail entwickeln, Schritt für Schritt.\n- Eine Projektdatei senden, die Sie im Dashboard importieren können, wenn Sie eine möchten.\nDie Antworten verfasst ein KI-System, und sie werden automatisch versendet; ein Mensch prüft sie nicht. Sie können falsch sein und sind nicht rechtsverbindlich.",
     "source": "content/docs/de/email-agent.mdx#was-der-agent-kann"
@@ -586,7 +578,7 @@
   {
     "id": "docs:email-agent#die-erste-e-mail-einmal-bestatigen",
     "lang": "de",
-    "title": "E-Mail-Agent · Die erste E-Mail: einmal bestätigen",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Die erste E-Mail: einmal bestätigen",
     "url": "/de/docs/email-agent#die-erste-e-mail-einmal-bestatigen",
     "text": "Wenn Sie zum ersten Mal schreiben, wird nichts von KI verarbeitet. Ihre Nachricht wartet ungelesen, und Sie erhalten eine kurze E-Mail mit einem Bestätigungslink. Setzen Sie auf der Bestätigungsseite das Häkchen und klicken Sie auf die Schaltfläche: Damit akzeptieren Sie die Nutzungsbedingungen und E-Mails zu Ihrer Anfrage, ohne Werbung. Danach wird Ihre Nachricht verarbeitet.\nWenn Sie nicht innerhalb von 7 Tagen bestätigen, wird Ihre Nachricht nie verarbeitet. Wenn Sie uns nicht geschrieben haben, ignorieren Sie die E-Mail. Sie bestätigen nur einmal; Ihre Bestätigung wird bis 12 Monate nach Ihrer letzten Nachricht aufbewahrt.",
     "source": "content/docs/de/email-agent.mdx#die-erste-e-mail-einmal-bestatigen"
@@ -594,7 +586,7 @@
   {
     "id": "docs:email-agent#wer-schreiben-kann",
     "lang": "de",
-    "title": "E-Mail-Agent · Wer schreiben kann",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Wer schreiben kann",
     "url": "/de/docs/email-agent#wer-schreiben-kann",
     "text": "Ihr E-Mail-Anbieter muss Ihre E-Mail authentifizieren (DMARC); die meisten Anbieter tun das. E-Mails, die diese Prüfung nicht bestehen, werden ohne Antwort ignoriert. Automatische Antworten, Mailinglisten und Unzustellbarkeitsmeldungen werden ebenfalls ignoriert. Der Agent antwortet nur an die Adresse, von der die E-Mail kam, und nie an jemand anderen.",
     "source": "content/docs/de/email-agent.mdx#wer-schreiben-kann"
@@ -602,7 +594,7 @@
   {
     "id": "docs:email-agent#ein-quick-check-per-e-mail-1",
     "lang": "de",
-    "title": "E-Mail-Agent · Ein Quick Check per E-Mail",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Ein Quick Check per E-Mail",
     "url": "/de/docs/email-agent#ein-quick-check-per-e-mail",
     "text": "1. Zuerst fragt der Agent, welches Modul Sie möchten, 1 Quick Check, 2 Business Plan oder 3 beides, und ob Sie eine Projektdatei zum Import im Dashboard möchten, ja oder nein. Eine kurze Antwort wie „1, yes“ oder „both, no“ genügt, und Sie können es auch in eigenen Worten schreiben.\n2. Für einen Quick Check sendet er eine nummerierte Liste von Fragen, jede mit einer Beispielantwort. Gefragt wird nach dem Projektnamen (optional), der Anzahl der Gebäude, der Fläche des Projektgebiets in m² (Hektar sind auch möglich), dem Gebäudemix nach Typ und Baualtersklasse (die Anteile müssen zusammen 100 % ergeben), den Energiequellen und ihrem Potenzial, ob PV vorhanden ist und, falls Sie sie kennen, nach dem Wärme- und Kältebedarf in kWh/a und der Netzlänge in m.\n3. Antworten Sie mit der Nummer der Frage, zum Beispiel „2: 40 Gebäude“. Sie können in mehreren E-Mails antworten und einen Wert auf dieselbe Weise oder in Worten korrigieren, zum Beispiel „Fläche auf 4 ha ändern“.\n4. Jede Antwort des Agenten führt auf, was er verstanden hat, was unklar ist und was noch fehlt.\n5. Wenn die erforderlichen Eingaben vollständig sind, erhalten Sie das Ergebnis.",
     "source": "content/docs/de/email-agent.mdx#ein-quick-check-per-e-mail"
@@ -610,7 +602,7 @@
   {
     "id": "docs:email-agent#ein-quick-check-per-e-mail-2",
     "lang": "de",
-    "title": "E-Mail-Agent · Ein Quick Check per E-Mail",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Ein Quick Check per E-Mail",
     "url": "/de/docs/email-agent#ein-quick-check-per-e-mail",
     "text": "Das Ergebnis berechnet der eigene Rechenkern des Quick Check von First Move, genau wie im Dashboard; die KI sammelt nur Ihre Eingaben. Die Seite Quick Check erklärt, wie das Ergebnis berechnet wird.",
     "source": "content/docs/de/email-agent.mdx#ein-quick-check-per-e-mail"
@@ -618,7 +610,7 @@
   {
     "id": "docs:email-agent#ein-business-plan-per-e-mail",
     "lang": "de",
-    "title": "E-Mail-Agent · Ein Business Plan per E-Mail",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Ein Business Plan per E-Mail",
     "url": "/de/docs/email-agent#ein-business-plan-per-e-mail",
     "text": "Für einen Business Plan geht der Agent die vier Schritte in je einer Runde durch: Chance, Geschäftslogik, Realitätscheck und Umsetzung. Jede Runde enthält die Leitfragen des Schritts und nennt die Beispielszenarien als Beispiele. Ihre Antworten werden in Ihren eigenen Worten übernommen. Wenn Sie beide Module wählen, zeigt der Business Plan die Zahlen des Quick Check schreibgeschützt an.\nDie Zusammenfassung führt die ausgefüllten Abschnitte, die kritischen Annahmen, die Risiken und die inoffizielle Checkliste zur Pitch-Vollständigkeit auf. Die Seite Business Plan erklärt die Schritte.",
     "source": "content/docs/de/email-agent.mdx#ein-business-plan-per-e-mail"
@@ -626,7 +618,7 @@
   {
     "id": "docs:email-agent#dateien-an-eine-e-mail-anhangen",
     "lang": "de",
-    "title": "E-Mail-Agent · Dateien an eine E-Mail anhängen",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Dateien an eine E-Mail anhängen",
     "url": "/de/docs/email-agent#dateien-an-eine-e-mail-anhangen",
     "text": "Statt die Fragen zu beantworten, können Sie Dokumente anhängen, und der Agent liest sie im Hintergrund:\n- Dateien im Format PDF, Word (.docx), Excel (.xlsx), CSV, Markdown und Text;\n- eine Projektdatei von First Move (.firstmove.json), die unverändert importiert wird;\n- bis zu 5 Dateien pro E-Mail, 10 MB pro Datei und 20 MB insgesamt; von einem PDF werden die ersten 60 Seiten gelesen.\nEine Datei, die der Agent nicht lesen kann, wird übersprungen, und die Antwort nennt sie. Jede Datei wird außerdem auf versteckte Anweisungen geprüft. Eine Datei, die versucht, den Assistenten zu manipulieren, wird übersprungen, aber nicht gegen Sie gewertet, weil Menschen Dokumente weiterleiten, die sie nicht selbst geschrieben haben.",
     "source": "content/docs/de/email-agent.mdx#dateien-an-eine-e-mail-anhangen"
@@ -634,7 +626,7 @@
   {
     "id": "docs:email-agent#ergebnisse-und-die-projektdatei",
     "lang": "de",
-    "title": "E-Mail-Agent · Ergebnisse und die Projektdatei",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Ergebnisse und die Projektdatei",
     "url": "/de/docs/email-agent#ergebnisse-und-die-projektdatei",
     "text": "Das Ergebnis des Quick Check kommt als E-Mail im Stil von First Move, mit einer Fassung in reinem Text: das Gesamtergebnis und seine wichtigsten Einflussfaktoren, die Kennzahlen, die Annahmen und wie die Zahlen berechnet wurden, die verwendeten Eingaben und der Hinweis, dass es sich um ein Screening handelt, nicht um eine Machbarkeitsstudie. Ein Business Plan kommt als Zusammenfassung derselben Art. Einen Bericht als PDF gibt es noch nicht.\nWenn Sie eine Projektdatei angefordert haben, ist eine Datei .firstmove.json angehängt. Importieren Sie sie im Dashboard, um dort weiterzuarbeiten; die per E-Mail gesammelten Werte tragen eine KI-Kennzeichnung. Sie können die Datei auch später anfordern, indem Sie „file“ schreiben.\nWeitere Antworten nach dem Ergebnis aktualisieren es, und der Agent sendet es erneut. Schreiben Sie „new“, um neu zu beginnen, oder „stop“, um die Unterhaltung zu beenden und zu löschen.",
     "source": "content/docs/de/email-agent.mdx#ergebnisse-und-die-projektdatei"
@@ -642,7 +634,7 @@
   {
     "id": "docs:email-agent#die-regeln",
     "lang": "de",
-    "title": "E-Mail-Agent · Die Regeln",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Die Regeln",
     "url": "/de/docs/email-agent#die-regeln",
     "text": "Das Postfach ist für Fragen zu First Move und zu Fernwärme und -kälte der 5. Generation gedacht sowie für Ihren Quick Check und Ihren Business Plan. Grüße und Dank sind in Ordnung.\n- Bleiben Sie beim Thema. Auf eine erste E-Mail ohne Themenbezug folgt ein Hinweis. Nach einer zweiten pausiert das Postfach für Sie 30 Tage lang.\n- Kein Missbrauch. Versuche, den Assistenten zu manipulieren, seine Anweisungen offenzulegen oder ihn dazu zu bringen, anderen Personen E-Mails zu schreiben, Belästigung sowie Betrug, Phishing, Malware oder Spam führen zur Sperrung des Absenders. Sie erhalten eine Mitteilung, und der Betreiber erfährt, was geschehen ist.\n- Nach einer Pause oder einer Sperre antwortet der Agent nicht.\nWenn der Agent nicht sicher ist, ob eine E-Mail Missbrauch ist, wertet er sie als Hinweis und nicht als Sperre.",
     "source": "content/docs/de/email-agent.mdx#die-regeln"
@@ -650,17 +642,17 @@
   {
     "id": "docs:email-agent#wie-lange-daten-aufbewahrt-werden",
     "lang": "de",
-    "title": "E-Mail-Agent · Wie lange Daten aufbewahrt werden",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Wie lange Daten aufbewahrt werden",
     "url": "/de/docs/email-agent#wie-lange-daten-aufbewahrt-werden",
-    "text": "- Eine unbestätigte erste Nachricht wartet 7 Tage auf Ihre Bestätigung.\n- Die Unterhaltung: 30 Tage nach Ihrer letzten Nachricht.\n- Ein Hinweis: 90 Tage. Eine Pause: 30 Tage. Eine Sperre: bis wir sie löschen.\n- Ihre Bestätigung: 12 Monate nach Ihrer letzten Nachricht.\nFür diese Einträge wird Ihre Adresse nur als Hashwert gespeichert, und die Unterhaltung und die Liste der wartenden Nachrichten werden verschlüsselt gespeichert. Die E-Mails selbst bleiben 30 Tage bei unserem E-Mail-Anbieter. Unsere E-Mails enthalten ein minimales Tracking von Öffnungen und Klicks (E-Mail-Tracking). Die Einzelheiten stehen in der Datenschutzerklärung.",
+    "text": "- Eine unbestätigte erste Nachricht wartet 7 Tage auf Ihre Bestätigung.\n- Die Unterhaltung: 30 Tage nach Ihrer letzten Nachricht.\n- Ein Hinweis: 90 Tage. Eine Pause: 30 Tage. Eine Sperre: bis wir sie löschen.\n- Ihre Bestätigung: 12 Monate nach Ihrer letzten Nachricht.\nFür diese Einträge wird Ihre Adresse nur als Hashwert gespeichert, und die Unterhaltung und die Liste der wartenden Nachrichten werden verschlüsselt gespeichert. Die E-Mails selbst bleiben 30 Tage beim E-Mail-Anbieter. Die E-Mails des Agenten enthalten ein minimales Tracking von Öffnungen und Klicks.",
     "source": "content/docs/de/email-agent.mdx#wie-lange-daten-aufbewahrt-werden"
   },
   {
     "id": "docs:email-agent#wer-ihre-e-mail-verarbeitet",
     "lang": "de",
-    "title": "E-Mail-Agent · Wer Ihre E-Mail verarbeitet",
+    "title": "E-Mail-Agent (derzeit inaktiv) · Wer Ihre E-Mail verarbeitet",
     "url": "/de/docs/email-agent#wer-ihre-e-mail-verarbeitet",
-    "text": "Für die Antwort verarbeiten diese Dienstleister Ihre E-Mail und ihre Anhänge: Resend für E-Mails, Vercel für die Funktionen, die Workflows und das AI Gateway, TypeSafe AI für Jev, ein Entscheidungsmodell, das jede E-Mail auf Themenbezug und Missbrauch prüft, Anthropic für Claude Haiku, das die E-Mail liest und die Antwort schreibt, und Upstash für die verschlüsselten Einträge. Die Datenschutzerklärung nennt sie mit ihren Standorten und Garantien.",
+    "text": "Sobald der Agent in Betrieb ist, verarbeiten diese Dienstleister Ihre E-Mail und ihre Anhänge, damit er antworten kann: Resend für E-Mails, Cloudflare für die Funktionen, die Workflows, die verschlüsselten Einträge und das AI Gateway, TypeSafe AI für Jev, ein Entscheidungsmodell, das jede E-Mail auf Themenbezug und Missbrauch prüft, und Anthropic für Claude Haiku, das die E-Mail liest und die Antwort schreibt. Vorher wird die Datenschutzerklärung sie mit ihren Standorten und Garantien nennen.",
     "source": "content/docs/de/email-agent.mdx#wer-ihre-e-mail-verarbeitet"
   },
   {
@@ -700,7 +692,7 @@
     "lang": "de",
     "title": "Einführung · Weiterlesen",
     "url": "/de/docs#weiterlesen",
-    "text": "- Was ist 5GDHC?: die Idee hinter den Netzen, wo sie passen und wo nicht.\n- Quick Check: jede Eingabe, wie das Ergebnis berechnet wird und was es bedeutet.\n- Business Plan: die vier Schritte, die Beispielszenarien und die Checkliste zur Pitch-Vollständigkeit.\n- KI-Plan-Score: die optionale KI-Einschätzung, wie solide Ihr geschriebener Business Plan ist, mit Ihrem eigenen Schlüssel.\n- Daten und Datenschutz: wo Ihre Projekte liegen, Export, Import und das Löschen von Daten.\n- KI-Assistent: der optionale Assistent im Dashboard, mit Ihrem eigenen Schlüssel.\n- E-Mail-Agent: ein Quick Check oder ein Business Plan per E-Mail.",
+    "text": "- Was ist 5GDHC?: die Idee hinter den Netzen, wo sie passen und wo nicht.\n- Quick Check: jede Eingabe, wie das Ergebnis berechnet wird und was es bedeutet.\n- Business Plan: die vier Schritte, die Beispielszenarien und die Checkliste zur Pitch-Vollständigkeit.\n- KI-Plan-Score: die optionale KI-Einschätzung, wie solide Ihr geschriebener Business Plan ist, mit Ihrem eigenen Schlüssel.\n- Daten und Datenschutz: wo Ihre Projekte liegen, Export, Import und das Löschen von Daten.\n- KI-Assistent: der optionale Assistent im Dashboard, mit Ihrem eigenen Schlüssel.\n- E-Mail-Agent: ein Quick Check oder ein Business Plan per E-Mail, derzeit inaktiv.",
     "source": "content/docs/de/index.mdx#weiterlesen"
   },
   {

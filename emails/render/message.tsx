@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { MessageEmail } from "../message-email"
 import type { MailMessage } from "../model"
 import { renderEmail, type RenderedEmail } from "./email"

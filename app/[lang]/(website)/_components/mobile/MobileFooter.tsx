@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/link/link'
 import { ArrowUp } from 'lucide-react'
 import { LegalLinks } from '@/components/site-footer/legal-links'
 import { docHref } from '@/lib/docs/pages'

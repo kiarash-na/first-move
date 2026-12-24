@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Section } from "@/emails/model"
 import type { Proposal } from "@/lib/ai/extract/propose"
 import type { FileReport } from "../attachments/read"

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, OctagonAlertIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { dealBreaker } from "@/lib/dashboard/overview"
 import { dashboardHref } from "@/lib/dashboard/routes"

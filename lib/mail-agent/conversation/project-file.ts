@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Project } from "@/lib/project"
 import { buildExport } from "@/lib/storage/export"
 import type { ReplyAttachment } from "../outbound/send"

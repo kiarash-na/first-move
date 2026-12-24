@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest"
  * operators U+2061–2064 (generated equations).
  */
 const ROOT = __dirname
-const SKIP = new Set(["node_modules", ".next", ".claude", ".git", ".swc", "coverage", "test-results", "playwright-report", "00_originals"])
+const SKIP = new Set(["node_modules", ".cloudflare", ".wrangler", ".claude", ".git", "coverage", "test-results", "playwright-report", "00_originals"])
 const SOURCE = /\.(ts|tsx|js|mjs|cjs|json|md|mdx|css|yaml|yml)$/
 const HIDDEN =
   /(?![\u{2061}-\u{2064}])\p{Cf}|\p{Co}|[\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}\u{34F}\u{115F}\u{1160}\u{3164}\u{FFA0}\u{2028}\u{2029}]|(?![\n\r\t])\p{Cc}/gu

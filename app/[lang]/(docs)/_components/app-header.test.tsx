@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import en from "@/dictionaries/en/common.json"
 import { AppHeader } from "./app-header"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/docs" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/docs" }))
 
 describe("AppHeader", () => {
   it("renders brand, extra actions, language switch and theme toggle", () => {

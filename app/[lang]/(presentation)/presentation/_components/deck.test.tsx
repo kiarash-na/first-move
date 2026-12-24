@@ -6,7 +6,7 @@ import { DECK_BOOT_STYLE_ID } from "@/lib/presentation/boot"
 import { Deck, type DeckSlide } from "./deck"
 import { useDeck } from "./deck-context"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/presentation" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/presentation" }))
 
 function Jump() {
   const { goTo } = useDeck()

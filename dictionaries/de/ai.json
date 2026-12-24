@@ -5,12 +5,12 @@
   },
   "title": "KI-Transparenz",
   "intro": "Diese Seite erklärt, wo First Move künstliche Intelligenz (KI) einsetzt und wo nicht, wie der KI-Plan-Score und die weiteren optionalen KI-Funktionen arbeiten, wie wir sie nach der KI-Verordnung der EU (Verordnung (EU) 2024/1689, „KI-VO“) einstufen und was Sie prüfen sollten, wenn Sie sie nutzen.",
-  "updated": "2026-10-25",
-  "version": "1.3",
+  "updated": "2026-12-24",
+  "version": "1.4",
   "status": {
     "planned": "Die auf dieser Seite beschriebenen KI-Funktionen der App sind noch nicht verfügbar, und die App First Move enthält derzeit kein KI-System. Diese Seite erklärt, wie die Funktionen arbeiten werden, sobald sie freigegeben sind.",
     "score": "Der KI-Plan-Score ist verfügbar: eine optionale KI-Bewertung Ihres Business Plans, die nur läuft, wenn Sie sie starten, mit Ihrem eigenen Schlüssel für das Vercel AI Gateway. Die beiden anderen auf dieser Seite beschriebenen KI-Funktionen der App, Fragen zu Ihrem Projekt und Werte aus Ihren Dokumenten, sind noch nicht verfügbar; diese Seite erklärt, wie sie arbeiten werden, sobald sie freigegeben sind.",
-    "live": "Die auf dieser Seite beschriebenen KI-Funktionen sind verfügbar. Sie sind optional, bleiben ausgeschaltet, bis Sie sie einrichten, und laufen nur, wenn Sie sie nutzen."
+    "live": "Die auf dieser Seite beschriebenen KI-Funktionen der App sind verfügbar. Sie sind optional, bleiben ausgeschaltet, bis Sie sie einrichten, und laufen nur, wenn Sie sie nutzen."
   },
   "sections": [
     {
@@ -20,7 +20,7 @@
         "Diese Seite betrifft vier Einsatzbereiche von KI:",
         "- den KI-Plan-Score, eine optionale KI-Bewertung des Business Plans, die schon verfügbar ist, beschrieben unter [Der KI-Plan-Score](#plan-score);",
         "- die weiteren optionalen KI-Funktionen der App First Move, beschrieben unter [Was die KI-Funktionen tun](#functions);",
-        "- die E-Mail-Adresse {{operator.emailAgent}}, die von einem KI-System beantwortet wird, beschrieben unter [KI-beantwortete E-Mails](#ai-email);",
+        "- das KI-Postfach {{operator.emailAgent}}, das derzeit nicht in Betrieb ist, beschrieben unter [Das KI-Postfach](#ai-email);",
         "- unseren eigenen Einsatz von KI-Werkzeugen bei der Entwicklung von First Move, beschrieben unter [Verantwortungsvoller KI-Einsatz](#responsible-ai).",
         "Die Ergebnisse des Quick Check und die Pitch-Vollständigkeit des Business Plans werden nicht von KI erzeugt. Sie beruhen auf deterministischen Berechnungen, etwa veröffentlichten Gleichungen und Standardtabellen, die bei gleichen Eingaben stets dasselbe Ergebnis liefern. Das gilt unabhängig davon, ob Sie die KI-Funktionen nutzen. Der KI-Plan-Score ist eine separate KI-Einschätzung daneben und ändert keines dieser Ergebnisse.",
         "Der Statushinweis auf dieser Seite zeigt, welche KI-Funktionen heute verfügbar sind. Der übrige Text beschreibt, wie sie arbeiten, wenn sie verfügbar sind."
@@ -105,7 +105,7 @@
         "- **KI-Vorschläge bleiben erkennbar.** Ein von der KI vorgeschlagener Wert wird als KI-Vorschlag angezeigt und in den Projektdaten als KI-Vorschlag erfasst.",
         "- **Der KI-Plan-Score ist gekennzeichnet (Art. 50 Abs. 2).** Der Score, sein Bericht und seine Vorschläge sind überall, wo sie erscheinen, als KI-generiert gekennzeichnet, und die Projektdaten, auch in einem Export, halten sie in einem eigenen Abschnitt fest, der die erzeugenden Modelle nennt, sodass sie auch in maschinenlesbarer Form erkennbar bleiben.",
         "- **Die Funktionen werden erklärt.** Diese Seite und die Hinweise in der App erklären, was die KI tut und wo ihre Grenzen liegen (siehe [Grenzen der KI](#limits)).",
-        "Unabhängig von den Funktionen der App ist das Postfach {{operator.emailAgent}} als KI-beantwortet offengelegt (Art. 50 Abs. 1); siehe [KI-beantwortete E-Mails](#ai-email).",
+        "Das KI-Postfach ist derzeit nicht in Betrieb; siehe [Das KI-Postfach](#ai-email).",
         "Einige Pflichten treffen Sie als Betreiber. Veröffentlichen Sie von der KI erzeugten Text, um die Öffentlichkeit über Angelegenheiten von öffentlichem Interesse zu informieren, etwa in einer öffentlichen Bekanntmachung oder einer Pressemitteilung, müssen Sie offenlegen, dass der Text von KI erzeugt wurde. Das gilt nicht, wenn ein Mensch den Text überprüft oder redaktionell bearbeitet hat und eine Person oder Organisation die redaktionelle Verantwortung für die Veröffentlichung trägt (Art. 50 Abs. 4). Die Pflichten für Systeme zur Emotionserkennung und zur biometrischen Kategorisierung (Art. 50 Abs. 3) entstehen nicht, weil First Move keines von beiden einsetzt."
       ]
     },
@@ -169,16 +169,11 @@
     },
     {
       "id": "ai-email",
-      "heading": "KI-beantwortete E-Mails",
+      "heading": "Das KI-Postfach",
       "body": [
-        "Nachrichten an [{{operator.emailAgent}}](mailto:{{operator.emailAgent}}) werden von einem KI-System beantwortet. Wir weisen hier und im [Impressum](/imprint) darauf hin, damit Sie schon vor dem Schreiben wissen, dass Sie mit einem KI-System zu tun haben (Art. 50 Abs. 1). Dieses Postfach ist von den KI-Funktionen der App getrennt und hängt nicht von ihnen ab.",
-        "- Antworten von dieser Adresse werden von einem KI-System verfasst und können falsch sein.",
-        "- Sie sind keine rechtsverbindlichen Erklärungen und binden niemanden, weder uns noch Sie.",
-        "- Um eine Antwort vorzubereiten, verarbeiten neben unserem E-Mail-Anbieter {{mail.name}} die in der [Datenschutzerklärung](/privacy#email) genannten KI-Dienstleister Ihre Nachricht und ihre Anhänge: Ein Entscheidungsmodell (Jev von TypeSafe AI) prüft Themenbezug und Missbrauch, und Claude Haiku von Anthropic, über das Vercel AI Gateway abgerufen, verfasst die Antwort. Die Ergebnisse des Quick Check stammen aus der Berechnung von First Move, nicht von der KI.",
-        "- Wenn Sie zum ersten Mal schreiben, bestätigen Sie einmal über einen Link; vorher wird nichts von KI verarbeitet. Mit der Bestätigung akzeptieren Sie die [Nutzungsbedingungen](/terms) und E-Mails zu Ihrer Anfrage, ohne Werbung.",
-        "- Bleiben Sie beim Thema: Auf eine erste Nachricht ohne Themenbezug folgt ein Hinweis, nach einer zweiten pausiert das Postfach für Sie 30 Tage. Versuche, den Assistenten zu manipulieren, Belästigung und anderer Missbrauch führen zur Sperrung des Absenders, und wir werden darüber informiert.",
-        "- Antworten werden automatisch versendet; ein Mensch prüft sie nicht. Unsere E-Mails enthalten ein minimales Tracking ([E-Mail-Tracking](/privacy#email-tracking)).",
-        "> Für Datenschutzanfragen, rechtliche Angelegenheiten und alles Vertrauliche schreiben Sie an [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}); diese Adresse liest ein Mensch. Anfragen zur Ausübung Ihrer Datenschutzrechte müssen an diese Adresse gehen."
+        "First Move hat ein Postfach, das ein KI-System beantworten kann: {{operator.emailAgent}}. Es ist derzeit nicht in Betrieb: Kein KI-System liest oder beantwortet Nachrichten, die dorthin gesendet werden. Was mit einer E-Mail geschieht, die trotzdem eingeht, beschreibt die [Datenschutzerklärung](/privacy#email).",
+        "Bevor das Postfach in Betrieb geht, werden diese Seite, das [Impressum](/imprint) und die [Datenschutzerklärung](/privacy#email) angeben, dass ein KI-System es beantwortet und welche Anbieter beteiligt sind, damit Sie es schon vor dem Schreiben wissen (Art. 50 Abs. 1). Das Postfach ist von den KI-Funktionen der App getrennt und hängt nicht von ihnen ab.",
+        "> Für Datenschutzanfragen, rechtliche Angelegenheiten und alles Weitere schreiben Sie an [{{operator.email}}](mailto:{{operator.email}})."
       ]
     },
     {
@@ -194,7 +189,7 @@
       "id": "concerns",
       "heading": "Fragen und Anliegen",
       "body": [
-        "Wenn eine KI-Ausgabe nicht gekennzeichnet war, eine Funktion anders arbeitet als auf dieser Seite beschrieben oder Sie ein anderes Anliegen dazu haben, wie First Move KI einsetzt, schreiben Sie an [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}). Diese Adresse liest ein Mensch.",
+        "Wenn eine KI-Ausgabe nicht gekennzeichnet war, eine Funktion anders arbeitet als auf dieser Seite beschrieben oder Sie ein anderes Anliegen dazu haben, wie First Move KI einsetzt, schreiben Sie an [{{operator.email}}](mailto:{{operator.email}}).",
         "Zu Ihren Datenschutzrechten, einschließlich des Rechts auf Beschwerde bei einer Aufsichtsbehörde, siehe die [Datenschutzerklärung](/privacy#rights).",
         "Der Code von First Move ist unter [{{repo.url}}]({{repo.url}}) öffentlich, sodass Sie nachvollziehen können, wie First Move arbeitet."
       ]

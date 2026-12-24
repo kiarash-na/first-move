@@ -16,8 +16,12 @@ function FakeContent(props: MDXProps) {
   return <h1>Fake page</h1>
 }
 
+/** As the route leaves it: loaded before the page renders. */
+const loaded = Object.assign(Promise.resolve(FakeContent), { status: "fulfilled", value: FakeContent })
+
 vi.mock("./doc-content", () => ({
-  loadDocContent: async (_slug: string, lang: string) => ({ Content: FakeContent, lang: content.englishOnly ? "en" : lang }),
+  contentLanguage: (_slug: string, lang: string) => (content.englishOnly ? "en" : lang),
+  loadDocContent: () => loaded,
 }))
 
 afterEach(() => {
@@ -25,8 +29,8 @@ afterEach(() => {
 })
 
 describe("DocsArticle", () => {
-  it("renders the page content with the docs components and the pager", async () => {
-    render(await DocsArticle({ slug: "quick-check", lang: "en", copy: en, live: false }))
+  it("renders the page content with the docs components and the pager", () => {
+    render(<DocsArticle slug="quick-check" lang="en" copy={en} live={false} />)
     expect(screen.getByRole("heading", { level: 1, name: "Fake page" })).toBeInTheDocument()
     expect(screen.queryByRole("note")).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 }).parentElement).not.toHaveAttribute("lang")
@@ -36,23 +40,23 @@ describe("DocsArticle", () => {
   })
 
   it("shows the German page on a German route, without a note or a lang attribute", async () => {
-    render(await DocsArticle({ slug: "quick-check", lang: "de", copy: await getDictionary("de", "docs"), live: false }))
+    render(<DocsArticle slug="quick-check" lang="de" copy={await getDictionary("de", "docs")} live={false} />)
     expect(screen.queryByRole("note")).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 }).parentElement).not.toHaveAttribute("lang")
     const pager = screen.getByRole("navigation", { name: de.pager.label })
     expect(pager).toContainElement(screen.getByRole("link", { name: `${de.pager.next} ${de.pages["business-plan"].title}` }))
   })
 
-  it("shows the English page on a German route when the page has no German file, with a note and lang=en", async () => {
+  it("shows the English page on a German route when the page has no German file, with a note and lang=en", () => {
     content.englishOnly = true
-    render(await DocsArticle({ slug: "index", lang: "de", copy: en, live: false }))
+    render(<DocsArticle slug="index" lang="de" copy={en} live={false} />)
     expect(screen.getByRole("note")).toHaveTextContent(en.page.englishOnly)
     expect(screen.getByRole("heading", { level: 1 }).parentElement).toHaveAttribute("lang", "en")
   })
 
   it("writes that note in German, as only German readers see it", async () => {
     content.englishOnly = true
-    render(await DocsArticle({ slug: "index", lang: "de", copy: await getDictionary("de", "docs"), live: false }))
+    render(<DocsArticle slug="index" lang="de" copy={await getDictionary("de", "docs")} live={false} />)
     expect(screen.getByRole("note")).toHaveTextContent(de.page.englishOnly)
     expect(de.page.englishOnly).not.toBe(en.page.englishOnly)
   })

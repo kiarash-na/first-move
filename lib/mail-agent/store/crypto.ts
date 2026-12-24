@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 const VERSION = "v1"
 const IV_BYTES = 12

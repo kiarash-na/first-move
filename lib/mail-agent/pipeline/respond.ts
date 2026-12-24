@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { parseReply } from "../conversation/commands"
 import { loadOutbox } from "../conversation/outbox"
 import { planTurn } from "../conversation/plan-turn"

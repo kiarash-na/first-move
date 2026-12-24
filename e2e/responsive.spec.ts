@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 import { openExample, PROJECT_PAGES, settle } from "./support/session"
 

@@ -9,11 +9,11 @@ import { inRail, testRail } from "../test-utils/rail"
 import { revealActiveLink } from "./reveal-active-link"
 import { SidebarContent } from "./sidebar-content"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/dashboard" }))
 // Records when the current page's link is revealed; jsdom has no layout to scroll.
 vi.mock("./reveal-active-link", () => ({ revealActiveLink: vi.fn() }))
 // Records the prefetch prop, which the real Link does not put in the DOM.
-vi.mock("next/link", () => ({
+vi.mock("@/components/link/link", () => ({
   default: ({ prefetch, ...props }: ComponentProps<"a"> & { prefetch?: boolean | null }) => (
     <a data-prefetch={String(prefetch)} {...props} />
   ),

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./support/test"
 
 test.describe("start screen (PLAN-DASH-07 verification)", () => {
   test("open an example, reload, land on the start screen and continue", async ({ page }) => {

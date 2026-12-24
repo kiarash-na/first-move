@@ -1,6 +1,6 @@
-import type { Metadata } from "next"
-
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/locales"
+import type { PageMetadata } from "./page-metadata"
+import { SHARE_IMAGE_SIZE, shareImageUrl } from "./share-image"
 import { siteUrl } from "./site"
 
 /** Absolute URL of a public path in one locale: ("de", "/docs") → "https://www.firstmove.energy/de/docs". */
@@ -17,21 +17,17 @@ export function localizedLanguages(path: string): Record<string, string> {
 }
 
 /** Canonical and hreflang links of a public page (D-19): the page itself, in its own language. */
-export function localizedAlternates(lang: Locale, path: string): Metadata["alternates"] {
+export function localizedAlternates(lang: Locale, path: string): NonNullable<PageMetadata["alternates"]> {
   return { canonical: localizedUrl(lang, path), languages: localizedLanguages(path) }
 }
 
 /**
- * The metadata every public page shares: metadataBase so relative image URLs resolve, the
- * canonical and hreflang links, and the Open Graph and Twitter card shells. og:title and
- * og:description stay unset on purpose — Next inherits them from the page's title (template
- * applied) and description, and the Twitter card inherits its image from Open Graph.
- * The image is referenced explicitly: the opengraph-image file convention does not attach to
- * pages across the route groups of the multiple root layouts, so its URL is named here.
+ * The metadata every public page shares: the canonical and hreflang links, and the Open Graph and
+ * Twitter card shells. The cards take their title, description and image from the page itself
+ * (`resolveHead`), so none is set here twice.
  */
-export function publicMetadata(lang: Locale, path: string, siteName: string): Metadata {
+export function publicMetadata(lang: Locale, path: string, siteName: string): PageMetadata {
   return {
-    metadataBase: new URL(siteUrl()),
     alternates: localizedAlternates(lang, path),
     openGraph: {
       type: "website",
@@ -39,7 +35,7 @@ export function publicMetadata(lang: Locale, path: string, siteName: string): Me
       url: localizedUrl(lang, path),
       locale: lang === "de" ? "de_DE" : "en_US",
       alternateLocale: lang === "de" ? "en_US" : "de_DE",
-      images: [{ url: `/${lang}/opengraph-image`, width: 1200, height: 630, alt: siteName }],
+      images: [{ url: shareImageUrl(lang), ...SHARE_IMAGE_SIZE, alt: siteName }],
     },
     twitter: { card: "summary_large_image" },
   }

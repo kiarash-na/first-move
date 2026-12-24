@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, PlayIcon, RotateCcwIcon, SquareStopIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 import { useMemo } from "react"
 
 import { Button } from "@/components/ui/button"

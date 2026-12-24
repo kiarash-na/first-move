@@ -11,8 +11,9 @@ import { GATES, RESUMED_GATES, runGates } from "../gates/run-gates"
 import { decisionModel } from "../guard/model"
 import { resendTransport, type MailTransport } from "../inbound/transport"
 import { relayToPerson } from "../relay/relay"
-import { createRedisStore } from "../store/redis"
-import type { MailStore } from "../store/store"
+import { createD1Store } from "../store/d1"
+import { localD1 } from "../store/test-utils/local-d1"
+import { restAi } from "../test-utils/rest-ai"
 import { anthropicTextModel } from "../text/anthropic"
 import { act } from "./act"
 import { askConsent } from "./ask-consent"
@@ -28,35 +29,13 @@ import type { InboundInput, MailDeps } from "./types"
  * `MAIL_AGENT_LIVE_PIPELINE=1 pnpm vitest run --silent=false lib/mail-agent/pipeline/pipeline.live.test.ts`
  * with the agent's variables set. It sends a handful of test emails between the project's own
  * addresses only (human@ → agent@, the agent's replies to human@, one hand-off to the admin
- * address), keeps every store key under a test prefix and deletes them at the end, and prints
- * codes only. The sender is our own human@, which the loop gate drops in production; this run
+ * address), keeps its records in a database on this machine that is gone afterwards, and prints
+ * codes only. The models are asked over Cloudflare's REST API (`restAi`). The sender is our own human@, which the loop gate drops in production; this run
  * checks that, then runs every other gate.
  */
 const env = readMailAgentEnv(process.env)
-const live = process.env.MAIL_AGENT_LIVE_PIPELINE === "1" && env.status !== "incomplete"
-
-/** Every key under a test prefix, remembered for the cleanup. */
-function prefixed(store: MailStore, prefix: string) {
-  const touched = new Set<string>()
-  const key = (name: string) => {
-    touched.add(`${prefix}${name}`)
-    return `${prefix}${name}`
-  }
-  const wrapped: MailStore = {
-    get: (name) => store.get(key(name)),
-    set: (name, value, options) => store.set(key(name), value, options),
-    getdel: (name) => store.getdel(key(name)),
-    compareAndDelete: (name, expected) => store.compareAndDelete(key(name), expected),
-    del: (name) => store.del(key(name)),
-    incr: (name, ttlMs, by) => store.incr(key(name), ttlMs, by),
-    expire: (name, ttlMs) => store.expire(key(name), ttlMs),
-  }
-  const cleanup = async () => {
-    for (const name of touched) await store.del(name)
-    return touched.size
-  }
-  return { store: wrapped, cleanup }
-}
+const ai = restAi(process.env)
+const live = process.env.MAIL_AGENT_LIVE_PIPELINE === "1" && env.status !== "incomplete" && ai !== null
 
 /** The transport, recording what the agent sends, so the run can read its own confirm link. */
 function recording(transport: MailTransport) {
@@ -75,20 +54,20 @@ function recording(transport: MailTransport) {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 describe.skipIf(!live)("email agent end to end (live)", () => {
-  it("consent, guard, extraction, the engine's result, hand-off and stop, on Resend, Upstash and the AI Gateway", async () => {
+  it("consent, guard, extraction, the engine's result, hand-off and stop, on Resend and the AI Gateway", async () => {
     if (env.status === "incomplete") return
     const config = env.config
     const run = `a07-${Date.now()}`
     const resend = new Resend(config.resend.apiKey)
-    const kv = createRedisStore(config.store)
-    const { store, cleanup } = prefixed(kv, `fm:test:${run}:`)
+    const { db, dispose } = await localD1()
+    const store = createD1Store(db)
     const { transport, texts, files, forwarded } = recording(resendTransport(config.resend.apiKey))
     const deps: MailDeps = {
       config,
       store,
       transport,
-      decisionModel: decisionModel(config),
-      textModel: anthropicTextModel({ apiKey: config.gateway.apiKey, model: config.gateway.textModel }),
+      decisionModel: decisionModel(ai!, config),
+      textModel: anthropicTextModel(ai!, config),
     }
     const report: Record<string, unknown> = { run }
     const humanInbox = (await resend.inboxes.get(OPERATOR.emailHuman)).data?.id ?? null
@@ -182,7 +161,7 @@ describe.skipIf(!live)("email agent end to end (live)", () => {
       }
       report.relayOtherInbox = await relayToPerson({ config, store, transport }, { emailId: `${run}-other`, threadId: first.threadId, inboxId: config.resend.agentInboxId }, Date.now())
     } finally {
-      report.keysDeleted = await cleanup()
+      await dispose()
       console.log(JSON.stringify(report))
     }
     expect(report).toMatchObject({ dmarc: "pass", loopGateInProduction: "drop", first: "consent-asked", confirm: 200, resumed: ["results"], resultHasFile: true, handoff: "handoff", forwarded: 1, stop: "stopped", relayOfAgentReply: "loop", relayOtherInbox: "other-inbox" })

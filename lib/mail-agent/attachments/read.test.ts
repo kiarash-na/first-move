@@ -7,6 +7,7 @@ import { projectWith, QUICK_CHECK_ANSWERS } from "../conversation/test-utils/pro
 import { testConfig, testEmail } from "../gates/test-utils/context"
 import { mockJev } from "../guard/test-utils/jev"
 import { fakeTransport } from "../inbound/test-utils/fake-transport"
+import { keys } from "../store/keys"
 import { createMemoryStore } from "../store/memory-store"
 import { spentToday } from "../store/budget"
 import { readAttachments } from "./read"
@@ -101,5 +102,51 @@ describe("readAttachments", () => {
     const { deps, attach } = setup("fail")
     const read = await readAttachments(deps, testEmail({ attachments: [attach("a.txt", text("Heat pumps"))] }), NOW)
     expect(read.reports).toEqual([{ name: "a.txt", status: "skipped", reason: "unchecked" }])
+  })
+})
+
+describe("readAttachments when a file ends the run (out of memory)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "info").mockImplementation(() => {})
+  })
+
+  const threeFiles = ({ attach }: ReturnType<typeof setup>) => testEmail({ attachments: [attach("a.txt", text("42 buildings")), attach("huge.docx", text("x")), attach("c.txt", text("3.5 ha"))] })
+
+  /** A run that dies while reading `huge.docx`: nothing after that point ever happens, no `finally` either. */
+  async function dyingRun(deps: ReturnType<typeof setup>["deps"], email: ReturnType<typeof testEmail>, times: number) {
+    const transport = { ...deps.transport, getAttachment: (id: string, file: string, max: number) => (file === "att-2" ? new Promise<never>(() => {}) : deps.transport.getAttachment(id, file, max)) }
+    void readAttachments({ ...deps, transport }, email, NOW)
+    await vi.waitFor(async () => expect(await deps.store.get(keys.reading(email.id))).toBe(`1:${times}`))
+  }
+
+  it("answers without the file after two deaths, and names it", async () => {
+    const test = setup()
+    const email = threeFiles(test)
+    await dyingRun(test.deps, email, 1)
+    await dyingRun(test.deps, email, 2)
+    const expected = [
+      { name: "a.txt", status: "read" },
+      { name: "huge.docx", status: "skipped", reason: "zip-bomb" },
+      { name: "c.txt", status: "skipped", reason: "unchecked" },
+    ]
+    expect((await readAttachments(test.deps, email, NOW)).reports).toEqual(expected)
+    // The reply failed to go out: the next run does not try the file again.
+    expect((await readAttachments(test.deps, email, NOW)).reports).toEqual(expected)
+  })
+
+  it("gives a file a second try, because another email can end a run too", async () => {
+    const test = setup()
+    const email = threeFiles(test)
+    await dyingRun(test.deps, email, 1)
+    expect((await readAttachments(test.deps, email, NOW)).reports.map((report) => report.name)).toEqual(["a.txt", "huge.docx", "c.txt"])
+    expect(await test.store.get(keys.reading(email.id))).toBeNull()
+  })
+
+  it("does not count an error that was caught", async () => {
+    const test = setup()
+    const email = threeFiles(test)
+    const transport = { ...test.deps.transport, getAttachment: () => Promise.reject(new Error("Resend is down")) }
+    await expect(readAttachments({ ...test.deps, transport }, email, NOW)).rejects.toThrow("Resend is down")
+    expect(await test.store.get(keys.reading(email.id))).toBeNull()
   })
 })

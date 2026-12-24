@@ -8,7 +8,7 @@ import { testDictionaries } from "../test-utils/dictionaries"
 import { renderDashboard } from "../test-utils/render"
 import { Sidebar } from "./sidebar"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/dashboard/business-plan/opportunity" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/dashboard/business-plan/opportunity" }))
 
 const root = document.documentElement
 const tabs: TestTab[] = []

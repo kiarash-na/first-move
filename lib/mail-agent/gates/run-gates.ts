@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { blockedGate } from "./blocked"
 import { budgetGate } from "./budget"
 import { dmarcGate } from "./dmarc"

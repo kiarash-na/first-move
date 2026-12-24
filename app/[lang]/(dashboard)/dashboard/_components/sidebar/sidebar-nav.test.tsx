@@ -8,7 +8,7 @@ import { emptyProject, exampleProject, projectStore } from "../test-utils/projec
 import { inRail, testRail } from "../test-utils/rail"
 import { SidebarNav } from "./sidebar-nav"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/dashboard/overview" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/dashboard/overview" }))
 
 describe("SidebarNav (D-07)", () => {
   it("lists only the start link without an open project", () => {

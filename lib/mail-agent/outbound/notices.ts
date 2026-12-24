@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Accent, Section } from "@/emails/model"
 import { formatNumber } from "@/lib/i18n/format/number"
 import { getDictionary } from "@/lib/i18n/get-dictionary"

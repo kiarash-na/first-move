@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Block, Section, ValueRow } from "@/emails/model"
 import { isTextFilled } from "@/lib/business-plan/filled"
 import { pitchReadiness } from "@/lib/business-plan/readiness"

@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { fieldCatalogue, type CatalogueField, type FieldCatalogue } from "@/lib/ai/extract/field-catalogue"
 import { fieldLabel } from "@/lib/ai/extract/field-label"
 import { getField, QUICK_CHECK_STEPS, type BusinessPlanStep } from "@/lib/project"

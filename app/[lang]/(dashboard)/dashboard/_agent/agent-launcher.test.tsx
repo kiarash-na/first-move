@@ -6,7 +6,7 @@ import { KEYS } from "@/lib/assistant/keys/registry"
 import { AgentLauncher } from "./agent-launcher"
 import { assistantCopy, renderAgent } from "./test-utils/render"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
 
 afterEach(() => {
   vi.doUnmock("./panel/assistant-panel")

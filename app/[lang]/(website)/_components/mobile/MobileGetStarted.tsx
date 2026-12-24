@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/link/link'
 import { ArrowUpRight } from 'lucide-react'
 import { withLocale } from '@/lib/i18n/locale-path'
 import { RichText } from '../rich-text'

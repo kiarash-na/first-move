@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { BUSINESS_PLAN_STEPS, type BusinessPlanStep } from "@/lib/project"
 import type { AskedQuestion } from "../text/extract"
 import { bpQuestions, stepFields } from "./questions-bp"

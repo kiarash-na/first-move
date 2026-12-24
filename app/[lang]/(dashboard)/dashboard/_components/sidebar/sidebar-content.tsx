@@ -1,6 +1,6 @@
 "use client"
 
-import { usePathname } from "next/navigation"
+import { usePathname } from "@/lib/navigation"
 import { useEffect, useRef, type ReactNode } from "react"
 
 import { Brand } from "@/components/brand/brand"
@@ -55,7 +55,7 @@ export function SidebarContent({ onNavigate, footer }: { onNavigate?: () => void
         </RailTooltip>
       </div>
       <SidebarProject />
-      {/* `scrollbar-width` (Chrome and Edge 121, Safari 18.2) and the WebKit pseudo-element for the older browsers Next.js supports. */}
+      {/* `scrollbar-width` (Chrome and Edge 121, Safari 18.2) and the WebKit pseudo-element for the older supported browsers. */}
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto rail:scrollbar-none rail:[&::-webkit-scrollbar]:hidden">
         <SidebarNav onNavigate={onNavigate} />
       </div>

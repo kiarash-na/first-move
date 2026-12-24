@@ -1,6 +1,6 @@
 "use client"
 
-import { useRouter } from "next/navigation"
+import { useRouter } from "@/lib/navigation"
 import { useCallback, useMemo } from "react"
 import { toast } from "sonner"
 

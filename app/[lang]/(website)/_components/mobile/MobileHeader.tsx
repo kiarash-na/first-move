@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/link/link'
 import { ArrowDownRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { LanguageSwitch, type LanguageSwitchProps } from '@/components/language-switch/language-switch'

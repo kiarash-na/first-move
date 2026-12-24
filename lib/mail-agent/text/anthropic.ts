@@ -1,24 +1,25 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import Anthropic from "@anthropic-ai/sdk"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
+import type { Ai } from "@cloudflare/workers-types"
+import { askGateway } from "../ask-gateway"
+import type { MailAgentConfig } from "../env"
+import { logEvent } from "../log"
 import { addUsage, NO_USAGE, type StructuredRequest, type StructuredResult, type TextModel, type TokenUsage } from "./model"
 
-/** The AI Gateway's Anthropic Messages API (D-64). */
-export const GATEWAY_URL = "https://ai-gateway.vercel.sh"
-
-/**
- * Anthropic is the only processor behind the Gateway (D-64). No `zeroDataRetention`: with it
- * the Gateway skips the owner's BYOK key unless that key is marked ZDR-compliant.
- */
-export const GATEWAY_OPTIONS = { gateway: { only: ["anthropic"] } } as const
-
+/** Anthropic is the only processor behind the Gateway (D-64). */
+const PROVIDER = "anthropic"
 const TIMEOUT_MS = 60_000
 
-export interface AnthropicTextModelOptions {
-  apiKey: string
-  model: string
-  /** Injected in tests. */
-  fetch?: typeof fetch
+/**
+ * The SDK's requests, taken to the Worker's AI binding: nothing goes to an address, and there is
+ * no key. The binding gets the model apart from the rest of the message.
+ */
+function throughBinding(ai: Ai, gatewayId: string): typeof fetch {
+  return async (_, init) => {
+    const { model, ...input } = JSON.parse(String(init?.body)) as Record<string, unknown> & { model: string }
+    return askGateway(ai, { gatewayId, model, provider: PROVIDER, input, signal: init?.signal })
+  }
 }
 
 function usageOf(message: Anthropic.Message): TokenUsage {
@@ -27,15 +28,16 @@ function usageOf(message: Anthropic.Message): TokenUsage {
 }
 
 /**
- * Claude Haiku through the Vercel AI Gateway with the official SDK (D-52, D-64): structured
+ * Claude Haiku through the Worker's AI Gateway with the official SDK (D-52, D-64): structured
  * output from a Zod schema (`output_config.format`), effort `low`, no sampling parameters. The
  * stop reason is checked before the content: a refusal ends the call (the caller falls back to
  * a fixed text), a cut-off answer is tried once more with twice the tokens. Usage is returned in
  * every case, so the daily budget counts what was spent. Errors are results, never thrown.
  */
-export function anthropicTextModel({ apiKey, model, fetch }: AnthropicTextModelOptions): TextModel {
-  // `authToken: null` and an explicit `baseURL`: never pick up ANTHROPIC_* variables of the host.
-  const client = new Anthropic({ apiKey, authToken: null, baseURL: GATEWAY_URL, timeout: TIMEOUT_MS, maxRetries: 2, ...(fetch && { fetch }) })
+export function anthropicTextModel(ai: Ai, { gateway }: Pick<MailAgentConfig, "gateway">): TextModel {
+  const model = gateway.textModel
+  // Explicit values: never pick up ANTHROPIC_* variables of the host.
+  const client = new Anthropic({ apiKey: "none", authToken: null, baseURL: "https://api.anthropic.com", timeout: TIMEOUT_MS, maxRetries: 2, fetch: throughBinding(ai, gateway.id) })
   return {
     modelId: model,
     async structured<T>({ system, user, schema, maxTokens }: StructuredRequest<T>): Promise<StructuredResult<T>> {
@@ -45,16 +47,15 @@ export function anthropicTextModel({ apiKey, model, fetch }: AnthropicTextModelO
       for (let attempt = 0; attempt < 2; attempt++) {
         let message: Anthropic.Message
         try {
-          const params = {
+          message = await client.messages.create({
             model,
             max_tokens: limit,
             system,
             messages: [{ role: "user", content: user }],
             output_config: { effort: "low", format: { type: "json_schema", schema: format.schema } },
-            providerOptions: GATEWAY_OPTIONS,
-          } as Anthropic.MessageCreateParamsNonStreaming
-          message = await client.messages.create(params)
-        } catch {
+          })
+        } catch (error) {
+          logEvent("text-model", { status: error instanceof Anthropic.APIError ? (error.status ?? null) : null })
           return { ok: false, reason: "failed", usage }
         }
         usage = addUsage(usage, usageOf(message))

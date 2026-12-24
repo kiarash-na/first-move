@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Locale } from "@/lib/i18n/locales"
 
 /** Common function words; neither list holds a word of the other language. */

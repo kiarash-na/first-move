@@ -1,28 +1,34 @@
-import type { Metadata } from "next"
-import "@fontsource-variable/archivo/wdth.css"
-import "@fontsource/ibm-plex-mono/latin-400.css"
-import "./globals.css"
+import { HeadContent, Scripts } from "@tanstack/react-router"
 
 import { NotFoundView } from "@/components/not-found/not-found-view"
+import { ReloadGuard } from "@/components/page-head/reload-guard"
+import { SiteIcons } from "@/components/page-head/site-icons"
 import { buttonVariants } from "@/components/ui/button"
+import type { Dictionary } from "@/lib/i18n/dictionaries"
 import { getDictionary } from "@/lib/i18n/get-dictionary"
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n/locales"
 
-export async function generateMetadata(): Promise<Metadata> {
-  const common = await getDictionary(DEFAULT_LOCALE, "common")
-  return { title: `${common.notFound.title} · ${common.app.name}` }
+/** The strings of the page: there is no locale in the address, so it speaks the default language (D-67). */
+export async function load() {
+  return { common: await getDictionary(DEFAULT_LOCALE, "common") }
 }
 
 /**
- * 404 for URLs no route matches (several root layouts, so no shared not-found).
- * It bypasses every layout, so it imports the styles and sets the dark theme itself.
- * There is no locale here: copy in the default language (D-67), with a link to both language start pages.
+ * 404 for addresses no page has. It stands outside every layout, so it brings its own document and
+ * the dark theme, and links to both language start pages.
  */
-export default async function GlobalNotFound() {
-  const common = await getDictionary(DEFAULT_LOCALE, "common")
-
+export default function GlobalNotFound({ common }: { common: Dictionary<"common"> }) {
   return (
     <html lang={DEFAULT_LOCALE} data-theme="dark">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <ReloadGuard />
+        <meta name="robots" content="noindex" />
+        <title>{`${common.notFound.title} · ${common.app.name}`}</title>
+        <SiteIcons />
+        <HeadContent />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <NotFoundView copy={common.notFound}>
           {LOCALES.map((locale) => (
@@ -37,6 +43,7 @@ export default async function GlobalNotFound() {
             </a>
           ))}
         </NotFoundView>
+        <Scripts />
       </body>
     </html>
   )

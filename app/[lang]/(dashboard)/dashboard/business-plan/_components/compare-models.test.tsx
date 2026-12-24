@@ -5,7 +5,7 @@ import { renderDashboard } from "../../_components/test-utils/render"
 import { CompareModels } from "./compare-models"
 import { openProject, stopTabs } from "./test-utils/open-project"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() }, Toaster: () => null }))
 
 afterEach(stopTabs)

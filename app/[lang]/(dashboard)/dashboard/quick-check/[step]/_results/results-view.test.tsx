@@ -6,7 +6,7 @@ import { testDictionaries } from "../../../_components/test-utils/dictionaries"
 import { emptyProject, exampleProject, projectStore } from "../../../_components/test-utils/project-store"
 import { ResultsView } from "./results-view"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/dashboard/quick-check/results", useRouter: () => ({ push: vi.fn() }) }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/dashboard/quick-check/results", useRouter: () => ({ push: vi.fn() }) }))
 
 describe("ResultsView (PLAN-DASH-08 step 3)", () => {
   it.each(["en", "de"] as const)("switches example 2 to Further analysis with its reason when a source is Unknown (%s)", (lang) => {

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, SparklesIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { docHref } from "@/lib/docs/pages"
 import { useDictionary, useLocale } from "../../../_components/i18n-provider"

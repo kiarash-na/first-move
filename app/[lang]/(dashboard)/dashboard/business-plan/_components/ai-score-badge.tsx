@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { aiScoreStatus, displayScore } from "@/lib/business-plan"
 import { dashboardHref } from "@/lib/dashboard/routes"

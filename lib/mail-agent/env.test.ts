@@ -12,9 +12,7 @@ const COMPLETE = {
   RESEND_API_KEY: "re_test_123",
   RESEND_WEBHOOK_SECRET: "whsec_c2VjcmV0",
   RESEND_AGENT_INBOX_ID: "inbox_1",
-  AI_GATEWAY_API_KEY: "gateway-key",
-  KV_REST_API_URL: "https://eu1-example.upstash.io",
-  KV_REST_API_TOKEN: "token",
+  AI_GATEWAY_ID: "gateway-1",
   EMAIL_AGENT_HASH_SECRET: key("a"),
   EMAIL_AGENT_STATE_KEY: key("b"),
   EMAIL_CONFIRM_SECRET: key("c"),
@@ -28,24 +26,28 @@ describe("readMailAgentEnv", () => {
     expect(env.config.siteUrl).toBe("https://firstmove.energy")
     expect(env.config.addresses.agent).toBe("agent@mail.firstmove.energy")
     expect(env.config.limits).toEqual({ dailyBudgetUsd: 2, senderPerHour: 10, senderPerDay: 30, globalPerDay: 500 })
-    expect(env.config.gateway).toMatchObject({ decisionModel: "typesafe-ai/jev-1.14.0", textModel: "anthropic/claude-haiku-5.5" })
+    expect(env.config.gateway).toMatchObject({ id: "gateway-1", decisionModel: "typesafe/jev-1.14.0", textModel: "anthropic/claude-haiku-5.5" })
     expect(env.config.secrets.hash).toHaveLength(32)
     expect(env.config.secrets.hash).not.toEqual(env.config.secrets.state)
   })
 
-  it("accepts the Upstash names the Marketplace may inject", () => {
-    const { KV_REST_API_URL, KV_REST_API_TOKEN, ...rest } = COMPLETE
-    const env = readMailAgentEnv({ ...rest, UPSTASH_REDIS_REST_URL: KV_REST_API_URL, UPSTASH_REDIS_REST_TOKEN: KV_REST_API_TOKEN })
-    expect(env.status).toBe("ready")
+  it("asks no real model and sends real mail unless told otherwise", () => {
+    expect(readMailAgentEnv(COMPLETE)).toMatchObject({ config: { models: "fake", sandbox: false } })
+    expect(readMailAgentEnv({ ...COMPLETE, EMAIL_AGENT_MODELS: "real", EMAIL_AGENT_SANDBOX: "true" })).toMatchObject({ config: { models: "real", sandbox: true } })
+  })
+
+  it("ignores what is no text, such as the database", () => {
+    expect(readMailAgentEnv({ ...COMPLETE, DB: {}, AI: {} }).status).toBe("ready")
+    expect(readMailAgentEnv({ ...COMPLETE, RESEND_API_KEY: {} })).toMatchObject({ status: "incomplete", missing: ["RESEND_API_KEY"] })
   })
 
   it("is incomplete and lists missing names", () => {
     const { RESEND_API_KEY, EMAIL_CONFIRM_SECRET, ...rest } = COMPLETE
     expect(RESEND_API_KEY && EMAIL_CONFIRM_SECRET).toBeTruthy()
-    expect(readMailAgentEnv({ ...rest, KV_REST_API_TOKEN: "  " })).toEqual({
+    expect(readMailAgentEnv({ ...rest, AI_GATEWAY_ID: "  " })).toEqual({
       status: "incomplete",
       enabled: true,
-      missing: ["RESEND_API_KEY", "KV_REST_API_TOKEN", "EMAIL_CONFIRM_SECRET"],
+      missing: ["RESEND_API_KEY", "AI_GATEWAY_ID", "EMAIL_CONFIRM_SECRET"],
       invalid: [],
     })
   })
@@ -56,7 +58,7 @@ describe("readMailAgentEnv", () => {
     ["a secret that is not base64", { EMAIL_CONFIRM_SECRET: "x".repeat(43) + "!" }, "EMAIL_CONFIRM_SECRET"],
     ["a bad address", { EMAIL_AGENT_ADMIN_ADDRESS: "owner" }, "EMAIL_AGENT_ADMIN_ADDRESS"],
     ["a Resend key of another kind", { RESEND_API_KEY: "sk_123" }, "RESEND_API_KEY"],
-    ["a plain-http store", { KV_REST_API_URL: "http://eu1-example.upstash.io" }, "KV_REST_API_URL"],
+    ["a kind of model it does not know", { EMAIL_AGENT_MODELS: "reel" }, "EMAIL_AGENT_MODELS"],
     ["a negative limit", { EMAIL_AGENT_SENDER_PER_DAY: "-1" }, "EMAIL_AGENT_SENDER_PER_DAY"],
     ["a model without provider", { EMAIL_AGENT_TEXT_MODEL: "claude-haiku-5-5" }, "EMAIL_AGENT_TEXT_MODEL"],
   ])("is incomplete on %s, naming the variable and never its value", (_, change, name) => {

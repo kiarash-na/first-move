@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import type * as React from "react"
 import { describe, expect, it } from "vitest"
+import { MailboxAddress } from "@/components/mailbox/mailbox-address"
 import { docsMdxComponents } from "./docs-mdx-components"
 import { MdxH1 } from "./mdx-h1"
 import { MdxH2 } from "./mdx-h2"
@@ -11,10 +12,11 @@ type Component = (props: { href?: string; children?: React.ReactNode }) => React
 describe("docsMdxComponents", () => {
   it("maps the Markdown elements of a docs page to the docs components", () => {
     const components = docsMdxComponents({ lang: "en", live: false })
-    expect(Object.keys(components).sort()).toEqual(["AiOnly", "a", "blockquote", "code", "h1", "h2", "ol", "p", "strong", "ul"])
+    expect(Object.keys(components).sort()).toEqual(["AiOnly", "Mailbox", "a", "blockquote", "code", "h1", "h2", "ol", "p", "strong", "ul"])
     expect(components.h1).toBe(MdxH1)
     expect(components.h2).toBe(MdxH2)
     expect(components.blockquote).toBe(MdxNote)
+    expect(components.Mailbox).toBe(MailboxAddress)
   })
 
   it("opens links in the page's language", () => {

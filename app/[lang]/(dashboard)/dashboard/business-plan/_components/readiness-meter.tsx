@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { Progress } from "@/components/ui/progress"
 import { pitchReadiness } from "@/lib/business-plan"

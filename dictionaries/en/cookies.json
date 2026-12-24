@@ -5,8 +5,8 @@
   },
   "title": "Cookie Policy",
   "intro": "This policy explains which cookie and which other browser storage First Move uses, what each one is for, and how you can delete or block them.",
-  "updated": "2026-10-25",
-  "version": "1.4",
+  "updated": "2026-12-24",
+  "version": "1.5",
   "sections": [
     {
       "id": "summary",
@@ -16,7 +16,7 @@
         "- First Move sets **one cookie**, `NEXT_LOCALE`. It remembers your language and contains no personal data.",
         "- Your settings and projects are kept in **your browser's storage** (localStorage, sessionStorage and IndexedDB), not on a server. There are no accounts and no server database, so we never receive this data.",
         "- Everything is first-party, stays on your device and is used only to provide the service you asked for.",
-        "- No analytics, no advertising, no tracking and no third-party cookies on the website. E-mails we send are covered separately under [E-mail tracking](/privacy#email-tracking).",
+        "- No analytics, no advertising, no tracking and no third-party cookies on the website.",
         "- Because all of it is strictly necessary, we do not ask for consent. There is nothing to accept or reject.",
         "- Clearing your browser data deletes your projects, so export them first ([Delete or block](#manage))."
       ]
@@ -34,6 +34,7 @@
         "| `first-move:last-project` | localStorage | Which project you used last, so you can continue where you left off. | Until deleted |",
         "| `first-move:notice-ack` | localStorage | Records that you dismissed the cookie notice. | Until deleted |",
         "| `first-move:active-project` | sessionStorage | Which project is open in this tab. | Until the tab closes |",
+        "| `first-move:reloaded` | sessionStorage | When a page last reloaded itself because one of its files was missing after an update of the site, so that it does so only once. | Until the tab closes |",
         "| `first-move` | IndexedDB database with the stores `projects`, `snapshots`, `backups` and `file-links` | Your projects (`projects`, the primary store), earlier states of each project (`snapshots`), export bookkeeping (`backups`) and handles of files you linked (`file-links`). | Until deleted |",
         "| `first-move:sidebar` | localStorage | Remembers that you collapsed the dashboard sidebar. | Until deleted |",
         "| `first-move:assistant` | localStorage | Your AI assistant settings: provider, model, panel size and whether chat history is on. Never your key. | Until deleted |",
@@ -74,8 +75,7 @@
         "First Move contains no analytics, no advertising, no tracking pixels and no social media widgets.",
         "It loads no scripts, fonts, maps or embedded content from third parties. Our fonts are served from our own site.",
         "We do not use any of the entries to identify you, build a profile or follow you across websites.",
-        "The site sends the header `Referrer-Policy: no-referrer`, so your browser does not tell other sites which page of First Move you came from. Its Content Security Policy limits the app's connections to its own origin and, on dashboard pages, to the two AI providers you can connect with your own key (OpenRouter and the Vercel AI Gateway), which the AI Plan Score also runs through.",
-        "E-mails are a separate matter: the e-mails we send contain minimal tracking by our e-mail provider, described under [E-mail tracking](/privacy#email-tracking)."
+        "The site sends the header `Referrer-Policy: no-referrer`, so your browser does not tell other sites which page of First Move you came from. Its Content Security Policy limits the app's connections to its own origin and, on dashboard pages, to the two AI providers you can connect with your own key (OpenRouter and the Vercel AI Gateway), which the AI Plan Score also runs through."
       ]
     },
     {
@@ -121,8 +121,7 @@
       "id": "contact",
       "heading": "Contact",
       "body": [
-        "First Move is operated by {{operator.name}}. Questions about cookies and browser storage go to [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}). A person reads this mailbox.",
-        "Please send privacy and legal requests only to that address. Our second address, {{operator.emailAgent}}, is answered by an AI system.",
+        "First Move is operated by {{operator.name}}. Questions about cookies and browser storage go to [{{operator.email}}](mailto:{{operator.email}}).",
         "Your rights under the GDPR are set out in the [Privacy Policy](/privacy), and the provider of First Move is named in the [Imprint](/imprint)."
       ]
     }

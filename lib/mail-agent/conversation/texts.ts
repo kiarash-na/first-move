@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Texts } from "@/lib/ai/extract/field-label"
 import type { Dictionary } from "@/lib/i18n/dictionaries"
 import { getDictionary } from "@/lib/i18n/get-dictionary"

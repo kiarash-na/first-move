@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 
 /**
  * Reads a request body as text, but never more than `maxBytes` (PLAN-AGENT-06 step 5): a declared

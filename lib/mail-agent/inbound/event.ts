@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { z } from "zod"
 
 /** Ids as Resend sends them; anything else never reaches a store key or an API path. */

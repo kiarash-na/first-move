@@ -1,22 +1,20 @@
-import type { Metadata, Viewport } from "next"
-import "@fontsource-variable/archivo/wdth.css"
+import { Scripts } from "@tanstack/react-router"
+import type { ReactNode } from "react"
 import "@fontsource-variable/archivo/wdth-italic.css"
-import "@fontsource/ibm-plex-mono/latin-400.css"
-import "../../globals.css"
 
 import { CookieNotice } from "@/components/cookie-notice/cookie-notice"
+import { PageHead } from "@/components/page-head/page-head"
 import { ThemeScript } from "@/components/theme/theme-script"
 import { ThemeSync } from "@/components/theme/theme-sync"
 import { getDictionary } from "@/lib/i18n/get-dictionary"
-import { localeParams } from "@/lib/i18n/locales"
 import { requireLocale } from "@/lib/i18n/require-locale"
-import { siteUrl } from "@/lib/seo/site"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import type { PageMetadata } from "@/lib/seo/page-metadata"
 import { SidebarScript } from "./_components/sidebar-script"
 
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
-  const common = await getDictionary(requireLocale((await params).lang), "common")
+export async function generateMetadata({ params }: PageArgs): Promise<PageMetadata> {
+  const common = await getDictionary(requireLocale(params.lang), "common")
   return {
-    metadataBase: new URL(siteUrl()),
     title: { default: common.app.name, template: `%s · ${common.app.name}` },
     description: common.app.slogan,
     // The dashboard is a client-side app whose data lives in the visitor's browser: noindex.
@@ -24,35 +22,29 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   }
 }
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-}
-
-export function generateStaticParams() {
-  return localeParams()
+export async function load({ params }: PageArgs) {
+  const lang = requireLocale(params.lang)
+  const [common, legal] = await Promise.all([getDictionary(lang, "common"), getDictionary(lang, "legal")])
+  return { lang, notFound: common.notFound, notice: legal.cookieNotice }
 }
 
 /**
  * Root layout of the app. Dark by default; the stored light/dark choice (D-16) and a collapsed
  * sidebar rail (D-59) apply before paint.
  */
-export default async function DashboardRootLayout({ children, params }: LayoutProps<"/[lang]">) {
-  const lang = requireLocale((await params).lang)
-  const legal = await getDictionary(lang, "legal")
-
+export default function DashboardRootLayout({ children, lang, notice }: Pick<Awaited<ReturnType<typeof load>>, "lang" | "notice"> & { children: ReactNode }) {
   return (
     <html lang={lang} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
+      <PageHead>
         <ThemeScript />
         <SidebarScript />
-      </head>
+      </PageHead>
       <body>
         <ThemeSync />
         {children}
         {/* Offset past the sidebar (md and up; 18rem, or the 4rem rail) so the notice never covers its privacy note. */}
-        <CookieNotice lang={lang} copy={legal.cookieNotice} className="md:left-[calc(var(--sidebar-width)_+_1rem)] print:hidden" />
+        <CookieNotice lang={lang} copy={notice} className="md:left-[calc(var(--sidebar-width)_+_1rem)] print:hidden" />
+        <Scripts />
       </body>
     </html>
   )

@@ -28,5 +28,10 @@
   "docs": {
     "metaTitle": "Doku",
     "link": "Doku"
+  },
+  "mailbox": {
+    "inactive": "Derzeit inaktiv",
+    "why": "Dieses Postfach ist noch nicht eingerichtet.",
+    "help": "{site} bringt es zum Laufen: {email}"
   }
 }

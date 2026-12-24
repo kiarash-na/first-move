@@ -16,9 +16,8 @@ const env: Record<string, string> = {
   RESEND_API_KEY: "re_test_only",
   RESEND_WEBHOOK_SECRET: `whsec_${Buffer.alloc(24, 9).toString("base64")}`,
   RESEND_AGENT_INBOX_ID: "inbox-agent",
-  AI_GATEWAY_API_KEY: "test-gateway-key",
-  KV_REST_API_URL: "https://store.example.org",
-  KV_REST_API_TOKEN: "test-token",
+  AI_GATEWAY_ID: "test-gateway",
+  EMAIL_AGENT_MODELS: "real",
   EMAIL_AGENT_HASH_SECRET: key(1),
   EMAIL_AGENT_STATE_KEY: key(2),
   EMAIL_CONFIRM_SECRET: key(3),
@@ -50,9 +49,7 @@ function fakeResend({ agentActions = [], hooks, tracking = [true, true], humanMi
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
 
-const fakeFetch = vi.fn(async (url: string) =>
-  url.endsWith("/ping") ? new Response(JSON.stringify({ result: "PONG" }), { status: 200 }) : new Response(null, { status: 400 }),
-)
+const fakeFetch = vi.fn<FetchLike>(async () => new Response(null, { status: 400 }))
 
 async function doctor(overrides: Record<string, string> = {}, setup: Setup = {}, fetchImpl: FetchLike = fakeFetch) {
   const fake = fakeResend(setup)
@@ -63,13 +60,13 @@ async function doctor(overrides: Record<string, string> = {}, setup: Setup = {},
 describe("mail-agent doctor", () => {
   it("passes a complete setup, and says the switch is off", async () => {
     const lines = await doctor()
-    for (const check of ["env", "upstash", "agent inbox", "human inbox", "agent inbox agent", "human inbox agent", "webhook", "endpoint", "tracking"]) {
+    for (const check of ["env", "models", "agent inbox", "human inbox", "agent inbox agent", "human inbox agent", "webhook", "endpoint", "tracking"]) {
       expect(lines[check]?.status, check).toBe("ok")
     }
     expect(lines.switch).toMatchObject({ status: "warn", detail: "EMAIL_AGENT_ENABLED is off" })
     expect(lines.relay).toMatchObject({ status: "warn", detail: "EMAIL_HUMAN_RELAY_ENABLED is off: human@ mail stays in its inbox" })
     expect((await doctor({ EMAIL_HUMAN_RELAY_ENABLED: "true" })).relay).toMatchObject({ status: "ok", detail: "EMAIL_HUMAN_RELAY_ENABLED is on" })
-    expect(fakeFetch).toHaveBeenCalledWith("https://store.example.org/ping", { headers: { authorization: "Bearer test-token" } })
+    expect((await doctor({ EMAIL_AGENT_MODELS: "" })).models.status).toBe("warn")
     expect(fakeFetch).toHaveBeenCalledWith("https://firstmove.energy/api/mail/inbound", expect.objectContaining({ method: "POST", redirect: "manual" }))
   })
 
@@ -97,10 +94,9 @@ describe("mail-agent doctor", () => {
   })
 
   it("fails when the endpoint redirects, is not deployed, or is unreachable", async () => {
-    const ping = () => new Response(JSON.stringify({ result: "PONG" }), { status: 200 })
-    const redirect: FetchLike = async (url) => (url.endsWith("/ping") ? ping() : new Response(null, { status: 308 }))
+    const redirect: FetchLike = async () => new Response(null, { status: 308 })
     expect((await doctor({}, {}, redirect)).endpoint).toMatchObject({ status: "fail", detail: "HTTP 308: redirects — webhook senders do not follow redirects" })
-    const missing: FetchLike = async (url) => (url.endsWith("/ping") ? ping() : new Response(null, { status: 404 }))
+    const missing: FetchLike = async () => new Response(null, { status: 404 })
     expect((await doctor({}, {}, missing)).endpoint.status).toBe("fail")
     const down: FetchLike = async () => {
       throw Object.assign(new Error("fetch failed"), { name: "TypeError" })

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRightIcon, ChevronDownIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/link/link"
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { docHref } from "@/lib/docs/pages"

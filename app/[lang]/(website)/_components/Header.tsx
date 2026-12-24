@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/link/link'
 import { ArrowDownRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { LanguageSwitch, type LanguageSwitchProps } from '@/components/language-switch/language-switch'
@@ -67,7 +67,7 @@ export function Header({ t, lang, language, onToolSelect }: HeaderProps) {
       </nav>
 
       <div className="header-actions">
-        <LanguageSwitch lang={lang} className="max-md:hidden" {...language} />
+        <LanguageSwitch lang={lang} className="max-md:hidden" {...language} keepScroll />
         <Link className="header-cta" href={withLocale('/dashboard', lang)} onClick={() => setMenuOpen(false)}>
           <span>{copy.getStarted}</span><ArrowDownRight size={17} strokeWidth={1.8} aria-hidden="true" />
         </Link>
@@ -92,7 +92,7 @@ export function Header({ t, lang, language, onToolSelect }: HeaderProps) {
           }}>{item.label}<ArrowDownRight size={17} strokeWidth={1.5} aria-hidden="true" /></a>
         ))}
         <Link href={docs.href} prefetch={false} onClick={() => setMenuOpen(false)}>{docs.label}<ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" /></Link>
-        <LanguageSwitch lang={lang} className="mobile-nav__language" {...language} />
+        <LanguageSwitch lang={lang} className="mobile-nav__language" {...language} keepScroll />
       </nav>
     </header>
   )

@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest"
 import de from "@/dictionaries/de/presentation.json"
 import en from "@/dictionaries/en/presentation.json"
 import { SLIDE_IDS } from "@/lib/presentation/slides"
-import PresentationPage, { generateMetadata } from "./page"
+import PresentationPage, { generateMetadata, load } from "./page"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/presentation" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/presentation" }))
 
-const props = (lang: string) => ({ params: Promise.resolve({ lang }) }) as PageProps<"/[lang]/presentation">
+const props = (lang: string) => ({ params: { lang } })
 
 describe("presentation page", () => {
   it("has its own title and description per language, with canonical, hreflang and cards", async () => {
@@ -28,7 +28,7 @@ describe("presentation page", () => {
   })
 
   it("renders ten slides, no more, in the planned order", async () => {
-    render(await PresentationPage(props("en")))
+    render(PresentationPage(await load(props("en"))))
     const slides = screen.getAllByRole("region").filter((region) => region.getAttribute("aria-roledescription") === en.deck.slide)
     expect(SLIDE_IDS).toHaveLength(10)
     expect(slides.map((slide) => slide.dataset.slide)).toEqual([...SLIDE_IDS])
@@ -36,7 +36,7 @@ describe("presentation page", () => {
   })
 
   it("puts every slide's title on the page as a heading", async () => {
-    render(await PresentationPage(props("de")))
+    render(PresentationPage(await load(props("de"))))
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(10)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(de.deck.label)
   })

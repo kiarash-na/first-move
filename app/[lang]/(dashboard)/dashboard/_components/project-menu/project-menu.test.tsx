@@ -8,7 +8,7 @@ import { renderDashboard } from "../test-utils/render"
 import { ProjectMenu } from "./project-menu"
 
 const push = vi.hoisted(() => vi.fn())
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/en/dashboard/overview" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/en/dashboard/overview" }))
 
 const tabs: TestTab[] = []
 afterEach(() => {

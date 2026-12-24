@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import { MICRO_USD, spentToday } from "../store/budget"
 import { drop, pass, type Gate } from "./types"
 

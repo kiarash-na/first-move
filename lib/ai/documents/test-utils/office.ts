@@ -14,9 +14,8 @@ function contentTypes(overrides: readonly [part: string, type: string][]): strin
 const rootRels = (target: string) =>
   `${XML}<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${DOC_RELS}/officeDocument" Target="${target}"/></Relationships>`
 
-/** A minimal Word document with one paragraph per entry. */
-export function makeDocx(paragraphs: readonly string[], extra: readonly FixtureEntry[] = []): Promise<Uint8Array> {
-  const body = paragraphs.map((text) => `<w:p><w:r><w:t xml:space="preserve">${escape(text)}</w:t></w:r></w:p>`).join("")
+/** A minimal Word document around a raw `<w:body>` (for crafted documents). */
+export function makeWordPart(body: string, extra: readonly FixtureEntry[] = []): Promise<Uint8Array<ArrayBuffer>> {
   return makeZip([
     {
       name: "[Content_Types].xml",
@@ -25,10 +24,15 @@ export function makeDocx(paragraphs: readonly string[], extra: readonly FixtureE
     { name: "_rels/.rels", data: rootRels("word/document.xml") },
     {
       name: "word/document.xml",
-      data: `${XML}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`,
+      data: `${XML}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:body>${body}</w:body></w:document>`,
     },
     ...extra,
   ])
+}
+
+/** A minimal Word document with one paragraph per entry. */
+export function makeDocx(paragraphs: readonly string[], extra: readonly FixtureEntry[] = []): Promise<Uint8Array<ArrayBuffer>> {
+  return makeWordPart(paragraphs.map((text) => `<w:p><w:r><w:t xml:space="preserve">${escape(text)}</w:t></w:r></w:p>`).join(""), extra)
 }
 
 export type FixtureCell = string | number | boolean | null
@@ -57,7 +61,7 @@ function sheetXml({ rows, sheetData }: FixtureSheet): string {
 }
 
 /** A minimal Excel workbook with inline strings, numbers and booleans. */
-export function makeXlsx(sheets: readonly FixtureSheet[], extra: readonly FixtureEntry[] = []): Promise<Uint8Array> {
+export function makeXlsx(sheets: readonly FixtureSheet[], extra: readonly FixtureEntry[] = []): Promise<Uint8Array<ArrayBuffer>> {
   const sheetType = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
   const list = sheets.map((sheet, index) => `<sheet name="${escape(sheet.name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("")
   const rels = sheets

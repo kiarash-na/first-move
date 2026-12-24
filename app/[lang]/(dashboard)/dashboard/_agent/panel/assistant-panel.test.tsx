@@ -9,7 +9,7 @@ import { interpolate } from "@/lib/i18n/interpolate"
 import { assistantCopy, renderAgent } from "../test-utils/render"
 import { AssistantPanel } from "./assistant-panel"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/en/dashboard" }))
 
 const copy = assistantCopy()
 const GATEWAY_KEY = "vck_test_key_from_plan_score_00001234"

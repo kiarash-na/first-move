@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { makeZip } from "./test-utils/zip"
 import { inflateEntry, isZip, readZipDirectory, verifyZip } from "./zip-guard"
 
-const LIMITS = { zipEntries: 10, zipUncompressedBytes: 1024 * 1024 }
+const LIMITS = { zipEntries: 10, zipUncompressedBytes: 1024 * 1024, zipXmlBytes: 512 * 1024 }
 
 /** Rewrites a ZIP's end record to point at ZIP64 records, as tools do for large archives. */
 function toZip64(zip: Uint8Array): Uint8Array {
@@ -63,6 +63,13 @@ describe("readZipDirectory", () => {
     expect(readZipDirectory(zip, LIMITS)).toEqual({ ok: false, problem: "too-large" })
   })
 
+  it("caps the XML parts on their own; pictures don't count", async () => {
+    const data = new Uint8Array(400 * 1024)
+    const picture = { name: "word/media/photo.png", data }
+    expect(readZipDirectory(await makeZip([{ name: "word/document.xml", data }, picture]), LIMITS).ok).toBe(true)
+    expect(readZipDirectory(await makeZip([{ name: "word/document.xml", data }, { name: "word/_rels/a.XML.rels", data }]), LIMITS)).toEqual({ ok: false, problem: "too-large" })
+  })
+
   it("rejects encrypted entries and other compression methods", async () => {
     expect(readZipDirectory(await makeZip([{ name: "a", data: "x", encrypted: true }]), LIMITS)).toEqual({ ok: false, problem: "encrypted" })
     expect(readZipDirectory(await makeZip([{ name: "a", data: "x", method: 12 }]), LIMITS)).toEqual({ ok: false, problem: "unsupported-compression" })
@@ -75,41 +82,42 @@ describe("readZipDirectory", () => {
   })
 })
 
+/** The entries of a fixture ZIP, which must be readable. */
+async function entriesOf(zip: Uint8Array) {
+  const directory = readZipDirectory(zip, LIMITS)
+  if (!directory.ok) throw new Error("fixture")
+  return directory.entries
+}
+
 describe("verifyZip and inflateEntry", () => {
-  it("inflates honest entries and returns the ones asked for", async () => {
+  it("inflates honest entries, deflated and stored, into the slots given", async () => {
     const zip = await makeZip([
       { name: "xl/worksheets/sheet1.xml", data: "<sheet/>" },
       { name: "other.xml", data: "<o/>", deflate: false },
+      { name: "empty.xml", data: "", deflate: false },
     ])
-    const directory = readZipDirectory(zip, LIMITS)
-    if (!directory.ok) throw new Error("fixture")
-    const check = await verifyZip(zip, directory.entries, (name) => name.startsWith("xl/"))
-    expect(check.ok && [...check.kept].map(([name, data]) => [name, new TextDecoder().decode(data)])).toEqual([
-      ["xl/worksheets/sheet1.xml", "<sheet/>"],
-    ])
-    const stored = await inflateEntry(zip, directory.entries[1], 100)
-    expect(stored.ok && new TextDecoder().decode(stored.data)).toBe("<o/>")
+    const entries = await entriesOf(zip)
+    const slots = new Map(entries.map((entry) => [entry, new Uint8Array(entry.uncompressedSize)]))
+    expect(await verifyZip(zip, entries, slots)).toBeNull()
+    expect([...slots.values()].map((data) => new TextDecoder().decode(data))).toEqual(["<sheet/>", "<o/>", ""])
+    expect(await inflateEntry(zip, entries[0], null)).toBeNull()
   })
 
   it("stops an entry that inflates beyond the size it states (a lying zip bomb)", async () => {
     const zip = await makeZip([{ name: "word/document.xml", data: new Uint8Array(512 * 1024), declaredSize: 100 }])
-    const directory = readZipDirectory(zip, LIMITS)
-    expect(directory.ok).toBe(true)
-    if (!directory.ok) return
-    expect(await verifyZip(zip, directory.entries)).toEqual({ ok: false, problem: "too-large" })
+    const entries = await entriesOf(zip)
+    expect(await verifyZip(zip, entries)).toBe("too-large")
+    expect(await verifyZip(zip, entries, new Map([[entries[0], new Uint8Array(100)]]))).toBe("too-large")
   })
 
   it("rejects an entry smaller than stated and broken deflate data", async () => {
     const short = await makeZip([{ name: "a.xml", data: "abc", declaredSize: 10 }])
-    const shortDirectory = readZipDirectory(short, LIMITS)
-    if (!shortDirectory.ok) throw new Error("fixture")
-    expect(await verifyZip(short, shortDirectory.entries)).toEqual({ ok: false, problem: "corrupt" })
+    expect(await verifyZip(short, await entriesOf(short))).toBe("corrupt")
 
     const broken = await makeZip([{ name: "a.xml", data: "x".repeat(1000) }])
-    const directory = readZipDirectory(broken, LIMITS)
-    if (!directory.ok) throw new Error("fixture")
+    const entries = await entriesOf(broken)
     const start = 30 + "a.xml".length
     broken.fill(0xff, start, start + 8)
-    expect(await verifyZip(broken, directory.entries)).toEqual({ ok: false, problem: "corrupt" })
+    expect(await verifyZip(broken, entries)).toBe("corrupt")
   })
 })

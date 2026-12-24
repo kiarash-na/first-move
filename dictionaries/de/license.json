@@ -5,8 +5,8 @@
   },
   "title": "Open-Source-Lizenz",
   "intro": "First Move ist Open Source. Diese Seite erklärt, welche Lizenz für den Code, die Dokumentation und die Methodik des Quick Check gilt, was sie erlaubt, was sie im Gegenzug verlangt und welche Bestandteile anderen Lizenzen unterliegen.",
-  "updated": "2026-10-24",
-  "version": "1.0",
+  "updated": "2026-12-24",
+  "version": "1.1",
   "sections": [
     {
       "id": "summary",
@@ -104,7 +104,7 @@
       "id": "contact",
       "heading": "Kontakt",
       "body": [
-        "Bei Fragen zur Lizenz, zu Genehmigungen oder zur Namensnennung schreiben Sie an [{{operator.emailHuman}}](mailto:{{operator.emailHuman}}). Bitte senden Sie Lizenz- oder Rechtsfragen nicht an {{operator.emailAgent}}: Dieses Postfach wird von einem KI-System beantwortet.",
+        "Bei Fragen zur Lizenz, zu Genehmigungen oder zur Namensnennung schreiben Sie an [{{operator.email}}](mailto:{{operator.email}}).",
         "Für Fehler und technische Fragen eröffnen Sie bitte ein Issue im [Repository]({{repo.url}}). Die vollständigen Angaben zum Anbieter finden Sie im [Impressum](/imprint)."
       ]
     }

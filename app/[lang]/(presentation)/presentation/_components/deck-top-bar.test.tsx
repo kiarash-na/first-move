@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { DeckContext } from "./deck-context"
 import { DeckTopBar } from "./deck-top-bar"
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/presentation" }))
+vi.mock("@/lib/navigation", () => ({ usePathname: () => "/en/presentation" }))
 
 const props = {
   lang: "en" as const,

@@ -6,7 +6,7 @@ import { testDictionaries } from "../_components/test-utils/dictionaries"
 import { renderDashboard } from "../_components/test-utils/render"
 import { ImportDropZone } from "./import-drop-zone"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock("@/lib/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 const tabs: TestTab[] = []
 afterEach(() => {

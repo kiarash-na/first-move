@@ -122,14 +122,13 @@
       "accent": "addresses.",
       "agent": {
         "who": "An AI agent",
-        "text": "Ask, send your project data, get a Quick Check back.",
-        "status": "Experimental",
-        "statusNote": "Built and live-tested — on as an experiment."
+        "text": "For questions, project data and a Quick Check by email."
       },
       "human": {
         "who": "A person",
         "text": "Privacy, legal, projects and partnerships."
       },
+      "contact": "Until they are set up, write to {email}.",
       "write": "Write to {address}"
     },
     "systemOne": {

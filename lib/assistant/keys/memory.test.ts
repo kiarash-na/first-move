@@ -2,6 +2,15 @@ import { describe, expect, it, vi } from "vitest"
 import { createKeyMemory } from "./memory"
 
 describe("key memory", () => {
+  it("keeps the page from reloading itself, from the first key on", () => {
+    delete window.pageKept
+    const memory = createKeyMemory()
+    expect(window.pageKept).toBeUndefined()
+    memory.set("sk-or-v1-abcdefabcdef9f2c")
+    memory.clear()
+    expect(window.pageKept).toBe(true)
+  })
+
   it("holds a trimmed key, masks it, notifies and forgets it", () => {
     const memory = createKeyMemory()
     const listener = vi.fn()

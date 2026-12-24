@@ -1,12 +1,10 @@
-import type { Metadata } from "next"
+import type { PageArgs } from "@/lib/navigation/load-page"
+import { LegalDoc, legalMetadata, loadLegalDoc } from "../_components/legal/legal-doc"
 
-import { LegalDoc, legalMetadata } from "../_components/legal/legal-doc"
-
-export async function generateMetadata({ params }: PageProps<"/[lang]/license">): Promise<Metadata> {
-  return legalMetadata("license", (await params).lang)
-}
+export const generateMetadata = ({ params }: PageArgs) => legalMetadata("license", params.lang)
+export const load = ({ params }: PageArgs) => loadLegalDoc("license", params.lang)
 
 /** Open-source licence (PLAN-DASH-12). The text lives in `dictionaries/<lang>/license.json`. */
-export default async function LicensePage({ params }: PageProps<"/[lang]/license">) {
-  return <LegalDoc slug="license" lang={(await params).lang} />
+export default function LicensePage(props: Awaited<ReturnType<typeof load>>) {
+  return <LegalDoc {...props} />
 }

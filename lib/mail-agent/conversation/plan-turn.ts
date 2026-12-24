@@ -1,4 +1,4 @@
-import "server-only"
+import "@tanstack/react-start/server-only"
 import type { Locale } from "@/lib/i18n/locales"
 import { applyPatch, BUSINESS_PLAN_STEPS, type Project } from "@/lib/project"
 import { run } from "@/lib/quick-check"
