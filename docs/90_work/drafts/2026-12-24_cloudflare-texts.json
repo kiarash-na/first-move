@@ -20,7 +20,7 @@
     },
     {
       "find": "(Jev by TypeSafe AI, through Vercel's AI Gateway, with zero data retention requested)",
-      "replace": "(Jev by TypeSafe AI, through the AI Gateway of {{hosting.name}}, which, as the provider states, uses only connections to the model providers that do not retain messages)"
+      "replace": "(Jev by TypeSafe AI, through the AI Gateway of {{hosting.name}}, with zero data retention requested)"
     },
     {
       "find": "| {{hosting.name}}, functions, workflows and AI Gateway | Runs the AI mailbox: receives the e-mail events, processes them and passes the model requests on ([E-mail](#email)) | {{hosting.country}}; EU-U.S.",
@@ -28,7 +28,7 @@
     },
     {
       "find": "USA; through Vercel's AI Gateway, with zero data retention requested; a transfer",
-      "replace": "USA; through the AI Gateway of {{hosting.name}}, without retention at the model provider, as {{hosting.name}} states; a transfer"
+      "replace": "USA; through the AI Gateway of {{hosting.name}}, with zero data retention requested; a transfer"
     },
     {
       "find": "USA; requested through Vercel's AI Gateway; a transfer",
@@ -58,7 +58,7 @@
     },
     {
       "find": "(Jev von TypeSafe AI, über das AI Gateway von Vercel, mit angeforderter Zero Data Retention)",
-      "replace": "(Jev von TypeSafe AI, über das AI Gateway von {{hosting.name}}, das nach Angaben des Anbieters nur Verbindungen zu den Modellanbietern nutzt, bei denen Nachrichten nicht gespeichert werden)"
+      "replace": "(Jev von TypeSafe AI, über das AI Gateway von {{hosting.name}}, mit angeforderter Zero Data Retention)"
     },
     {
       "find": "| {{hosting.name}}, Functions, Workflows und AI Gateway | Betreibt das KI-Postfach: empfängt die E-Mail-Ereignisse, verarbeitet sie und leitet die Modellanfragen weiter ([E-Mail](#email)) | {{hosting.country}}; EU-US-",
@@ -66,7 +66,7 @@
     },
     {
       "find": "USA; über das AI Gateway von Vercel, mit angeforderter Zero Data Retention; eine Übermittlung",
-      "replace": "USA; über das AI Gateway von {{hosting.name}}, nach Angaben von {{hosting.name}} ohne Speicherung beim Modellanbieter; eine Übermittlung"
+      "replace": "USA; über das AI Gateway von {{hosting.name}}, mit angeforderter Zero Data Retention; eine Übermittlung"
     },
     {
       "find": "USA; abgerufen über das Vercel AI Gateway; eine Übermittlung",

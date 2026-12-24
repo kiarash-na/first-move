@@ -1,7 +1,8 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import draft from "../docs/90_work/drafts/2026-12-24_cloudflare-texts.json"
-import { applyDraft, gaps } from "./apply-text-draft.mjs"
+import { applyDraft, gaps, reviewPage } from "./apply-text-draft.mjs"
 
 describe("the texts for the move to Cloudflare", () => {
   const files = applyDraft(draft, "2027-01-02")
@@ -28,6 +29,10 @@ describe("the texts for the move to Cloudflare", () => {
 
   it("leaves the owner's own mailbox provider open, and never goes live with the gap", () => {
     expect(gaps(draft)).toHaveLength(4)
+  })
+
+  it("shows the owner every change side by side", () => {
+    expect(readFileSync("docs/90_work/drafts/2026-12-24_cloudflare-texts.md", "utf8")).toBe(reviewPage(draft))
   })
 
   it("changes nothing when a text has moved on", () => {

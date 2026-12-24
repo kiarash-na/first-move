@@ -48,7 +48,7 @@ describe("decision model", () => {
     })
     expect(calls[0].options).toMatchObject({
       gateway: { id: "test-gateway", collectLog: false, skipCache: true },
-      extraHeaders: { "cf-aig-allowed-providers": "typesafe" },
+      extraHeaders: { "cf-aig-allowed-providers": "typesafe", "cf-aig-zdr": "true" },
       returnRawResponse: true,
     })
     expect(calls[0].options.signal).toBeInstanceOf(AbortSignal)

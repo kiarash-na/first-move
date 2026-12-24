@@ -9,7 +9,7 @@ flags: []
 
 What happens on the day, step by step, and how to go back. **Account** = done in Cloudflare, Resend or Vercel by whoever holds the keys. **Code** = a commit on `main`. No key belongs in this repo, in a chat or on a command line.
 
-The pages and the mailbox are two separate switches. The pages can go live alone: without its secrets the mail agent answers 404 and changes nothing else.
+The pages and the mailbox go live together. They are still two separate switches: without its secrets the mail agent answers 404 and changes nothing else, so a problem with the mailbox never holds up the pages.
 
 ## How it is built
 
@@ -59,7 +59,7 @@ The new mailbox starts empty. That means: everybody confirms once more, open con
 
 1. **Account:** set these secrets on `first-move`. The three keys are new: 32 random bytes each, in base64. (Only with moved records they must be the old ones.)
    `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `RESEND_AGENT_INBOX_ID`, `EMAIL_AGENT_ADMIN_ADDRESS`, `EMAIL_AGENT_HASH_SECRET`, `EMAIL_AGENT_STATE_KEY`, `EMAIL_CONFIRM_SECRET`
-2. **Account:** load a small credit for the AI Gateway (Unified Billing) and set a spending limit there. The agent's own limit is 2 USD a day.
+2. **Account:** load a small credit for the AI Gateway (Unified Billing) and set a spending limit there. Zero data retention holds only for traffic billed this way, not with an own key of the model provider. The agent's own limit is 2 USD a day.
 3. Copy `.env.example` to `.env.local`, fill it in, and run the check; it only reads:
    ```bash
    node --env-file=.env.local scripts/mail-agent-doctor.mjs

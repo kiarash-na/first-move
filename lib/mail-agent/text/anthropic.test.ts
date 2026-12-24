@@ -40,7 +40,7 @@ describe("anthropicTextModel (D-64)", () => {
     })
     expect(sent.options).toMatchObject({
       gateway: { id: "test-gateway", collectLog: false, skipCache: true },
-      extraHeaders: { "cf-aig-allowed-providers": "anthropic" },
+      extraHeaders: { "cf-aig-allowed-providers": "anthropic", "cf-aig-zdr": "true" },
       returnRawResponse: true,
     })
   })

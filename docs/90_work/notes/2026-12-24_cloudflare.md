@@ -19,7 +19,7 @@ The owner, 2026-12-24: move First Move fully; the animations of the home page st
 | Settings | Vercel's settings page | `config/target.ts` (beta and public site); only secrets live in Cloudflare |
 | Mail records | Upstash Redis | D1, EU. Same contract tests, same key names, same sealing |
 | Mail runs | Vercel Workflow | Two Cloudflare Workflows, EU. Only ids, codes and numbers pass between steps |
-| Models of the mail agent | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no logs, no cache, one allowed provider per model |
+| Models of the mail agent | Vercel AI Gateway | The Worker's AI binding through Cloudflare's AI Gateway: no logs, no cache, zero data retention requested, one allowed provider per model |
 
 The landing, scroll story, 3D scene and presentation were taken over as they were; only their imports changed.
 
@@ -42,7 +42,6 @@ New on the beta only: `/outbox` shows every mail the agent would have sent and l
 
 - `/en/` (with a slash) redirects with 307 instead of 308. `/en/docs/index` redirects to `/en/docs`.
 - `/en/opengraph-image` is an error 500 on the live site today; the picture works here.
-- Zero data retention can't be demanded per request at Cloudflare. Its documentation says that traffic it bills itself uses endpoints that keep nothing, and lists both models as such.
 
 ## Known limits
 

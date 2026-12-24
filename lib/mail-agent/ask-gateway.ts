@@ -14,14 +14,14 @@ export interface GatewayRequest {
 
 /**
  * Asks a model through the Worker's AI binding and its own AI Gateway (D-52, D-64): one provider
- * only, no log, no cache, no key. The answer comes back as the provider wrote it, with its status.
+ * only, zero data retention requested, no log, no cache, no key. The answer comes back as the provider wrote it, with its status.
  */
 export async function askGateway(ai: Ai, { gatewayId, model, provider, input, signal }: GatewayRequest): Promise<Response> {
   // Cloudflare's types know only its own list of models, and its own `AbortSignal`.
   const run = ai.run.bind(ai) as unknown as (model: string, input: Record<string, unknown>, options: Omit<AiOptions, "signal"> & { signal?: AbortSignal }) => Promise<Response>
   return run(model, input, {
     gateway: { id: gatewayId, collectLog: false, skipCache: true },
-    extraHeaders: { "cf-aig-allowed-providers": provider },
+    extraHeaders: { "cf-aig-allowed-providers": provider, "cf-aig-zdr": "true" },
     returnRawResponse: true,
     ...(signal && { signal }),
   })
